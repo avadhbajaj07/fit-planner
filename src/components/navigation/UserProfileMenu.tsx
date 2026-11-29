@@ -13,11 +13,13 @@ import {
   Sun,
   Moon,
   Monitor,
-  LogOut
+  LogOut,
+  ShieldAlert
 } from "lucide-react";
 import { useTheme } from "@/lib/theme/ThemeContext";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/auth/authContext";
+import { MemberAvatar } from "@/components/navigation/MemberAvatar";
 
 interface UserProfileMenuProps {
   isOpen: boolean;
@@ -33,13 +35,11 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
 
   return (
     <>
-      {/* Backdrop */}
       <div
         className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
 
-      {/* Dropdown Container (width 330px; radius 22; scrollable) */}
       <div
         className="fixed top-14 right-3 sm:right-6 z-50 w-[330px] max-w-[calc(100vw-24px)] max-h-[85vh] overflow-y-auto no-scrollbar rounded-[22px] border shadow-2xl p-4 text-xs select-none animate-in fade-in zoom-in-95 duration-150"
         style={{
@@ -51,88 +51,105 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
       >
         {/* User Identity Header */}
         <div className="pb-3 border-b flex items-center justify-between" style={{ borderColor: "var(--bd)" }}>
-          <div className="flex items-center gap-3">
-            <div
-              className="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white text-sm shrink-0"
-              style={{ backgroundColor: "var(--pr)" }}
-            >
-              {user?.fullName ? user.fullName.charAt(0).toUpperCase() : "S"}
-            </div>
+          <div className="flex items-center gap-3 min-w-0">
+            <MemberAvatar
+              fullName={user?.fullName}
+              email={user?.email}
+              avatarUrl={user?.avatarUrl}
+              sizeClass="w-10 h-10"
+              textClass="text-sm"
+            />
             <div className="truncate">
               <div className="font-bold text-sm truncate" style={{ color: "var(--tx)" }}>
-                {user?.fullName || "Shape Radar Athlete"}
+                {user ? user.fullName : "Guest Visitor"}
               </div>
               <div className="text-[11px] truncate" style={{ color: "var(--mu)" }}>
-                {user?.email || "athlete@shaperadar.com"}
+                {user ? user.email : "Sign in to sync your plan"}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Rows with Icons */}
+        {/* Navigation Links (every item is a real route) */}
         <div className="py-2 space-y-0.5">
-          {/* Billing (red badge 1) */}
           <Link
             href="/membership"
             onClick={onClose}
-            className="flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+            className="flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
           >
             <div className="flex items-center gap-2.5">
               <CreditCard size={16} />
               <span>Billing &amp; Membership</span>
             </div>
-            <span
-              className="w-4 h-4 rounded-full text-white text-[9px] font-bold flex items-center justify-center"
-              style={{ backgroundColor: "var(--dg)" }}
-            >
-              1
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#28DACC]/15 text-[#28DACC]">
+              {user?.membershipStatus === "active" ? "Active" : "Free"}
             </span>
           </Link>
 
-          {/* Account information */}
           <Link
             href="/app/profile"
             onClick={onClose}
             className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
           >
             <User size={16} />
-            <span>Account information</span>
+            <span>Fitness Profile &amp; Preferences</span>
           </Link>
 
-          {/* Account sharing */}
-          <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer">
+          <Link
+            href="/app/referrals"
+            onClick={onClose}
+            className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+          >
             <Users size={16} />
-            <span>Invite workout partner</span>
-          </div>
+            <span>Invite Friends &amp; Rewards</span>
+          </Link>
 
-          {/* Security */}
-          <div className="flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer">
+          <Link
+            href="/app/profile#account-security"
+            onClick={onClose}
+            className="flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+          >
             <div className="flex items-center gap-2.5">
               <Shield size={16} />
-              <span>Security</span>
+              <span>Account &amp; Security</span>
             </div>
             <span className="w-2 h-2 rounded-full" style={{ backgroundColor: "var(--ok)" }} />
-          </div>
+          </Link>
 
-          {/* Account activity */}
-          <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer">
+          <Link
+            href="/app/progress"
+            onClick={onClose}
+            className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+          >
             <Activity size={16} />
-            <span>Workout activity log</span>
-          </div>
+            <span>Workout Activity Log</span>
+          </Link>
 
-          {/* Notification settings */}
-          <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer">
+          <Link
+            href="/app/notifications"
+            onClick={onClose}
+            className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+          >
             <Bell size={16} />
-            <span>Notification settings</span>
-          </div>
+            <span>Notifications</span>
+          </Link>
+
+          {(user?.role === "admin" || user?.role === "coach") && (
+            <Link
+              href="/app/coach"
+              onClick={onClose}
+              className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[#A592FF] hover:bg-[#673DE6]/10 transition-colors"
+            >
+              <ShieldAlert size={16} />
+              <span>Coach &amp; Admin Controls</span>
+            </Link>
+          )}
         </div>
 
-        {/* Divider */}
         <div className="my-1.5 border-t" style={{ borderColor: "var(--bd)" }} />
 
         {/* Language & Theme */}
         <div className="py-1 space-y-2">
-          {/* Language (English) */}
           <button
             type="button"
             onClick={() => {
@@ -151,7 +168,6 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
             </span>
           </button>
 
-          {/* Theme Segmented Control (Light/Dark/System 3-button pill) */}
           <div className="flex items-center justify-between px-2.5 py-1">
             <div className="flex items-center gap-2.5">
               {resolvedTheme === "dark" ? (
@@ -164,20 +180,14 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
 
             <div
               className="flex items-center p-0.5 rounded-full border"
-              style={{
-                backgroundColor: "var(--pill)",
-                borderColor: "var(--bd)"
-              }}
+              style={{ backgroundColor: "var(--pill)", borderColor: "var(--bd)" }}
             >
               <button
                 type="button"
                 onClick={() => setTheme("light")}
                 className={`p-1.5 rounded-full transition-all ${
-                  theme === "light"
-                    ? "bg-white text-black shadow-sm"
-                    : "text-[#6D7081] hover:text-black dark:text-[#A8A5B5] dark:hover:text-white"
+                  theme === "light" ? "bg-white text-black shadow-sm" : "text-[#6D7081] hover:text-black dark:text-[#A8A5B5]"
                 }`}
-                title="Light mode"
                 aria-label="Light mode"
               >
                 <Sun size={13} />
@@ -186,11 +196,8 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
                 type="button"
                 onClick={() => setTheme("dark")}
                 className={`p-1.5 rounded-full transition-all ${
-                  theme === "dark"
-                    ? "bg-[#673DE6] text-white shadow-sm"
-                    : "text-[#6D7081] hover:text-black dark:text-[#A8A5B5] dark:hover:text-white"
+                  theme === "dark" ? "bg-[#673DE6] text-white shadow-sm" : "text-[#6D7081] hover:text-black dark:text-[#A8A5B5]"
                 }`}
-                title="Dark mode"
                 aria-label="Dark mode"
               >
                 <Moon size={13} />
@@ -199,11 +206,8 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
                 type="button"
                 onClick={() => setTheme("system")}
                 className={`p-1.5 rounded-full transition-all ${
-                  theme === "system"
-                    ? "bg-white text-black shadow-sm"
-                    : "text-[#6D7081] hover:text-black dark:text-[#A8A5B5] dark:hover:text-white"
+                  theme === "system" ? "bg-white text-black shadow-sm" : "text-[#6D7081] hover:text-black dark:text-[#A8A5B5]"
                 }`}
-                title="System theme"
                 aria-label="System theme"
               >
                 <Monitor size={13} />
@@ -212,10 +216,9 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
           </div>
         </div>
 
-        {/* Divider */}
         <div className="my-1.5 border-t" style={{ borderColor: "var(--bd)" }} />
 
-        {/* Log In / Log Out */}
+        {/* Log In (ONLY when signed out) / Log Out (when signed in) */}
         {!user ? (
           <div className="pt-1.5 space-y-1.5">
             <button
@@ -227,27 +230,8 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
               }}
               className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-white text-black font-semibold text-xs hover:bg-gray-100 transition-colors shadow-sm"
             >
-              <svg className="w-4 h-4" viewBox="0 0 24 24">
-                <path
-                  fill="#4285F4"
-                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.36 24 12 24z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.99 0 12s.45 3.82 1.25 5.42l4.03-3.15z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.36 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
-                />
-              </svg>
               <span>Login with Google</span>
             </button>
-
             <button
               type="button"
               onClick={() => {
@@ -257,9 +241,6 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
               }}
               className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-[#1877F2] text-white font-semibold text-xs hover:bg-[#166FE5] transition-colors shadow-sm"
             >
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-              </svg>
               <span>Login with Facebook</span>
             </button>
           </div>

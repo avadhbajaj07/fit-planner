@@ -28,15 +28,24 @@ import { MEAL_DATABASE } from "@/lib/nutrition/database";
 import { filterEligibleMeals, generateDailyMealPlan } from "@/lib/nutrition/filterEngine";
 import { loadAssessmentProgress } from "@/lib/assessment/storage";
 import { AssessmentAnswers } from "@/lib/engine/types";
+import { useAuth } from "@/lib/auth/authContext";
+import { supabase } from "@/lib/supabase/client";
+import { FoodLibraryBrowser } from "@/components/nutrition/FoodLibraryBrowser";
 
 const NUTRITION_STORAGE_KEY = "fit_planner_nutrition_profile";
 
 export default function NutritionPage() {
+  const { user } = useAuth();
+  const [activeTab, setActiveTab] = useState<"plan" | "library">("plan");
   const [profile, setProfile] = useState<NutritionProfile>({
     dietType: "flexible",
     allergens: ["none"],
     otherAllergenText: "",
     dislikedFoods: [],
+    likedFoods: [],
+    preferredIngredients: [],
+    excludedIngredients: [],
+    cuisinePreferences: [],
     mealsPerDay: 3,
     reviewerStatus: "general_guidance"
   });
@@ -44,61 +53,131 @@ export default function NutritionPage() {
   const [assessment, setAssessment] = useState<AssessmentAnswers | null>(null);
   const [isConfiguring, setIsConfiguring] = useState(false);
   const [dislikedInput, setDislikedInput] = useState("");
+  const [quickDislikeInput, setQuickDislikeInput] = useState("");
+  const [likedInput, setLikedInput] = useState("");
+  const [cuisineInput, setCuisineInput] = useState("");
   const [dailyPlan, setDailyPlan] = useState<PlannedDailyNutrition | null>(null);
   const [selectedMeal, setSelectedMeal] = useState<MealRecipe | null>(null);
   const [completedMeals, setCompletedMeals] = useState<Record<string, boolean>>({});
 
+  const storageKey = user ? `${NUTRITION_STORAGE_KEY}_${user.id}` : NUTRITION_STORAGE_KEY;
+
   useEffect(() => {
-    try {
-      const assessmentAnswers = loadAssessmentProgress();
-      setAssessment(assessmentAnswers);
+    let active = true;
+    async function load() {
+      try {
+        const assessmentAnswers = loadAssessmentProgress();
+        if (active) setAssessment(assessmentAnswers);
 
-      const stored = localStorage.getItem(NUTRITION_STORAGE_KEY);
-      if (stored) {
-        const parsed: NutritionProfile = JSON.parse(stored);
-        setProfile(parsed);
-        const plan = generateDailyMealPlan(parsed);
-        setDailyPlan(plan);
-      } else {
-        // Seamlessly sync from member assessment answers
-        const mappedDiet: DietType = (assessmentAnswers.dietType as DietType) || "flexible";
-        const mappedAllergens: AllergenType[] =
-          assessmentAnswers.foodIntolerances && assessmentAnswers.foodIntolerances.length > 0
-            ? (assessmentAnswers.foodIntolerances as AllergenType[])
-            : ["none"];
-        const mappedDisliked: string[] = assessmentAnswers.dislikedFoodsText
-          ? assessmentAnswers.dislikedFoodsText.split(",").map((s) => s.trim()).filter(Boolean)
-          : [];
-        const rawMeals = parseInt(assessmentAnswers.mealsPerDay || "3", 10);
-        const mappedMealsCount: 2 | 3 | 4 | 5 =
-          rawMeals === 2 || rawMeals === 3 || rawMeals === 4 || rawMeals === 5
-            ? rawMeals
-            : 3;
+        // 1. Check Supabase member_nutrition_preferences first
+        if (supabase && user && !user.isDemoAccount) {
+          const { data: row } = await supabase
+            .from("member_nutrition_preferences")
+            .select("*")
+            .eq("user_id", user.id)
+            .maybeSingle();
 
-        const syncedProfile: NutritionProfile = {
-          dietType: mappedDiet,
-          allergens: mappedAllergens,
-          dislikedFoods: mappedDisliked,
-          mealsPerDay: mappedMealsCount,
-          reviewerStatus: "general_guidance"
-        };
-        setProfile(syncedProfile);
-        const plan = generateDailyMealPlan(syncedProfile);
-        setDailyPlan(plan);
+          if (row && active) {
+            const synced: NutritionProfile = {
+              dietType: (row.diet_type as DietType) || "flexible",
+              allergens: row.allergens?.length ? row.allergens : ["none"],
+              dislikedFoods: row.disliked_foods || [],
+              likedFoods: row.liked_foods || [],
+              preferredIngredients: row.preferred_ingredients || [],
+              excludedIngredients: row.excluded_ingredients || [],
+              cuisinePreferences: row.cuisine_preferences || [],
+              mealsPerDay: (row.meals_per_day as 2 | 3 | 4 | 5) || 3,
+              reviewerStatus: "general_guidance"
+            };
+            setProfile(synced);
+            setDailyPlan(generateDailyMealPlan(synced));
+            return;
+          }
+        }
+
+        const stored = localStorage.getItem(storageKey);
+        if (stored && active) {
+          const parsed: NutritionProfile = JSON.parse(stored);
+          setProfile(parsed);
+          setDailyPlan(generateDailyMealPlan(parsed));
+        } else if (active) {
+          const mappedDiet: DietType = (assessmentAnswers.dietType as DietType) || "flexible";
+          const mappedAllergens: AllergenType[] =
+            assessmentAnswers.foodIntolerances && assessmentAnswers.foodIntolerances.length > 0
+              ? (assessmentAnswers.foodIntolerances as AllergenType[])
+              : ["none"];
+          const mappedDisliked: string[] = assessmentAnswers.dislikedFoodsText
+            ? assessmentAnswers.dislikedFoodsText.split(",").map((s) => s.trim()).filter(Boolean)
+            : [];
+          const rawMeals = parseInt(assessmentAnswers.mealsPerDay || "3", 10);
+          const mappedMealsCount: 2 | 3 | 4 | 5 =
+            rawMeals === 2 || rawMeals === 3 || rawMeals === 4 || rawMeals === 5 ? rawMeals : 3;
+
+          const syncedProfile: NutritionProfile = {
+            dietType: mappedDiet,
+            allergens: mappedAllergens,
+            dislikedFoods: mappedDisliked,
+            likedFoods: [],
+            preferredIngredients: [],
+            excludedIngredients: [],
+            cuisinePreferences: [],
+            mealsPerDay: mappedMealsCount,
+            reviewerStatus: "general_guidance"
+          };
+          setProfile(syncedProfile);
+          setDailyPlan(generateDailyMealPlan(syncedProfile));
+        }
+      } catch (e) {
+        console.error("Failed to load nutrition profile", e);
       }
-    } catch (e) {
-      console.error("Failed to load nutrition profile", e);
     }
-  }, []);
+    load();
+    return () => {
+      active = false;
+    };
+  }, [user, storageKey]);
 
-  const saveProfile = (updated: NutritionProfile) => {
+  const saveProfile = async (updated: NutritionProfile) => {
     setProfile(updated);
     try {
-      localStorage.setItem(NUTRITION_STORAGE_KEY, JSON.stringify(updated));
-    } catch (e) {}
-    const plan = generateDailyMealPlan(updated);
-    setDailyPlan(plan);
+      localStorage.setItem(storageKey, JSON.stringify(updated));
+    } catch {}
+    setDailyPlan(generateDailyMealPlan(updated));
     setIsConfiguring(false);
+
+    if (supabase && user && !user.isDemoAccount) {
+      await supabase.from("member_nutrition_preferences").upsert(
+        {
+          user_id: user.id,
+          diet_type: updated.dietType,
+          allergens: updated.allergens,
+          disliked_foods: updated.dislikedFoods,
+          liked_foods: updated.likedFoods || [],
+          preferred_ingredients: updated.preferredIngredients || [],
+          excluded_ingredients: updated.excludedIngredients || [],
+          cuisine_preferences: updated.cuisinePreferences || [],
+          meals_per_day: updated.mealsPerDay,
+          updated_at: new Date().toISOString()
+        },
+        { onConflict: "user_id" }
+      );
+    }
+  };
+
+  const handleAppendQuickDislike = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const item = quickDislikeInput.trim();
+    if (!item) return;
+    if (profile.dislikedFoods.some((d) => d.toLowerCase() === item.toLowerCase())) {
+      setQuickDislikeInput("");
+      return;
+    }
+    const updated: NutritionProfile = {
+      ...profile,
+      dislikedFoods: [...profile.dislikedFoods, item]
+    };
+    setQuickDislikeInput("");
+    await saveProfile(updated);
   };
 
   const handleToggleAllergen = (a: AllergenType) => {
@@ -154,7 +233,7 @@ export default function NutritionPage() {
       {/* iOS Header */}
       <IosNavBar
         title="Nutrition OS"
-        subtitle="Allergen-filtered meal templates and athletic macronutrient tracking"
+        subtitle="Allergen-filtered meal templates and searchable food library"
         action={
           <button
             type="button"
@@ -166,6 +245,33 @@ export default function NutritionPage() {
           </button>
         }
       />
+
+      {/* 2-Tab Switch: Daily Meal Plan vs Food & Recipe Library */}
+      <div className="flex gap-2 p-1 rounded-2xl bg-[#102831] border border-[#28525B] w-fit">
+        <button
+          type="button"
+          onClick={() => setActiveTab("plan")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+            activeTab === "plan" ? "bg-[#28DACC] text-[#07151D]" : "text-[#A8C5CA] hover:text-white"
+          }`}
+        >
+          My Daily Meals
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("library")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+            activeTab === "library" ? "bg-[#28DACC] text-[#07151D]" : "text-[#A8C5CA] hover:text-white"
+          }`}
+        >
+          Food &amp; Recipe Library
+        </button>
+      </div>
+
+      {activeTab === "library" ? (
+        <FoodLibraryBrowser onSelectRecipe={(m) => setSelectedMeal(m)} />
+      ) : (
+        <>
 
       {/* Mandatory General Guidance & Reviewer Notice (Section 10) */}
       <div className="p-4 rounded-3xl bg-[#102831] border border-[#FFB020]/40 flex items-start gap-3">
@@ -331,6 +437,34 @@ export default function NutritionPage() {
         </div>
       )}
 
+      {/* QUICK APPEND DISLIKED / EXCLUDED FOOD WITHOUT REDOING ASSESSMENT */}
+      <form
+        onSubmit={handleAppendQuickDislike}
+        className="p-4 rounded-3xl bg-[#102831] border border-[#28525B]/70 flex flex-col sm:flex-row sm:items-center gap-2.5"
+      >
+        <div className="flex-1">
+          <div className="text-xs font-bold text-[#F4F9FA]">Add Food or Ingredient Exclusion</div>
+          <div className="text-[11px] text-[#A8C5CA]">
+            Appends cleanly to existing exclusions ({profile.dislikedFoods.join(", ") || "none yet"}).
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={quickDislikeInput}
+            onChange={(e) => setQuickDislikeInput(e.target.value)}
+            placeholder="e.g. broccoli, olives..."
+            className="h-9 px-3 rounded-xl bg-[#07151D] border border-[#28525B] text-xs text-[#F4F9FA] outline-none"
+          />
+          <button
+            type="submit"
+            className="h-9 px-4 rounded-xl bg-[#28DACC] text-[#07151D] text-xs font-bold shrink-0"
+          >
+            Exclude
+          </button>
+        </div>
+      </form>
+
       {/* TODAY'S MEAL SCHEDULE */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
@@ -425,6 +559,8 @@ export default function NutritionPage() {
           );
         })}
       </div>
+        </>
+      )}
 
       {/* MEAL DETAILS BOTTOM SHEET */}
       {selectedMeal && (
@@ -684,6 +820,83 @@ export default function NutritionPage() {
                       {cnt} Meals
                     </button>
                   ))}
+                </div>
+              </div>
+
+              {/* Foods Enjoyed & Cuisine Preferences */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-mono uppercase text-[#A8C5CA] block mb-1">
+                    Foods You Enjoy
+                  </label>
+                  <div className="flex gap-1.5">
+                    <input
+                      type="text"
+                      value={likedInput}
+                      onChange={(e) => setLikedInput(e.target.value)}
+                      placeholder="e.g. skyr, salmon..."
+                      className="flex-1 bg-[#07151D] border border-[#28525B] px-2.5 py-2 rounded-xl text-xs text-[#F4F9FA] outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const v = likedInput.trim();
+                        if (!v) return;
+                        const cur = profile.likedFoods || [];
+                        if (!cur.includes(v)) setProfile({ ...profile, likedFoods: [...cur, v] });
+                        setLikedInput("");
+                      }}
+                      className="px-3 rounded-xl bg-[#142D35] border border-[#28525B] text-xs text-[#28DACC] font-bold"
+                    >
+                      Add
+                    </button>
+                  </div>
+                  {(profile.likedFoods || []).length > 0 && (
+                    <div className="flex flex-wrap gap-1 mt-1.5">
+                      {(profile.likedFoods || []).map((f) => (
+                        <span key={f} className="px-2 py-0.5 rounded bg-[#28DA8B]/15 text-[#28DA8B] text-[11px]">
+                          {f}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <label className="text-xs font-mono uppercase text-[#A8C5CA] block mb-1">
+                    Cuisine Preferences
+                  </label>
+                  <div className="flex gap-1.5">
+                    <input
+                      type="text"
+                      value={cuisineInput}
+                      onChange={(e) => setCuisineInput(e.target.value)}
+                      placeholder="e.g. Mediterranean, Nordic..."
+                      className="flex-1 bg-[#07151D] border border-[#28525B] px-2.5 py-2 rounded-xl text-xs text-[#F4F9FA] outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const v = cuisineInput.trim();
+                        if (!v) return;
+                        const cur = profile.cuisinePreferences || [];
+                        if (!cur.includes(v)) setProfile({ ...profile, cuisinePreferences: [...cur, v] });
+                        setCuisineInput("");
+                      }}
+                      className="px-3 rounded-xl bg-[#142D35] border border-[#28525B] text-xs text-[#28DACC] font-bold"
+                    >
+                      Add
+                    </button>
+                  </div>
+                  {(profile.cuisinePreferences || []).length > 0 && (
+                    <div className="flex flex-wrap gap-1 mt-1.5">
+                      {(profile.cuisinePreferences || []).map((c) => (
+                        <span key={c} className="px-2 py-0.5 rounded bg-[#28DACC]/15 text-[#28DACC] text-[11px]">
+                          {c}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 

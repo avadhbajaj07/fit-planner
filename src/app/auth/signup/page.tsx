@@ -26,12 +26,20 @@ export default function SignupPage() {
   const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
   const [isFacebookSubmitting, setIsFacebookSubmitting] = useState(false);
 
+  const [referralCode, setReferralCode] = useState<string | null>(null);
+
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const urlError = params.get("error");
       if (urlError) {
         setError(decodeURIComponent(urlError));
+      }
+      const ref = params.get("ref") || localStorage.getItem("sr_pending_referral_code");
+      if (ref && ref.trim()) {
+        const cleanRef = ref.trim().toUpperCase();
+        localStorage.setItem("sr_pending_referral_code", cleanRef);
+        setReferralCode(cleanRef);
       }
     }
   }, []);
@@ -117,6 +125,11 @@ export default function SignupPage() {
           <p className="text-xs text-[#A8C5CA] mt-1.5">
             Create your account to sync your generated split, exercises, and progression logs.
           </p>
+          {referralCode && (
+            <div className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#28DACC]/15 border border-[#28DACC]/40 text-[11px] font-mono text-[#28DACC]">
+              Invited via Referral Code: {referralCode}
+            </div>
+          )}
         </div>
 
         {/* External service notice if Supabase is unconfigured */}

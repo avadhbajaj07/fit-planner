@@ -1,15 +1,27 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { supabase, isSupabaseConfigured } from "../supabase/client";
 
 export interface UserProfile {
   id: string;
   email: string;
   fullName: string;
+  avatarUrl?: string;
   role: "customer" | "coach" | "support" | "admin";
   isDemoAccount: boolean;
   membershipStatus: "unconfigured" | "free" | "active" | "expired";
+  membershipTier?: string;
+  referralCode?: string;
+  onboardingDismissedAt?: string;
+  timezone?: string;
+  notificationPreferences?: {
+    email_workout?: boolean;
+    email_expiry?: boolean;
+    email_referral?: boolean;
+    in_app?: boolean;
+  };
+  providers?: string[];
   createdAt: string;
 }
 
@@ -23,6 +35,14 @@ interface AuthContextType {
   loginAsAdminDemo: () => void;
   loginWithGoogle: (nextTarget?: string) => Promise<{ success: boolean; error?: string }>;
   loginWithFacebook: (nextTarget?: string) => Promise<{ success: boolean; error?: string }>;
+  updateProfileFields: (updates: Partial<{
+    fullName: string;
+    avatarUrl: string | null;
+    onboardingDismissedAt: string;
+    timezone: string;
+    notificationPreferences: UserProfile["notificationPreferences"];
+  }>) => Promise<{ success: boolean; error?: string }>;
+  refreshProfile: () => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -30,17 +50,18 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const DEMO_USER: UserProfile = {
   id: "demo_athlete_01",
-  email: "athlete@demo.fitplanner.app",
+  email: "athlete@demo.shaperadar.com",
   fullName: "Alex Rivera",
   role: "customer",
   isDemoAccount: true,
-  membershipStatus: "active",
+  membershipStatus: "free",
+  referralCode: "SR-DEMO2026",
   createdAt: "2026-11-17T00:00:00Z"
 };
 
 const DEMO_ADMIN: UserProfile = {
   id: "demo_admin_01",
-  email: "admin@fitplanner.app",
+  email: "admin@shaperadar.com",
   fullName: "System Administrator",
   role: "admin",
   isDemoAccount: true,
@@ -49,6 +70,50 @@ const DEMO_ADMIN: UserProfile = {
 };
 
 export const USER_STORAGE_KEY = "fit_planner_active_user";
+
+function normalizeMembershipStatus(raw?: string | null): UserProfile["membershipStatus"] {
+  if (raw === "active") return "active";
+  if (raw === "expired") return "expired";
+  return "free";
+}
+
+function buildLiveUserProfile(authUser: any, profile: any): UserProfile {
+  const email = authUser.email || profile?.email || "";
+  const metadataName = authUser.user_metadata?.full_name || authUser.user_metadata?.name;
+  const resolvedName =
+    (profile?.full_name && profile.full_name !== "Shape Radar Athlete" ? profile.full_name : null) ||
+    metadataName ||
+    email.split("@")[0] ||
+    "Member";
+
+  const providers: string[] = Array.isArray(authUser.app_metadata?.providers)
+    ? authUser.app_metadata.providers
+    : authUser.app_metadata?.provider
+    ? [authUser.app_metadata.provider]
+    : ["email"];
+
+  return {
+    id: authUser.id,
+    email,
+    fullName: resolvedName,
+    avatarUrl: profile?.avatar_url || authUser.user_metadata?.avatar_url || undefined,
+    role: profile?.role || "customer",
+    isDemoAccount: false,
+    membershipStatus: normalizeMembershipStatus(profile?.membership_status),
+    membershipTier: profile?.membership_tier || undefined,
+    referralCode: profile?.referral_code || undefined,
+    onboardingDismissedAt: profile?.onboarding_dismissed_at || undefined,
+    timezone: profile?.timezone || "Europe/Zurich",
+    notificationPreferences: profile?.notification_preferences || {
+      email_workout: true,
+      email_expiry: true,
+      email_referral: true,
+      in_app: true
+    },
+    providers,
+    createdAt: profile?.created_at || authUser.created_at
+  };
+}
 
 export function syncAuthCookies(profile: UserProfile | null) {
   if (typeof document === "undefined") return;
@@ -65,15 +130,43 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const setAndSyncUser = (u: UserProfile | null) => {
+  const setAndSyncUser = useCallback((u: UserProfile | null) => {
     setUser(u);
     syncAuthCookies(u);
-    if (u) {
-      localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(u));
-    } else {
-      localStorage.removeItem(USER_STORAGE_KEY);
+    if (typeof window !== "undefined") {
+      if (u) {
+        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(u));
+      } else {
+        localStorage.removeItem(USER_STORAGE_KEY);
+      }
     }
-  };
+  }, []);
+
+  const fetchAndSyncSupabaseUser = useCallback(async () => {
+    if (!supabase) return;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) return;
+
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", session.user.id)
+      .maybeSingle();
+
+    const liveUser = buildLiveUserProfile(session.user, profile);
+    setAndSyncUser(liveUser);
+  }, [setAndSyncUser]);
+
+  // Capture ?ref= referral code on mount if present
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const ref = params.get("ref");
+      if (ref && ref.trim()) {
+        localStorage.setItem("sr_pending_referral_code", ref.trim().toUpperCase());
+      }
+    }
+  }, []);
 
   // Sync session on mount
   useEffect(() => {
@@ -81,7 +174,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     async function initSession() {
       try {
-        // 1. Try local storage first for instant optimistic load
         const stored = localStorage.getItem(USER_STORAGE_KEY);
         if (stored && mounted) {
           const parsed = JSON.parse(stored);
@@ -89,28 +181,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           syncAuthCookies(parsed);
         }
 
-        // 2. If Supabase is available, sync live session
         if (supabase) {
           const { data: { session } } = await supabase.auth.getSession();
           if (session?.user && mounted) {
-            // Fetch live profile from public.profiles
             const { data: profile } = await supabase
               .from("profiles")
               .select("*")
               .eq("id", session.user.id)
               .maybeSingle();
 
-            const liveUser: UserProfile = {
-              id: session.user.id,
-              email: session.user.email || "",
-              fullName: profile?.full_name || session.user.user_metadata?.full_name || session.user.email?.split("@")[0] || "Athlete",
-              role: profile?.role || "customer",
-              isDemoAccount: false,
-              membershipStatus: profile?.membership_status || "free",
-              createdAt: profile?.created_at || session.user.created_at
-            };
-
+            const liveUser = buildLiveUserProfile(session.user, profile);
             setAndSyncUser(liveUser);
+
+            // Process pending referral attribution once authenticated
+            const pendingRef = localStorage.getItem("sr_pending_referral_code");
+            if (pendingRef && session.access_token) {
+              fetch("/api/referrals/attribute", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${session.access_token}`
+                },
+                body: JSON.stringify({ referralCode: pendingRef })
+              })
+                .then(() => localStorage.removeItem("sr_pending_referral_code"))
+                .catch(() => {});
+            }
           }
         }
       } catch (e) {
@@ -122,12 +218,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     initSession();
 
-    // Listen to Supabase auth state changes
     if (supabase) {
       const client = supabase;
       const { data: { subscription } } = client.auth.onAuthStateChange(async (event, session) => {
-        if (event === "SIGNED_OUT" || !session) {
+        if (event === "SIGNED_OUT") {
           setAndSyncUser(null);
+        } else if (!session) {
+          try {
+            const curStored = localStorage.getItem(USER_STORAGE_KEY);
+            const isDemo = curStored ? Boolean(JSON.parse(curStored)?.isDemoAccount) : false;
+            if (!isDemo) {
+              setAndSyncUser(null);
+            }
+          } catch {
+            setAndSyncUser(null);
+          }
         } else if (session?.user) {
           const { data: profile } = await client
             .from("profiles")
@@ -135,15 +240,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             .eq("id", session.user.id)
             .maybeSingle();
 
-          const liveUser: UserProfile = {
-            id: session.user.id,
-            email: session.user.email || "",
-            fullName: profile?.full_name || session.user.user_metadata?.full_name || session.user.email?.split("@")[0] || "Athlete",
-            role: profile?.role || "customer",
-            isDemoAccount: false,
-            membershipStatus: profile?.membership_status || "active",
-            createdAt: session.user.created_at
-          };
+          const liveUser = buildLiveUserProfile(session.user, profile);
           setAndSyncUser(liveUser);
         }
       });
@@ -157,7 +254,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [setAndSyncUser]);
 
   const login = async (email: string, pass: string): Promise<{ success: boolean; error?: string }> => {
     if (supabase) {
@@ -178,15 +275,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             .eq("id", data.user.id)
             .maybeSingle();
 
-          const loggedUser: UserProfile = {
-            id: data.user.id,
-            email: data.user.email || email,
-            fullName: profile?.full_name || data.user.user_metadata?.full_name || email.split("@")[0],
-            role: profile?.role || "customer",
-            isDemoAccount: false,
-            membershipStatus: profile?.membership_status || "active",
-            createdAt: data.user.created_at
-          };
+          const loggedUser = buildLiveUserProfile(data.user, profile);
           setAndSyncUser(loggedUser);
           return { success: true };
         }
@@ -195,14 +284,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     }
 
-    // Fallback demo login
     const newUser: UserProfile = {
       id: `user_${Date.now().toString(36)}`,
       email,
       fullName: email.split("@")[0],
       role: email.toLowerCase().includes("admin") ? "admin" : "customer",
       isDemoAccount: true,
-      membershipStatus: "active",
+      membershipStatus: "free",
       createdAt: new Date().toISOString()
     };
     setAndSyncUser(newUser);
@@ -221,7 +309,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           password: pass,
           options: {
             data: {
-              full_name: name || "Athlete"
+              full_name: name.trim() || email.split("@")[0]
             }
           }
         });
@@ -234,7 +322,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           const newUser: UserProfile = {
             id: data.user.id,
             email: data.user.email || email,
-            fullName: name || email.split("@")[0],
+            fullName: name.trim() || email.split("@")[0],
             role: "customer",
             isDemoAccount: false,
             membershipStatus: "free",
@@ -251,13 +339,45 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const fallbackUser: UserProfile = {
       id: `user_${Date.now().toString(36)}`,
       email,
-      fullName: name || "Athlete",
+      fullName: name.trim() || email.split("@")[0],
       role: "customer",
       isDemoAccount: true,
       membershipStatus: "free",
       createdAt: new Date().toISOString()
     };
     setAndSyncUser(fallbackUser);
+    return { success: true };
+  };
+
+  const updateProfileFields: AuthContextType["updateProfileFields"] = async (updates) => {
+    if (!user) return { success: false, error: "Not authenticated" };
+
+    const nextUser: UserProfile = {
+      ...user,
+      ...(updates.fullName !== undefined ? { fullName: updates.fullName } : {}),
+      ...(updates.avatarUrl !== undefined ? { avatarUrl: updates.avatarUrl || undefined } : {}),
+      ...(updates.onboardingDismissedAt !== undefined ? { onboardingDismissedAt: updates.onboardingDismissedAt } : {}),
+      ...(updates.timezone !== undefined ? { timezone: updates.timezone } : {}),
+      ...(updates.notificationPreferences !== undefined
+        ? { notificationPreferences: updates.notificationPreferences }
+        : {})
+    };
+
+    if (supabase && !user.isDemoAccount) {
+      const dbPayload: Record<string, any> = { updated_at: new Date().toISOString() };
+      if (updates.fullName !== undefined) dbPayload.full_name = updates.fullName;
+      if (updates.avatarUrl !== undefined) dbPayload.avatar_url = updates.avatarUrl;
+      if (updates.onboardingDismissedAt !== undefined) dbPayload.onboarding_dismissed_at = updates.onboardingDismissedAt;
+      if (updates.timezone !== undefined) dbPayload.timezone = updates.timezone;
+      if (updates.notificationPreferences !== undefined) dbPayload.notification_preferences = updates.notificationPreferences;
+
+      const { error } = await supabase.from("profiles").update(dbPayload).eq("id", user.id);
+      if (error) {
+        return { success: false, error: error.message };
+      }
+    }
+
+    setAndSyncUser(nextUser);
     return { success: true };
   };
 
@@ -360,7 +480,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (supabase) {
       try {
         await supabase.auth.signOut();
-      } catch (e) {
+      } catch {
         // ignore
       }
     }
@@ -379,6 +499,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         loginAsAdminDemo,
         loginWithGoogle,
         loginWithFacebook,
+        updateProfileFields,
+        refreshProfile: fetchAndSyncSupabaseUser,
         logout
       }}
     >

@@ -5,7 +5,6 @@ import { DEFAULT_MEMBERSHIP_PLANS } from "@/lib/billing/plans";
 import { CurrencyCode } from "@/lib/billing/types";
 import {
   getAuthenticatedSupabaseUser,
-  getSupabaseAdminClient,
   isSandboxAllowed
 } from "@/lib/billing/sandboxSecurity";
 
@@ -21,7 +20,7 @@ export async function POST(req: NextRequest) {
     const user = await getAuthenticatedSupabaseUser(req);
     if (!user || !user.email) {
       return NextResponse.json(
-        { error: "Authentication required to activate a membership plan." },
+        { error: "Authentication required to manage membership." },
         { status: 401 }
       );
     }
@@ -38,7 +37,7 @@ export async function POST(req: NextRequest) {
 
     const { planId, currency } = parsed.data;
 
-    // 2. Server-side plan, tierMonths, and price lookup (never trust client amounts/tiers)
+    // 2. Server-side plan, tierMonths, and price lookup
     const plan = DEFAULT_MEMBERSHIP_PLANS.find((p) => p.id === planId);
     if (!plan) {
       return NextResponse.json({ error: "Selected plan not found." }, { status: 404 });
@@ -55,54 +54,22 @@ export async function POST(req: NextRequest) {
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin;
     const provider = getActiveBillingProvider();
 
-    // 3. Instant Preview Activation when no real payment gateway (Stripe/Razorpay) is configured
-    if (provider.name === "none" && process.env.INSTANT_PREVIEW_ACCESS !== "false") {
-      const supabaseAdmin = getSupabaseAdminClient();
-      if (!supabaseAdmin) {
-        return NextResponse.json(
-          { error: "Server database client is not configured." },
-          { status: 500 }
-        );
-      }
-
-      const now = new Date();
-      const periodEnd = new Date(now.getTime() + plan.tierMonths * 30 * 24 * 60 * 60 * 1000);
-
-      await supabaseAdmin.from("subscriptions").upsert(
-        {
-          user_id: user.id,
-          provider: "preview_free",
-          provider_subscription_id: `preview_${user.id.slice(0, 8)}_${Date.now()}`,
-          is_sandbox: true,
-          status: "active",
-          tier_months: plan.tierMonths,
-          current_period_start: now.toISOString(),
-          current_period_end: periodEnd.toISOString(),
-          updated_at: now.toISOString()
-        },
-        { onConflict: "user_id" }
-      );
-
-      await supabaseAdmin
-        .from("profiles")
-        .update({ membership_status: "active" })
-        .eq("id", user.id);
-
-      return NextResponse.json({
-        status: "redirect",
-        instantActivated: true,
-        checkoutUrl: `${appUrl}/membership/success`
-      });
-    }
-
     if (provider.name === "sandbox") {
       const sandboxCheck = isSandboxAllowed(user.email);
       if (!sandboxCheck.allowed) {
         return NextResponse.json(
-          { error: sandboxCheck.reason || "Sandbox billing is restricted." },
+          { error: sandboxCheck.reason || "Test checkout is restricted to authorized staging testers." },
           { status: 403 }
         );
       }
+    }
+
+    if (provider.name === "none") {
+      return NextResponse.json({
+        status: "setup_required",
+        errorMessage:
+          "Live payment gateway is not yet enabled in production, and test checkout is restricted to authorized staging environments/testers."
+      });
     }
 
     const result = await provider.createCheckoutSession({

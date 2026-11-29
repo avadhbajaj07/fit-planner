@@ -68,9 +68,9 @@ test.describe("Shape Radar Core E2E Flows", () => {
     await expect(demoAthleteBtn).toBeVisible();
     await demoAthleteBtn.click();
 
-    // 3. Verifies redirect into protected athlete app
+    // 3. Verifies redirect into protected athlete app with real personalized greeting
     await page.waitForURL("**/app/today", { timeout: 10000 });
-    await expect(page.locator("h1:has-text('Ah, here we go again')").first()).toBeVisible();
+    await expect(page.locator("h1:has-text('Alex')").first()).toBeVisible();
 
     // 4. Verify session persistence cookie
     const cookies = await page.context().cookies();
@@ -79,7 +79,8 @@ test.describe("Shape Radar Core E2E Flows", () => {
 
     // 5. Test Profile & Logout
     await page.goto("/app/profile");
-    await expect(page.locator("text=Settings & Profile").first()).toBeVisible();
+    await expect(page.locator("text=Member Profile").first()).toBeVisible();
+    await expect(page.locator("text=My 22 Assessment Answers").first()).toBeVisible();
     const logoutBtn = page.locator('button[aria-label="Log Out"]').first();
     await expect(logoutBtn).toBeVisible();
     await logoutBtn.click();
@@ -122,11 +123,41 @@ test.describe("Shape Radar Core E2E Flows", () => {
     }
   });
 
-  test("5. Membership & Black Friday Pricing Display", async ({ page }) => {
+  test("5. Membership & Lifecycle Pricing Display", async ({ page }) => {
     await page.goto("/membership");
-    await expect(page.locator("text=BLACK FRIDAY DEAL").first()).toBeVisible();
-    await expect(page.locator("text=85% OFF").first()).toBeVisible();
-    await expect(page.locator("text=30-day 100% money-back guarantee").or(page.locator("text=30-Day Money-Back Guarantee")).first()).toBeVisible();
+    await expect(page.locator("text=Unlock Complete Progression").first()).toBeVisible();
+    await expect(page.locator("text=30-Day Money-Back Guarantee").first()).toBeVisible();
+  });
+
+  test("7. Member Journey: Plan Multi-Week, Progress, Nutrition Library, Referrals & Coach Guard", async ({ page }) => {
+    await page.goto("/auth/login");
+    await page.locator('button:has-text("Log in as Demo Athlete")').click();
+    await page.waitForURL("**/app/today");
+
+    // Multi-week Plan page
+    await page.goto("/app/plan");
+    await expect(page.locator("text=Progression Roadmap").first()).toBeVisible();
+
+    // Progress empty state (no fabricated stats)
+    await page.goto("/app/progress");
+    await expect(page.locator("text=Complete your first workout to start tracking").first()).toBeVisible();
+
+    // Nutrition Food Library search
+    await page.goto("/app/nutrition");
+    await page.locator('button:has-text("Food & Recipe Library")').click();
+    await expect(page.locator('input[placeholder*="Search European recipes"]')).toBeVisible();
+
+    // Referrals dashboard
+    await page.goto("/app/referrals");
+    await expect(page.locator("text=Personal Referral Code").first()).toBeVisible();
+
+    // Notifications center
+    await page.goto("/app/notifications");
+    await expect(page.locator("text=Notification Preferences").first()).toBeVisible();
+
+    // Ordinary user blocked from Coach/Admin controls
+    await page.goto("/app/coach");
+    await expect(page.locator("text=Authorized Coach/Admin Access Only").first()).toBeVisible();
   });
 
   test("6. Social OAuth Buttons (Google & Facebook) & Callback Handling", async ({ page }) => {

@@ -1,9 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import {
   LineChart,
   Line,
+  BarChart,
+  Bar,
   XAxis,
   YAxis,
   Tooltip,
@@ -11,131 +14,143 @@ import {
   CartesianGrid
 } from "recharts";
 import {
-  TrendingDown,
-  Calendar,
   CheckCircle,
-  Plus,
   Scale,
   Award,
   Flame,
-  Info
+  Clock,
+  Dumbbell,
+  Calendar
 } from "lucide-react";
 import { IosNavBar } from "@/components/layout/IosNavBar";
-
-interface WeightEntry {
-  date: string;
-  weight: number;
-}
-
-const INITIAL_WEIGHT_LOG: WeightEntry[] = [
-  { date: "Oct 20", weight: 75.8 },
-  { date: "Oct 27", weight: 75.4 },
-  { date: "Nov 03", weight: 74.9 },
-  { date: "Nov 10", weight: 74.5 },
-  { date: "Nov 17", weight: 74.2 }
-];
+import { useAuth } from "@/lib/auth/authContext";
+import { loadAssessmentProgress } from "@/lib/assessment/storage";
+import {
+  loadOrCreateMemberProgram,
+  MemberProgramState,
+  getWeekCompletionSummary
+} from "@/lib/member/progressionService";
+import {
+  buildProgressTimeSeries,
+  extractExerciseRecords
+} from "@/lib/member/analyticsService";
+import { supabase } from "@/lib/supabase/client";
 
 export default function ProgressPage() {
-  const [weightLogs, setWeightLogs] = useState<WeightEntry[]>(INITIAL_WEIGHT_LOG);
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [newWeight, setNewWeight] = useState("74.0");
+  const { user } = useAuth();
+  const [program, setProgram] = useState<MemberProgramState | null>(null);
+  const [range, setRange] = useState<"7d" | "30d" | "12w">("30d");
+  const [selectedExKey, setSelectedExKey] = useState<string | null>(null);
+  const [measurements, setMeasurements] = useState<{ date: string; weight: number }[]>([]);
 
-  const handleAddEntry = (e: React.FormEvent) => {
-    e.preventDefault();
-    const val = parseFloat(newWeight);
-    if (!val || isNaN(val)) return;
+  useEffect(() => {
+    let active = true;
+    async function init() {
+      const answers = loadAssessmentProgress();
+      const prog = await loadOrCreateMemberProgram(user?.id, Boolean(user?.isDemoAccount), answers);
+      if (active) setProgram(prog);
 
-    const todayStr = new Date().toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric"
-    });
-    setWeightLogs([...weightLogs, { date: todayStr, weight: val }]);
-    setShowAddModal(false);
+      if (supabase && user && !user.isDemoAccount) {
+        const { data: mData } = await supabase
+          .from("body_measurements")
+          .select("value, recorded_at")
+          .eq("user_id", user.id)
+          .eq("measurement_type", "weight")
+          .order("recorded_at", { ascending: true });
+        if (mData && active) {
+          setMeasurements(
+            mData.map((m: any) => ({
+              date: new Date(m.recorded_at).toLocaleDateString("en-GB", { month: "short", day: "numeric" }),
+              weight: Number(m.value)
+            }))
+          );
+        }
+      } else if (user && typeof window !== "undefined") {
+        try {
+          const localM = JSON.parse(localStorage.getItem(`sr_measurements_${user.id}`) || "[]");
+          if (active) {
+            setMeasurements(
+              localM
+                .filter((m: any) => m.measurement_type === "weight")
+                .map((m: any) => ({
+                  date: new Date(m.recorded_at).toLocaleDateString("en-GB", { month: "short", day: "numeric" }),
+                  weight: Number(m.value)
+                }))
+            );
+          }
+        } catch {}
+      }
+    }
+    init();
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  const logs = program?.logs || [];
+  const totalCompletedWorkouts = logs.length;
+  const activeTrainingDays = new Set(logs.map((l) => new Date(l.completedAt).toISOString().slice(0, 10))).size;
+  const totalSetsLogged = logs.reduce((acc, l) => acc + (l.totalSets || 0), 0);
+  const totalTrainingMinutes = logs.reduce((acc, l) => acc + (l.durationMinutes || 0), 0);
+  const totalCompletedExercises = logs.reduce(
+    (acc, l) => acc + l.exercises.filter((e) => e.sets.some((s) => s.completed)).length,
+    0
+  );
+
+  const statesList = program ? Object.values(program.sessionStates) : [];
+  const nonRecoveryStates = statesList.filter((s) => s.status !== "recovery");
+  const statusCounts = {
+    scheduled: nonRecoveryStates.length,
+    started: nonRecoveryStates.filter((s) => s.status === "in_progress").length,
+    completed: nonRecoveryStates.filter((s) => s.status === "completed").length,
+    skipped: nonRecoveryStates.filter((s) => s.status === "skipped").length
   };
 
-  const currentWeight = weightLogs[weightLogs.length - 1].weight;
-  const startWeight = weightLogs[0].weight;
-  const weightChange = (currentWeight - startWeight).toFixed(1);
+  const weekSummary = program ? getWeekCompletionSummary(program, program.currentWeek) : null;
+  const chartSeries = buildProgressTimeSeries(logs, range);
+  const exerciseRecords = extractExerciseRecords(logs);
+  const activeRecord =
+    exerciseRecords.find((r) => r.key === selectedExKey) || exerciseRecords[0] || null;
 
   return (
-    <div className="flex-1 max-w-4xl w-full mx-auto p-4 md:p-6 space-y-6">
+    <div className="flex-1 max-w-4xl w-full mx-auto p-4 md:p-6 space-y-6 pb-32 sm:pb-16">
       <IosNavBar
-        title="Progress Tracker"
-        subtitle="Consistency, weight trend, and workout volume"
+        title="Progress & Analytics"
+        subtitle="Real recorded workout completion, sets, duration, and personal records"
         action={
-          <button
-            type="button"
-            onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#28DACC] text-[#07151D] text-xs font-bold active:scale-95 transition-all shadow-[0_0_12px_rgba(40,218,204,0.3)]"
+          <Link
+            href="/app/profile"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#102831] border border-[#28525B] text-[#28DACC] text-xs font-bold"
           >
-            <Plus size={14} />
-            <span>Log Weight</span>
-          </button>
+            <Scale size={14} />
+            <span>Log Measurements</span>
+          </Link>
         }
       />
 
-      {/* Demo data badge */}
-      <div className="p-3 rounded-2xl bg-[#102831] border border-[#28525B]/60 flex items-center gap-2.5 text-xs text-[#A8C5CA]">
-        <Info size={16} className="text-[#28DACC] shrink-0" />
-        <span>
-          <span className="font-semibold text-[#F4F9FA]">Demo Data:</span> Sample training trajectory shown. Real log updates persist in your browser session.
-        </span>
-      </div>
-
-      {/* Visual Metric Banner */}
-      <div className="rounded-3xl overflow-hidden border border-[#222222] relative h-36 bg-[#0E0E0E]">
-        <img
-          src="/images/fit-planner/confident_fitness_waist_measurement_portrait.png"
-          alt="Body tracking"
-          className="w-full h-full object-cover object-top opacity-50"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-black via-black/70 to-transparent" />
-        <div className="absolute inset-0 p-5 flex flex-col justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-widest text-[#28DACC]">
-            Weekly Metric Analytics
-          </span>
-          <div>
-            <h3 className="text-lg font-bold text-white">Consistent Measurement Pacing</h3>
-            <p className="text-xs text-[#8E8E93] mt-0.5">We track rolling 7-day averages to filter out daily water retention fluctuations.</p>
-          </div>
-        </div>
-      </div>
-
-      {/* High-level KPI Bento Tiles */}
+      {/* OVERVIEW KPI CARDS (ZERO FABRICATED DATA) */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
         <div className="ios-glass-card rounded-2xl p-4 border border-[#28525B]">
           <div className="flex items-center gap-1.5 text-[11px] text-[#A8C5CA]">
-            <Scale size={13} className="text-[#28DACC]" /> Current Weight
+            <CheckCircle size={13} className="text-[#28DA8B]" /> Completed Workouts
           </div>
           <div className="text-2xl font-bold num-mono text-[#F4F9FA] mt-1.5">
-            {currentWeight} <span className="text-xs font-normal text-[#A8C5CA]">kg</span>
-          </div>
-          <div className="text-[11px] text-[#28DA8B] mt-1 font-mono">
-            {weightChange} kg total
-          </div>
-        </div>
-
-        <div className="ios-glass-card rounded-2xl p-4 border border-[#28525B]">
-          <div className="flex items-center gap-1.5 text-[11px] text-[#A8C5CA]">
-            <CheckCircle size={13} className="text-[#28DACC]" /> Sessions Done
-          </div>
-          <div className="text-2xl font-bold num-mono text-[#F4F9FA] mt-1.5">
-            14 <span className="text-xs font-normal text-[#A8C5CA]">total</span>
-          </div>
-          <div className="text-[11px] text-[#28DA8B] mt-1 font-mono">
-            100% adherence
-          </div>
-        </div>
-
-        <div className="ios-glass-card rounded-2xl p-4 border border-[#28525B]">
-          <div className="flex items-center gap-1.5 text-[11px] text-[#A8C5CA]">
-            <Flame size={13} className="text-[#FFB020]" /> Active Streak
-          </div>
-          <div className="text-2xl font-bold num-mono text-[#F4F9FA] mt-1.5">
-            3 <span className="text-xs font-normal text-[#A8C5CA]">weeks</span>
+            {totalCompletedWorkouts}
           </div>
           <div className="text-[11px] text-[#A8C5CA] mt-1 font-mono">
-            Unbroken
+            {activeTrainingDays} active days
+          </div>
+        </div>
+
+        <div className="ios-glass-card rounded-2xl p-4 border border-[#28525B]">
+          <div className="flex items-center gap-1.5 text-[11px] text-[#A8C5CA]">
+            <Flame size={13} className="text-[#28DACC]" /> Week Adherence
+          </div>
+          <div className="text-2xl font-bold num-mono text-[#28DACC] mt-1.5">
+            {weekSummary ? `${weekSummary.completionPct}%` : "0%"}
+          </div>
+          <div className="text-[11px] text-[#A8C5CA] mt-1 font-mono">
+            Week {program?.currentWeek || 1} of {program?.totalWeeks || 12}
           </div>
         </div>
 
@@ -143,149 +158,257 @@ export default function ProgressPage() {
           <div className="flex items-center gap-1.5 text-[11px] text-[#A8C5CA]">
             <Award size={13} className="text-[#28DACC]" /> Total Sets Logged
           </div>
-          <div className="text-2xl font-bold num-mono text-[#28DACC] mt-1.5">
-            168
+          <div className="text-2xl font-bold num-mono text-[#F4F9FA] mt-1.5">
+            {totalSetsLogged}
           </div>
           <div className="text-[11px] text-[#A8C5CA] mt-1 font-mono">
-            Double progression
+            {totalCompletedExercises} exercises
+          </div>
+        </div>
+
+        <div className="ios-glass-card rounded-2xl p-4 border border-[#28525B]">
+          <div className="flex items-center gap-1.5 text-[11px] text-[#A8C5CA]">
+            <Clock size={13} className="text-[#FFB020]" /> Training Time
+          </div>
+          <div className="text-2xl font-bold num-mono text-[#F4F9FA] mt-1.5">
+            {totalTrainingMinutes} <span className="text-xs font-normal text-[#A8C5CA]">min</span>
+          </div>
+          <div className="text-[11px] text-[#A8C5CA] mt-1 font-mono">
+            {exerciseRecords.length} exercises tracked
           </div>
         </div>
       </div>
 
-      {/* WEIGHT TRACKING RECHARTS GRAPH */}
-      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-[#28525B]">
-        <div className="flex items-center justify-between mb-4">
+      {/* SCHEDULED VS STARTED VS COMPLETED VS SKIPPED */}
+      <div className="ios-glass-card rounded-2xl p-4 border border-[#28525B] grid grid-cols-4 gap-2 text-center text-xs">
+        <div>
+          <div className="text-[10px] text-[#A8C5CA] font-mono uppercase">Scheduled</div>
+          <div className="text-base font-bold text-[#F4F9FA]">{statusCounts.scheduled}</div>
+        </div>
+        <div>
+          <div className="text-[10px] text-[#A8C5CA] font-mono uppercase">Started</div>
+          <div className="text-base font-bold text-[#28DACC]">{statusCounts.started}</div>
+        </div>
+        <div>
+          <div className="text-[10px] text-[#A8C5CA] font-mono uppercase">Completed</div>
+          <div className="text-base font-bold text-[#28DA8B]">{statusCounts.completed}</div>
+        </div>
+        <div>
+          <div className="text-[10px] text-[#A8C5CA] font-mono uppercase">Skipped</div>
+          <div className="text-base font-bold text-[#FFB020]">{statusCounts.skipped}</div>
+        </div>
+      </div>
+
+      {/* INTERACTIVE WORKOUT FREQUENCY & VOLUME CHARTS */}
+      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-[#28525B] space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span className="text-[11px] uppercase font-mono tracking-wider text-[#A8C5CA]">
-              Bodyweight Trend
+            <span className="text-[11px] uppercase font-mono tracking-wider text-[#28DACC]">
+              Recorded Activity Trends
             </span>
             <h3 className="text-base font-bold text-[#F4F9FA]">
-              Weekly Weigh-In History
+              Completed Workouts, Volume &amp; Duration
             </h3>
           </div>
-          <div className="text-right">
-            <span className="text-xs text-[#28DACC] font-mono font-bold">
-              Target: 72.0 kg
-            </span>
+          <div className="flex gap-1 bg-[#07151D] p-1 rounded-xl border border-[#28525B]">
+            {(["7d", "30d", "12w"] as const).map((r) => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => setRange(r)}
+                className={`px-3 py-1 rounded-lg text-xs font-mono font-semibold ${
+                  range === r ? "bg-[#28DACC] text-[#07151D]" : "text-[#A8C5CA]"
+                }`}
+              >
+                {r === "7d" ? "7 Days" : r === "30d" ? "30 Days" : "12 Weeks"}
+              </button>
+            ))}
           </div>
         </div>
 
-        <div className="h-64 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={weightLogs} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#28525B" opacity={0.35} />
-              <XAxis
-                dataKey="date"
-                stroke="#A8C5CA"
-                fontSize={11}
-                tickLine={false}
-                axisLine={{ stroke: "#28525B" }}
-              />
-              <YAxis
-                domain={["dataMin - 1", "dataMax + 1"]}
-                stroke="#A8C5CA"
-                fontSize={11}
-                tickLine={false}
-                axisLine={{ stroke: "#28525B" }}
-                unit="kg"
-              />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "#102831",
-                  borderColor: "#28525B",
-                  borderRadius: "12px",
-                  color: "#F4F9FA",
-                  fontSize: "12px",
-                  fontFamily: "monospace"
-                }}
-              />
-              <Line
-                type="monotone"
-                dataKey="weight"
-                stroke="#28DACC"
-                strokeWidth={3}
-                dot={{ fill: "#28DACC", r: 4 }}
-                activeDot={{ r: 6, fill: "#41E9DC" }}
-              />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
+        {chartSeries.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="h-52">
+              <div className="text-[11px] font-mono text-[#A8C5CA] mb-2">Total Sets &amp; Sessions</div>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartSeries}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1E3B44" />
+                  <XAxis dataKey="label" stroke="#A8C5CA" fontSize={11} />
+                  <YAxis stroke="#A8C5CA" fontSize={11} />
+                  <Tooltip contentStyle={{ backgroundColor: "#0B2028", borderColor: "#28525B", fontSize: 12 }} />
+                  <Bar dataKey="totalSets" name="Completed Sets" fill="#28DACC" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="h-52">
+              <div className="text-[11px] font-mono text-[#A8C5CA] mb-2">Training Volume (kg)</div>
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={chartSeries}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1E3B44" />
+                  <XAxis dataKey="label" stroke="#A8C5CA" fontSize={11} />
+                  <YAxis stroke="#A8C5CA" fontSize={11} />
+                  <Tooltip contentStyle={{ backgroundColor: "#0B2028", borderColor: "#28525B", fontSize: 12 }} />
+                  <Line type="monotone" dataKey="volumeKg" name="Volume (kg)" stroke="#673DE6" strokeWidth={2.5} dot={{ r: 4 }} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        ) : (
+          <div className="p-6 rounded-2xl bg-[#07151D]/70 border border-[#28525B]/40 text-center space-y-2">
+            <p className="text-xs text-[#A8C5CA]">
+              Complete your first workout to start tracking frequency, sets, and volume charts.
+            </p>
+            <Link href="/app/plan" className="inline-flex text-xs font-bold text-[#28DACC] hover:underline">
+              Open Current Training Plan &rarr;
+            </Link>
+          </div>
+        )}
       </div>
 
-      {/* WORKOUT LOG HISTORY TABLE */}
-      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-[#28525B]">
-        <h3 className="text-base font-bold text-[#F4F9FA] mb-4">
-          Recent Completed Sessions (Training Log)
-        </h3>
-
-        <div className="space-y-3">
-          {[
-            { date: "Yesterday, 07:30 AM", title: "Upper Body Focus 1", sets: 14, duration: "42 min", rpe: "RPE 8" },
-            { date: "3 days ago, 06:45 PM", title: "Lower Body & Core 1", sets: 12, duration: "38 min", rpe: "RPE 7.5" },
-            { date: "5 days ago, 08:00 AM", title: "Push Day Foundations", sets: 15, duration: "45 min", rpe: "RPE 8" }
-          ].map((log, i) => (
-            <div
-              key={i}
-              className="p-3.5 rounded-2xl bg-[#102831] border border-[#28525B]/50 flex items-center justify-between"
+      {/* EXERCISE-SPECIFIC HISTORY & PERSONAL RECORDS */}
+      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-[#28525B] space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span className="text-[11px] uppercase font-mono tracking-wider text-[#28DACC] flex items-center gap-1.5">
+              <Dumbbell size={13} /> Exercise Performance &amp; Personal Records
+            </span>
+            <h3 className="text-base font-bold text-[#F4F9FA] mt-0.5">
+              Equipment-Consistent Tracking
+            </h3>
+          </div>
+          {exerciseRecords.length > 0 && (
+            <select
+              value={activeRecord?.key || ""}
+              onChange={(e) => setSelectedExKey(e.target.value)}
+              className="h-9 px-3 rounded-xl bg-[#07151D] border border-[#28525B] text-xs text-[#F4F9FA]"
             >
-              <div>
-                <div className="text-sm font-semibold text-[#F4F9FA]">{log.title}</div>
-                <div className="text-xs text-[#A8C5CA] mt-0.5">{log.date}</div>
+              {exerciseRecords.map((rec) => (
+                <option key={rec.key} value={rec.key}>
+                  {rec.exerciseName} ({rec.equipment})
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+
+        {activeRecord ? (
+          <div className="space-y-4">
+            <div className="grid grid-cols-3 gap-3 text-xs">
+              <div className="p-3 rounded-2xl bg-[#07151D] border border-[#28525B]">
+                <div className="text-[#A8C5CA]">Equipment Category</div>
+                <div className="font-bold text-[#F4F9FA] capitalize mt-0.5">{activeRecord.equipment}</div>
               </div>
-              <div className="text-right">
-                <div className="text-xs font-mono font-bold text-[#28DACC]">
-                  {log.sets} sets · {log.duration}
+              <div className="p-3 rounded-2xl bg-[#07151D] border border-[#28525B]">
+                <div className="text-[#A8C5CA]">
+                  {activeRecord.metricType === "weight_reps" ? "Best Recorded Weight" : "Best Recorded Reps"}
                 </div>
-                <div className="text-[10px] text-[#A8C5CA] font-mono">{log.rpe}</div>
+                <div className="font-bold text-[#28DACC] mt-0.5">
+                  {activeRecord.metricType === "weight_reps"
+                    ? `${activeRecord.bestWeightKg} kg`
+                    : `${activeRecord.bestReps} reps`}
+                </div>
+              </div>
+              <div className="p-3 rounded-2xl bg-[#07151D] border border-[#28525B]">
+                <div className="text-[#A8C5CA]">Logged Sessions</div>
+                <div className="font-bold text-[#F4F9FA] mt-0.5">{activeRecord.sessionsCount}</div>
               </div>
             </div>
-          ))}
-        </div>
+
+            {activeRecord.history.length > 0 && (
+              <div className="h-44">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={activeRecord.history}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#1E3B44" />
+                    <XAxis dataKey="date" stroke="#A8C5CA" fontSize={11} />
+                    <YAxis stroke="#A8C5CA" fontSize={11} />
+                    <Tooltip contentStyle={{ backgroundColor: "#0B2028", borderColor: "#28525B", fontSize: 12 }} />
+                    <Line
+                      type="monotone"
+                      dataKey={activeRecord.metricType === "weight_reps" ? "weightKg" : "reps"}
+                      name={activeRecord.metricType === "weight_reps" ? "Top Weight (kg)" : "Top Reps"}
+                      stroke="#28DA8B"
+                      strokeWidth={2.5}
+                      dot={{ r: 4 }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </div>
+        ) : (
+          <p className="text-xs text-[#A8C5CA]">
+            No individual exercise logs recorded yet. Log sets inside a workout session to track exercise PRs.
+          </p>
+        )}
       </div>
 
-      {/* LOG WEIGHT MODAL */}
-      {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-sm bg-[#102831] border border-[#28525B] rounded-3xl p-6 shadow-2xl">
-            <h3 className="text-lg font-bold text-[#F4F9FA] mb-1">Log Today&apos;s Weight</h3>
-            <p className="text-xs text-[#A8C5CA] mb-4">
-              Weigh in morning before breakfast for consistent tracking.
-            </p>
+      {/* WEIGHT TREND (ONLY FROM REAL LOGGED BODY MEASUREMENTS) */}
+      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-[#28525B] space-y-3">
+        <div className="flex items-center justify-between">
+          <div>
+            <span className="text-[11px] uppercase font-mono tracking-wider text-[#28DACC]">
+              Bodyweight History
+            </span>
+            <h3 className="text-base font-bold text-[#F4F9FA]">Recorded Weigh-Ins</h3>
+          </div>
+          <Link href="/app/profile" className="text-xs font-semibold text-[#28DACC] hover:underline">
+            + Add Measurement
+          </Link>
+        </div>
+        {measurements.length > 0 ? (
+          <div className="h-44">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={measurements}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1E3B44" />
+                <XAxis dataKey="date" stroke="#A8C5CA" fontSize={11} />
+                <YAxis stroke="#A8C5CA" fontSize={11} domain={["auto", "auto"]} />
+                <Tooltip contentStyle={{ backgroundColor: "#0B2028", borderColor: "#28525B", fontSize: 12 }} />
+                <Line type="monotone" dataKey="weight" stroke="#28DACC" strokeWidth={2.5} dot={{ r: 4 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        ) : (
+          <p className="text-xs text-[#A8C5CA]">
+            No bodyweight measurements logged yet. Record your current weight in Profile to plot real changes.
+          </p>
+        )}
+      </div>
 
-            <form onSubmit={handleAddEntry} className="space-y-4">
-              <div className="ios-inset-group">
-                <div className="ios-inset-row">
-                  <span className="text-xs text-[#A8C5CA]">Weight (kg)</span>
-                  <input
-                    type="number"
-                    step="0.1"
-                    value={newWeight}
-                    onChange={(e) => setNewWeight(e.target.value)}
-                    className="w-24 bg-transparent text-right font-bold num-mono text-lg text-[#28DACC] outline-none"
-                    style={{ fontSize: "18px" }}
-                  />
+      {/* CHRONOLOGICAL WORKOUT HISTORY */}
+      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-[#28525B] space-y-3">
+        <div className="text-[11px] uppercase font-mono tracking-wider text-[#28DACC] flex items-center gap-1.5">
+          <Calendar size={13} /> Chronological Workout History
+        </div>
+        {logs.length > 0 ? (
+          <div className="space-y-2.5">
+            {logs.map((log) => (
+              <div
+                key={log.id}
+                className="p-3.5 rounded-2xl bg-[#07151D]/70 border border-[#28525B]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+              >
+                <div>
+                  <div className="text-xs font-bold text-[#F4F9FA]">{log.sessionTitle}</div>
+                  <div className="text-[11px] text-[#A8C5CA] mt-0.5">
+                    Week {log.weekNumber} · {log.exercises.length} exercises · {log.totalSets} sets · {log.durationMinutes} min
+                  </div>
+                </div>
+                <div className="text-right">
+                  <span className="px-2 py-0.5 rounded-full bg-[#28DA8B]/15 text-[#28DA8B] text-[10px] font-mono uppercase">
+                    {log.status}
+                  </span>
+                  <div className="text-[10px] font-mono text-[#A8C5CA] mt-1">
+                    {new Date(log.completedAt).toLocaleDateString("en-GB", { month: "short", day: "numeric", year: "numeric" })}
+                  </div>
                 </div>
               </div>
-
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowAddModal(false)}
-                  className="flex-1 py-2.5 rounded-xl bg-[#07151D] border border-[#28525B] text-xs text-[#A8C5CA]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-[#28DACC] text-[#07151D] text-xs font-bold shadow-[0_0_12px_rgba(40,218,204,0.3)]"
-                >
-                  Save Entry
-                </button>
-              </div>
-            </form>
+            ))}
           </div>
-        </div>
-      )}
+        ) : (
+          <p className="text-xs text-[#A8C5CA]">
+            Your completed training sessions will appear here permanently—even if you adjust your plan later.
+          </p>
+        )}
+      </div>
     </div>
   );
 }

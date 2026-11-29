@@ -19,9 +19,10 @@ export function filterEligibleMeals(
     (a) => a !== "none"
   ) as AllergenType[];
 
-  const dislikedLower = (profile.dislikedFoods || []).map((d) =>
-    d.toLowerCase().trim()
-  );
+  const dislikedLower = [
+    ...(profile.dislikedFoods || []),
+    ...(profile.excludedIngredients || [])
+  ].map((d) => d.toLowerCase().trim());
 
   return allMeals.filter((meal) => {
     // 1. HARD ALLERGEN EXCLUSION RULE

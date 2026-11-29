@@ -216,6 +216,18 @@ export function MobileDrawer({ isOpen, onClose, onOpenProfile }: MobileDrawerPro
               </div>
               <ChevronRight size={15} style={{ color: "var(--mu)" }} />
             </Link>
+
+            <Link
+              href="/app/referrals"
+              onClick={onClose}
+              className="flex items-center justify-between px-3 py-2.5 rounded-[12px] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <Sparkles size={18} style={{ color: "var(--pr)" }} />
+                <span>Invite Friends</span>
+              </div>
+              <ChevronRight size={15} style={{ color: "var(--mu)" }} />
+            </Link>
           </nav>
         </div>
 

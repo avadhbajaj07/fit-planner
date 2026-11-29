@@ -59,6 +59,10 @@ export interface NutritionProfile {
   allergens: AllergenType[];
   otherAllergenText?: string;
   dislikedFoods: string[];
+  likedFoods?: string[];
+  preferredIngredients?: string[];
+  excludedIngredients?: string[];
+  cuisinePreferences?: string[];
   mealsPerDay: 2 | 3 | 4 | 5;
   reviewerStatus: "general_guidance" | "pending_review" | "approved";
   reviewerName?: string;
