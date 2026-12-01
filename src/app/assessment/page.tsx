@@ -63,7 +63,7 @@ import { useTheme } from "@/lib/theme/ThemeContext";
 // 2: Q2 Age (Section 1)
 // 3: Q3 Main Goal (Section 1)
 // 4: Q4 Fitness Level (Section 1)
-// 5: [Interstitial 1: Over 430,000 members]
+// 5: [Interstitial 1: Training plan preview]
 // 6: Q5 Height (Section 2)
 // 7: Q6 Current Weight (Section 2)
 // 8: Q7 Target Weight (Section 2)
@@ -90,7 +90,7 @@ const TOTAL_STEPS = 24;
 
 const STEPS_WITH_CONTINUE_BUTTON = new Set([
   2,  // Q2 Age (Allows adjusting exact age stepper)
-  5,  // Interstitial 1 (Over 430,000 members)
+  5,  // Interstitial 1 (training plan preview)
   6,  // Q5 Height (Number input)
   7,  // Q6 Current weight (Number input)
   8,  // Q7 Target weight (Number input)
@@ -908,51 +908,29 @@ export default function AssessmentPage() {
             </motion.div>
           )}
 
-          {/* STEP 5: Motivational Interstitial 1 (Over 430,000 members) */}
+          {/* STEP 5: Motivational Interstitial 1 (training plan preview) */}
           {step === 5 && (
             <motion.div
               key="step-5-interstitial"
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="flex-1 flex flex-col justify-between py-2 text-center"
+              className="flex flex-col items-center gap-5 py-2 text-center"
             >
               <div>
-                <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  FIT PLANNER · Community
-                </span>
-                <h1 className="text-3xl font-extrabold text-[#FFFFFF] mt-2 tracking-tight">
-                  Over 430,000 members
-                </h1>
-                <p className="text-lg text-sr-accent font-semibold mt-0.5">
-                  have chosen FIT Planner
-                </p>
-                <p className="text-xs text-[#8E8E93] mt-2 max-w-xs mx-auto">
-                  Our evidence-based algorithms tailor each workout to your exact physiology.
+                <h1 className="text-3xl font-extrabold tracking-tight text-white">Training built around you</h1>
+                <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-sr-muted">
+                  Your answers help Shape Radar tailor your workouts to your goals, experience, and training setup.
                 </p>
               </div>
-
-              {/* Athletes Image from MyFitCoach */}
-              <div className="my-6 relative rounded-2xl overflow-hidden border border-[#1A1A1A] bg-[#0A0A0A] p-2">
-                <img
-                  src="/images/assets/social_proof_men.jpg"
-                  alt="Fit athletes"
-                  className="w-full h-56 object-contain mx-auto"
+              <div className="relative h-[min(44svh,360px)] min-h-52 w-full overflow-hidden rounded-2xl border border-sr-line bg-[radial-gradient(ellipse_at_50%_65%,#451218,transparent_75%)]">
+                <Image
+                  src="/images/fit-planner/interstitials/training-athletes.png"
+                  alt="Three Shape Radar athletes standing together"
+                  fill
+                  sizes="(max-width: 448px) calc(100vw - 32px), 416px"
+                  className="object-contain p-3"
                 />
-              </div>
-
-              {/* Press Logos as seen in screenshot */}
-              <div className="mb-4">
-                <span className="text-[10px] font-mono text-[#666666] uppercase tracking-wider block mb-2">
-                  As seen in
-                </span>
-                <div className="flex items-center justify-center gap-6 text-xs font-semibold text-[#8E8E93] tracking-wide">
-                  <span>Men's Fitness</span>
-                  <span className="text-[#333333]">|</span>
-                  <span>Health &amp; Wellbeing</span>
-                  <span className="text-[#333333]">|</span>
-                  <span>Women's Fitness</span>
-                </div>
               </div>
             </motion.div>
           )}

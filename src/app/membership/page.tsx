@@ -2,11 +2,17 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   ShieldCheck,
-  Check,
-  Sparkles,
+  Apple,
+  Activity,
+  ChartNoAxesColumnIncreasing,
+  Dumbbell,
+  HeartPulse,
+  Image as ImageIcon,
+  Target,
   ChevronLeft,
   ArrowRight,
   Lock,
@@ -16,6 +22,20 @@ import { DEFAULT_MEMBERSHIP_PLANS, formatPrice } from "@/lib/billing/plans";
 import { CurrencyCode, MembershipPlan } from "@/lib/billing/types";
 import { useAuth } from "@/lib/auth/authContext";
 import { supabase } from "@/lib/supabase/client";
+
+const featureTiles = [
+  { label: "Structured programs", Icon: Dumbbell },
+  { label: "Progress tracking", Icon: ChartNoAxesColumnIncreasing },
+  { label: "Nutrition guidance", Icon: Apple },
+  { label: "Workout focus mode", Icon: Activity },
+];
+
+const memberBenefits = [
+  { label: "Multi-week progressive plans", Icon: Calendar },
+  { label: "Personal records and training volume", Icon: ChartNoAxesColumnIncreasing },
+  { label: "Injury-aware exercise alternatives", Icon: HeartPulse },
+  { label: "Private progress photo journal", Icon: ImageIcon },
+];
 
 export default function MembershipPage() {
   const router = useRouter();
@@ -97,25 +117,24 @@ export default function MembershipPage() {
   };
 
   const selectedPlan = DEFAULT_MEMBERSHIP_PLANS.find((plan) => plan.id === selectedPlanId)!;
+  const selectedPrice = selectedPlan.prices[selectedCurrency];
   const isExpiringSoon = subRecord?.status === "active" && daysRemaining !== null && daysRemaining <= 7;
 
   return (
-    <div className="min-h-screen bg-sr-canvas text-sr-ink flex flex-col justify-between p-4 md:p-8">
-      <header className="pt-safe max-w-4xl mx-auto w-full flex items-center justify-between pb-4 border-b border-sr-line/40">
-        <Link
-          href="/app/profile"
-          className="inline-flex items-center gap-1 text-sm font-medium text-sr-accent active:opacity-70"
-        >
-          <ChevronLeft size={20} />
-          <span>Profile</span>
+    <div className="min-h-screen bg-[#120e0f] text-sr-ink">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 border-b border-white/10 px-4 py-4 sm:px-8">
+        <Link href="/" className="inline-flex min-h-11 items-center gap-2 font-black uppercase italic tracking-tight">
+          <Dumbbell aria-hidden="true" className="size-8 rounded-full border border-sr-radar p-1.5 text-sr-radar" />
+          Shape Radar
         </Link>
-        <span className="text-[11px] font-mono tracking-widest uppercase text-sr-muted">
-          Membership
-        </span>
-        <div className="w-16" />
+        <span className="hidden border-b-2 border-sr-radar pb-1 text-sm font-bold sm:block">Membership</span>
+        <Link href={user ? "/app/profile" : "/"} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-sr-muted hover:text-white">
+          <ChevronLeft size={18} aria-hidden="true" />
+          {user ? "Profile" : "Home"}
+        </Link>
       </header>
 
-      <main className="max-w-4xl w-full mx-auto py-6 space-y-6">
+      <main className="mx-auto w-full max-w-6xl space-y-5 px-4 pb-8 sm:px-8">
         {/* CURRENT MEMBERSHIP STATUS BANNER */}
         {user && (
           <div className="p-4 rounded-2xl bg-sr-panel border border-sr-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -166,52 +185,61 @@ export default function MembershipPage() {
           </div>
         )}
 
-        <div className="text-center max-w-xl mx-auto">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sr-accent/15 text-sr-accent border border-sr-accent/30 text-xs font-semibold mb-3">
-            <Sparkles size={14} />
-            <span>Select Your Training Horizon</span>
+        <section className="relative isolate grid overflow-hidden rounded-3xl border border-sr-brand/30 bg-[#160e10] sm:grid-cols-[1.2fr_1fr]">
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_85%_45%,#5e0d17_0%,transparent_62%)]" aria-hidden="true" />
+          <div className="relative z-10 px-5 pt-7 sm:self-center sm:p-8 lg:p-10">
+            <p className="mb-3 text-xs font-bold uppercase tracking-widest text-sr-accent">Shape Radar Membership</p>
+            <h1 className="text-pretty text-4xl font-black italic leading-[.95] tracking-tight sm:text-5xl lg:text-6xl">
+              Unlock complete <span className="block text-sr-radar">progression.</span>
+            </h1>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-sr-muted sm:text-base">
+              Structured training, workout tracking, and nutrition guidance in one membership.
+            </p>
+            <ul className="mt-5 grid grid-cols-2 gap-2 min-[1100px]:grid-cols-4">
+              {featureTiles.map(({ label, Icon }) => (
+                <li key={label} className="flex flex-col gap-2 rounded-xl border border-white/10 bg-sr-panel/80 p-3 text-xs font-semibold">
+                  <Icon aria-hidden="true" className="size-5 text-sr-accent" />
+                  {label}
+                </li>
+              ))}
+            </ul>
           </div>
-          <h1 className="text-3xl md:text-4xl font-extrabold text-sr-ink tracking-tight">
-            Unlock Complete Progression
-          </h1>
-          <p className="text-xs text-sr-muted mt-2 leading-relaxed">
-            Program progression and membership duration are tracked independently—your logged history is never deleted if a membership expires.
-          </p>
+          <div className="relative mx-auto h-44 w-full max-w-sm sm:h-full sm:min-h-[350px] sm:max-w-none">
+            <div aria-hidden="true" className="absolute inset-x-[12%] top-[12%] aspect-square rounded-full border border-sr-radar/45 shadow-[0_0_48px_#d11e2d60,inset_0_0_45px_#d11e2d40]" />
+            <Image src="/images/membership/athlete.png" alt="" fill sizes="(max-width: 639px) 270px, 42vw" className="object-contain object-bottom" fetchPriority="high" />
+          </div>
+        </section>
 
-          <div className="mt-5 inline-flex p-1 rounded-2xl bg-sr-panel border border-sr-line">
-            {(["EUR", "CHF", "USD"] as CurrencyCode[]).map((cur) => (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sr-line bg-sr-panel px-4 py-2.5">
+          <span id="training-currency" className="flex items-center gap-2 text-sm font-bold">
+            <Target size={19} className="text-sr-accent" aria-hidden="true" /> Select your training horizon
+          </span>
+          <div role="group" aria-label="Billing currency" className="flex rounded-xl border border-sr-line bg-sr-canvas p-1">
+            {(["EUR", "CHF", "USD"] as const).map((currency) => (
               <button
-                key={cur}
+                key={currency}
                 type="button"
-                onClick={() => setSelectedCurrency(cur)}
-                className={`px-4 min-h-11 rounded-xl text-xs font-mono font-semibold transition-all ${
-                  selectedCurrency === cur
-                    ? "bg-sr-brand text-white shadow-[0_0_10px_rgba(255,48,56,0.3)]"
-                    : "text-sr-muted hover:text-sr-ink"
-                }`}
+                aria-pressed={selectedCurrency === currency}
+                disabled={isProcessing}
+                onClick={() => setSelectedCurrency(currency)}
+                className="min-h-11 min-w-12 rounded-lg px-3 text-xs font-bold text-sr-muted aria-pressed:bg-sr-brand aria-pressed:text-white"
               >
-                {cur}
+                {currency}
               </button>
             ))}
           </div>
         </div>
 
-        {/* 30-Day Money Back Guarantee Banner */}
-        <div className="p-4 rounded-2xl bg-sr-panel border border-sr-accent/30 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
-          <div className="flex items-center gap-3">
-            <ShieldCheck size={20} className="text-sr-accent shrink-0" />
-            <div className="text-xs text-sr-muted">
-              <strong className="text-sr-ink">30-Day Money-Back Guarantee:</strong> Review our{" "}
-              <Link href="/terms" className="text-sr-accent underline">
-                Terms &amp; Refund Policy
-              </Link>
-              . No automatic charges without a configured billing agreement.
-            </div>
+        <div className="flex items-start gap-3 rounded-2xl border border-sr-brand/55 bg-[#291315] p-4">
+          <ShieldCheck size={25} className="shrink-0 text-sr-accent" aria-hidden="true" />
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
+            <strong>30-day money-back guarantee</strong>
+            <Link href="/terms" className="text-sr-muted underline underline-offset-4 hover:text-white">Terms &amp; refund policy</Link>
           </div>
         </div>
 
         <fieldset disabled={isProcessing}>
-          <legend className="mb-3 text-sm font-bold">Choose your membership</legend>
+          <legend className="mb-3 text-xl font-black italic sm:text-2xl">Choose your membership plan</legend>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             {DEFAULT_MEMBERSHIP_PLANS.map((plan) => {
               const price = plan.prices[selectedCurrency];
@@ -219,7 +247,7 @@ export default function MembershipPage() {
               return (
                 <label
                   key={plan.id}
-                  className="flex cursor-pointer items-start gap-3 rounded-2xl border border-sr-line bg-sr-panel p-4 has-[:checked]:border-sr-accent has-[:checked]:bg-sr-raised"
+                  className="flex cursor-pointer items-start gap-3 rounded-2xl border border-sr-line bg-sr-panel p-4 transition-colors hover:border-sr-accent/60 has-[:checked]:border-sr-radar has-[:checked]:bg-[#301416] has-[:checked]:shadow-[inset_0_0_24px_#d11e2d25,0_0_15px_#d11e2d28]"
                 >
                   <input
                     type="radio"
@@ -231,9 +259,9 @@ export default function MembershipPage() {
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <strong className="text-sm">{plan.name}</strong>
-                      {plan.badge && <span className="text-xs text-sr-accent">{plan.badge}</span>}
+                      {plan.badge && <span className={plan.featured ? "rounded-full bg-sr-brand px-2 py-1 text-[11px] font-bold text-white" : "text-xs font-semibold text-sr-accent"}>{plan.badge}</span>}
                     </span>
-                    <span className="mt-1 block text-xl font-bold">{formatPrice(price, selectedCurrency)}</span>
+                    <span className="mt-1 block text-2xl font-extrabold">{formatPrice(price, selectedCurrency)}</span>
                     {price !== null && plan.tierMonths > 1 && (
                       <span className="block text-xs text-sr-muted">{formatPrice(monthlyPrice, selectedCurrency)} per month equivalent</span>
                     )}
@@ -245,24 +273,22 @@ export default function MembershipPage() {
           </div>
         </fieldset>
 
-        <ul className="grid gap-2 rounded-2xl border border-sr-line bg-sr-panel p-4 text-sm sm:grid-cols-2">
-          {[
-            "Multi-week progressive overload plans",
-            "Injury-aware exercise alternatives",
-            "Personal records and training volume",
-            "Private progress photo journal",
-          ].map((feature) => (
-            <li key={feature} className="flex items-center gap-2">
-              <Check size={16} className="shrink-0 text-sr-accent" aria-hidden="true" />
-              {feature}
+        <ul className="grid grid-cols-2 gap-3 rounded-2xl border border-sr-line bg-sr-panel p-4 text-xs sm:text-sm lg:grid-cols-4">
+          {memberBenefits.map(({ label, Icon }) => (
+            <li key={label} className="flex items-center gap-2">
+              <Icon size={22} className="shrink-0 text-sr-accent" aria-hidden="true" />
+              {label}
             </li>
           ))}
         </ul>
 
-        <div className="sticky bottom-0 z-20 -mx-4 space-y-2 border-t border-sr-line bg-sr-canvas/95 px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur sm:mx-0 sm:flex sm:items-center sm:justify-between sm:gap-4 sm:space-y-0 sm:rounded-2xl sm:border sm:p-4">
+        <div className="sticky bottom-0 z-20 -mx-4 grid gap-2 border-t border-sr-line bg-[#171313]/95 px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur sm:mx-0 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-x-4 sm:rounded-2xl sm:border sm:p-4">
           <div aria-live="polite" className="flex flex-wrap items-baseline gap-x-2">
-            <strong>{formatPrice(selectedPlan.prices[selectedCurrency], selectedCurrency)}</strong>
-            <span className="text-xs text-sr-muted"> · {selectedPlan.name}</span>
+            <strong>{formatPrice(selectedPrice, selectedCurrency)}</strong>
+            <span className="text-xs text-sr-muted">{selectedPlan.name} selected</span>
+            {selectedPrice !== null && selectedPlan.tierMonths > 1 && (
+              <span className="text-xs text-sr-muted">({formatPrice(selectedPrice / selectedPlan.tierMonths, selectedCurrency)} / month equivalent)</span>
+            )}
           </div>
           <button
             type="button"
@@ -274,7 +300,7 @@ export default function MembershipPage() {
             {isProcessing ? "Opening checkout…" : "Continue to checkout"}
             <ArrowRight size={16} aria-hidden="true" />
           </button>
-          {setupNotice && <p className="text-sm text-[#FFB020] sm:max-w-xs" role="alert">{setupNotice}</p>}
+          {setupNotice && <p className="text-sm text-[#FFB020] sm:col-span-2" role="alert">{setupNotice}</p>}
         </div>
       </main>
 
