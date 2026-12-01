@@ -79,7 +79,7 @@ export function MobileDrawer({ isOpen, onClose, onOpenProfile }: MobileDrawerPro
               className="block p-3.5 rounded-[16px] text-white cursor-pointer transition-transform active:scale-[0.99] relative overflow-hidden"
               style={{
                 background: "linear-gradient(135deg, #1D1536 0%, #2E1B58 50%, #4D2678 100%)",
-                border: "1px solid rgba(165, 146, 255, 0.3)"
+                border: "1px solid rgba(255,133,138, 0.3)"
               }}
             >
               <div className="flex items-center justify-between">

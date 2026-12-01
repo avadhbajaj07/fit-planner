@@ -129,7 +129,7 @@ export const LivePlanCard: React.FC<LivePlanCardProps> = ({
                     key={i}
                     className={`w-5 h-5 rounded-full text-[10px] flex items-center justify-center font-mono ${
                       isActive
-                        ? "bg-sr-accent text-sr-canvas font-bold shadow-[0_0_8px_rgba(40,218,204,0.4)]"
+                        ? "bg-sr-accent text-sr-canvas font-bold shadow-[0_0_8px_rgba(255,48,56,0.4)]"
                         : "bg-sr-panel text-sr-muted/50 border border-sr-line/40"
                     }`}
                   >
@@ -263,7 +263,7 @@ export const LivePlanCard: React.FC<LivePlanCardProps> = ({
                     <div
                       className={`w-7 h-7 rounded-xl flex items-center justify-center text-xs font-mono font-bold transition-all ${
                         isActive
-                          ? "bg-sr-accent text-sr-canvas shadow-[0_0_12px_rgba(40,218,204,0.35)] scale-105"
+                          ? "bg-sr-accent text-sr-canvas shadow-[0_0_12px_rgba(255,48,56,0.35)] scale-105"
                           : "bg-sr-canvas text-sr-muted/40 border border-sr-line/40"
                       }`}
                     >

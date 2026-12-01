@@ -126,7 +126,7 @@ export const IosTabBar: React.FC = () => {
                 href={tab.href}
                 className={`flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all ${
                   isActive
-                    ? "bg-sr-raised text-sr-accent border border-sr-accent/30 shadow-[0_0_15px_rgba(40,218,204,0.12)] font-semibold"
+                    ? "bg-sr-raised text-sr-accent border border-sr-accent/30 shadow-[0_0_15px_rgba(255,48,56,0.12)] font-semibold"
                     : "text-sr-muted hover:text-sr-ink hover:bg-sr-raised/50"
                 }`}
               >

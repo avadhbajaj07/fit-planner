@@ -586,7 +586,7 @@ export default function ProfilePage() {
       {/* SECTION C: EDIT MY PREFERENCES MODAL */}
       {showPrefEditor && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="w-full max-w-lg max-h-[85vh] overflow-y-auto bg-[#0E242C] border border-sr-line rounded-3xl p-6 space-y-4">
+          <div className="w-full max-w-lg max-h-[85vh] overflow-y-auto bg-[#19191e] border border-sr-line rounded-3xl p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-sr-ink">Edit My Fitness Preferences</h3>
               <button type="button" onClick={() => setShowPrefEditor(false)} className="text-sr-muted">

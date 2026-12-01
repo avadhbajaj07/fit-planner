@@ -28,7 +28,7 @@ export default function MembershipSuccessPage() {
         particleCount: 65,
         spread: 75,
         origin: { y: 0.6 },
-        colors: ["#28DACC", "#38D8CE", "#FFFFFF"]
+        colors: ["#ff858a", "#ff858a", "#FFFFFF"]
       });
     } catch (e) {
       // ignore
@@ -57,7 +57,7 @@ export default function MembershipSuccessPage() {
     <div className="min-h-screen bg-[#000000] text-sr-ink flex flex-col justify-between p-4 md:p-8 selection:bg-sr-accent selection:text-[#000000]">
       <div className="max-w-md w-full mx-auto my-auto text-center space-y-6">
         {/* Status Header */}
-        <div className="w-16 h-16 rounded-3xl bg-sr-accent/15 text-sr-accent flex items-center justify-center mx-auto border border-sr-accent/30 shadow-[0_0_24px_rgba(40,218,204,0.25)]">
+        <div className="w-16 h-16 rounded-3xl bg-sr-accent/15 text-sr-accent flex items-center justify-center mx-auto border border-sr-accent/30 shadow-[0_0_24px_rgba(255,48,56,0.25)]">
           <CheckCircle2 size={36} />
         </div>
 
@@ -85,7 +85,7 @@ export default function MembershipSuccessPage() {
 
           <div className="w-full bg-[#1A1A1A] h-2 rounded-full overflow-hidden">
             <div
-              className="bg-sr-accent h-full rounded-full transition-all duration-150 shadow-[0_0_8px_#28DACC]"
+              className="bg-sr-accent h-full rounded-full transition-all duration-150 shadow-[0_0_8px_#ff858a]"
               style={{ width: `${prepProgress}%` }}
             />
           </div>
@@ -122,7 +122,7 @@ export default function MembershipSuccessPage() {
         <div className="pt-2">
           <Link
             href="/app/today"
-            className="w-full h-14 rounded-2xl bg-sr-accent text-[#000000] font-extrabold text-sm flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(40,218,204,0.35)] active:scale-95 transition-all hover:bg-[#38D8CE]"
+            className="w-full h-14 rounded-2xl bg-sr-accent text-[#000000] font-extrabold text-sm flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(255,48,56,0.35)] active:scale-95 transition-all hover:bg-[#ff858a]"
           >
             <span>Step 7: Open Customer Dashboard</span>
             <ArrowRight size={18} strokeWidth={3} />

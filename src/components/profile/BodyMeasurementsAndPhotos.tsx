@@ -312,18 +312,18 @@ export const BodyMeasurementsAndPhotos: React.FC<{
           <div className="h-44 w-full pt-2">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={filteredSeries}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1E3B44" />
-                <XAxis dataKey="date" stroke="#A8C5CA" fontSize={11} />
-                <YAxis stroke="#A8C5CA" fontSize={11} domain={["auto", "auto"]} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#303037" />
+                <XAxis dataKey="date" stroke="#bfc2ca" fontSize={11} />
+                <YAxis stroke="#bfc2ca" fontSize={11} domain={["auto", "auto"]} />
                 <Tooltip
-                  contentStyle={{ backgroundColor: "#0B2028", borderColor: "#28525B", fontSize: 12 }}
+                  contentStyle={{ backgroundColor: "#101014", borderColor: "#303037", fontSize: 12 }}
                 />
                 <Line
                   type="monotone"
                   dataKey="value"
-                  stroke="#28DACC"
+                  stroke="#ff858a"
                   strokeWidth={2.5}
-                  dot={{ r: 4, fill: "#28DACC" }}
+                  dot={{ r: 4, fill: "#ff858a" }}
                 />
               </LineChart>
             </ResponsiveContainer>

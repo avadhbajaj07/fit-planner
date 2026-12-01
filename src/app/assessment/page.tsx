@@ -396,7 +396,7 @@ export default function AssessmentPage() {
           <div className="flex-1 mx-4">
             <div className="w-full bg-[#1A1A1A] h-1.5 rounded-full overflow-hidden">
               <motion.div
-                className="bg-sr-accent h-full rounded-full shadow-[0_0_8px_#28DACC]"
+                className="bg-sr-accent h-full rounded-full shadow-[0_0_8px_#ff858a]"
                 animate={{ width: `${questionProgressPct}%` }}
                 transition={{ duration: 0.3 }}
               />
@@ -442,7 +442,7 @@ export default function AssessmentPage() {
               }}
               className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all flex items-center gap-1.5 ${
                 isExpressMode
-                  ? "bg-sr-accent text-[#000000] shadow-[0_0_12px_rgba(40,218,204,0.35)]"
+                  ? "bg-sr-accent text-[#000000] shadow-[0_0_12px_rgba(255,48,56,0.35)]"
                   : "bg-[#141414] text-[#8E8E93] hover:text-[#FFFFFF]"
               }`}
             >
@@ -454,7 +454,7 @@ export default function AssessmentPage() {
               onClick={() => setIsExpressMode(false)}
               className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all flex items-center gap-1.5 ${
                 !isExpressMode
-                  ? "bg-sr-accent text-[#000000] shadow-[0_0_12px_rgba(40,218,204,0.35)]"
+                  ? "bg-sr-accent text-[#000000] shadow-[0_0_12px_rgba(255,48,56,0.35)]"
                   : "bg-[#141414] text-[#8E8E93] hover:text-[#FFFFFF]"
               }`}
             >
@@ -495,7 +495,7 @@ export default function AssessmentPage() {
                   onClick={() => selectAndAutoAdvance({ gender: "male" })}
                   className={`group relative overflow-hidden rounded-2xl border transition-all text-left flex flex-col items-center justify-end p-4 h-64 ${
                     answers.gender === "male"
-                      ? "border-sr-accent bg-[#121212] shadow-[0_0_20px_rgba(40,218,204,0.25)] ring-1 ring-sr-accent"
+                      ? "border-sr-accent bg-[#121212] shadow-[0_0_20px_rgba(255,48,56,0.25)] ring-1 ring-sr-accent"
                       : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
                   }`}
                 >
@@ -523,7 +523,7 @@ export default function AssessmentPage() {
                   onClick={() => selectAndAutoAdvance({ gender: "female" })}
                   className={`group relative overflow-hidden rounded-2xl border transition-all text-left flex flex-col items-center justify-end p-4 h-64 ${
                     answers.gender === "female"
-                      ? "border-sr-accent bg-[#121212] shadow-[0_0_20px_rgba(40,218,204,0.25)] ring-1 ring-sr-accent"
+                      ? "border-sr-accent bg-[#121212] shadow-[0_0_20px_rgba(255,48,56,0.25)] ring-1 ring-sr-accent"
                       : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
                   }`}
                 >
@@ -552,7 +552,7 @@ export default function AssessmentPage() {
                 onClick={() => selectAndAutoAdvance({ gender: "prefer_not_to_say" })}
                 className={`mt-3 p-3 rounded-2xl border flex items-center justify-between transition-all ${
                   answers.gender === "prefer_not_to_say"
-                    ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(40,218,204,0.2)] text-sr-accent"
+                    ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] text-sr-accent"
                     : "border-[#1F1F1F] bg-[#0A0A0A] text-[#8E8E93] hover:text-white"
                 }`}
               >
@@ -627,7 +627,7 @@ export default function AssessmentPage() {
                         }}
                         className={`group relative overflow-hidden rounded-2xl border transition-all text-left flex flex-col justify-end p-3 h-40 ${
                           isSelected
-                            ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(40,218,204,0.2)] ring-1 ring-sr-accent"
+                            ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
                             : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
                         }`}
                       >
@@ -786,7 +786,7 @@ export default function AssessmentPage() {
                     onClick={() => selectAndAutoAdvance({ goal: item.id })}
                     className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       answers.goal === item.id
-                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(40,218,204,0.2)] ring-1 ring-sr-accent"
+                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
                         : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
                     }`}
                   >
@@ -872,7 +872,7 @@ export default function AssessmentPage() {
                     onClick={() => selectAndAutoAdvance({ fitnessLevel: item.id })}
                     className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       answers.fitnessLevel === item.id
-                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(40,218,204,0.2)] ring-1 ring-sr-accent"
+                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
                         : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
                     }`}
                   >
@@ -1280,7 +1280,7 @@ export default function AssessmentPage() {
                         }
                         className={`group relative overflow-hidden rounded-2xl border transition-all text-left flex flex-col justify-end p-3 h-52 sm:h-56 ${
                           isSelected
-                            ? "border-sr-accent bg-[#121212] shadow-[0_0_18px_rgba(40,218,204,0.25)] ring-1 ring-sr-accent"
+                            ? "border-sr-accent bg-[#121212] shadow-[0_0_18px_rgba(255,48,56,0.25)] ring-1 ring-sr-accent"
                             : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
                         }`}
                       >
@@ -1358,7 +1358,7 @@ export default function AssessmentPage() {
                     onClick={() => selectAndAutoAdvance({ location: item.id })}
                     className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       answers.location === item.id
-                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(40,218,204,0.2)] ring-1 ring-sr-accent"
+                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
                         : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
                     }`}
                   >
@@ -1435,7 +1435,7 @@ export default function AssessmentPage() {
                       }}
                       className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition-all ${
                         isSelected
-                          ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(40,218,204,0.15)] ring-1 ring-sr-accent"
+                          ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.15)] ring-1 ring-sr-accent"
                           : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
                       }`}
                     >
@@ -1502,7 +1502,7 @@ export default function AssessmentPage() {
                     onClick={() => selectAndAutoAdvance({ daysPerWeek: item.days })}
                     className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       answers.daysPerWeek === item.days
-                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(40,218,204,0.2)] ring-1 ring-sr-accent"
+                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
                         : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
                     }`}
                   >
@@ -1559,7 +1559,7 @@ export default function AssessmentPage() {
                     onClick={() => selectAndAutoAdvance({ durationMinutes: item.min })}
                     className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       answers.durationMinutes === item.min
-                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(40,218,204,0.2)] ring-1 ring-sr-accent"
+                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
                         : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
                     }`}
                   >
@@ -1636,7 +1636,7 @@ export default function AssessmentPage() {
                     onClick={() => selectAndAutoAdvance({ dailyActivity: item.id })}
                     className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       answers.dailyActivity === item.id
-                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(40,218,204,0.2)] ring-1 ring-sr-accent"
+                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
                         : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
                     }`}
                   >
@@ -1696,7 +1696,7 @@ export default function AssessmentPage() {
                     onClick={() => selectAndAutoAdvance({ sleepHours: item.id })}
                     className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       answers.sleepHours === item.id
-                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(40,218,204,0.2)] ring-1 ring-sr-accent"
+                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
                         : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
                     }`}
                   >
@@ -1750,7 +1750,7 @@ export default function AssessmentPage() {
                   onClick={() => updateAnswers({ restrictions: ["none"] })}
                   className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition-all ${
                     answers.restrictions?.includes("none")
-                      ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(40,218,204,0.15)] ring-1 ring-sr-accent"
+                      ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.15)] ring-1 ring-sr-accent"
                       : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
                   }`}
                 >
@@ -1814,7 +1814,7 @@ export default function AssessmentPage() {
                       }}
                       className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition-all ${
                         isSelected
-                          ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(40,218,204,0.15)] ring-1 ring-sr-accent"
+                          ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.15)] ring-1 ring-sr-accent"
                           : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
                       }`}
                     >
@@ -1907,7 +1907,7 @@ export default function AssessmentPage() {
                     onClick={() => selectAndAutoAdvance({ dietType: item.id })}
                     className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       answers.dietType === item.id
-                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(40,218,204,0.2)] ring-1 ring-sr-accent"
+                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
                         : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
                     }`}
                   >
@@ -1993,7 +1993,7 @@ export default function AssessmentPage() {
                       }}
                       className={`w-full p-3 rounded-2xl border text-left flex items-center justify-between transition-all ${
                         isSelected
-                          ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(40,218,204,0.18)] ring-1 ring-sr-accent"
+                          ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.18)] ring-1 ring-sr-accent"
                           : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
                       }`}
                     >
@@ -2056,7 +2056,7 @@ export default function AssessmentPage() {
                     onClick={() => selectAndAutoAdvance({ fitnessChallenge: item.id })}
                     className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       answers.fitnessChallenge === item.id
-                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(40,218,204,0.2)] ring-1 ring-sr-accent"
+                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
                         : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
                     }`}
                   >
@@ -2114,7 +2114,7 @@ export default function AssessmentPage() {
                     onClick={() => selectAndAutoAdvance({ currentFrequency: item.id })}
                     className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       answers.currentFrequency === item.id
-                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(40,218,204,0.2)] ring-1 ring-sr-accent"
+                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
                         : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
                     }`}
                   >
@@ -2184,7 +2184,7 @@ export default function AssessmentPage() {
                       }}
                       className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
                         isSelected
-                          ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(40,218,204,0.15)] ring-1 ring-sr-accent"
+                          ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.15)] ring-1 ring-sr-accent"
                           : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
                       }`}
                     >
@@ -2311,7 +2311,7 @@ export default function AssessmentPage() {
                     onClick={() => selectAndAutoAdvance({ mealsPerDay: item.id })}
                     className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       answers.mealsPerDay === item.id
-                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(40,218,204,0.2)] ring-1 ring-sr-accent"
+                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
                         : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
                     }`}
                   >
@@ -2407,7 +2407,7 @@ export default function AssessmentPage() {
             <button
               type="button"
               onClick={nextStep}
-              className="w-full py-4 rounded-2xl bg-sr-accent hover:bg-[#38D8CE] active:scale-[0.98] text-[#000000] font-extrabold text-base tracking-wide shadow-[0_0_24px_rgba(40,218,204,0.35)] transition-all flex items-center justify-center gap-2"
+              className="w-full py-4 rounded-2xl bg-sr-accent hover:bg-[#ff858a] active:scale-[0.98] text-[#000000] font-extrabold text-base tracking-wide shadow-[0_0_24px_rgba(255,48,56,0.35)] transition-all flex items-center justify-center gap-2"
             >
               <span>
                 {step === 5

@@ -903,7 +903,7 @@ export default function NutritionPage() {
               <button
                 type="button"
                 onClick={() => saveProfile(profile)}
-                className="w-full h-12 rounded-xl bg-sr-accent text-sr-canvas text-xs font-bold shadow-[0_0_15px_rgba(40,218,204,0.3)] active:scale-95 transition-all hover:bg-sr-accent-hover"
+                className="w-full h-12 rounded-xl bg-sr-accent text-sr-canvas text-xs font-bold shadow-[0_0_15px_rgba(255,48,56,0.3)] active:scale-95 transition-all hover:bg-sr-accent-hover"
               >
                 Save &amp; Generate Meal Plan
               </button>

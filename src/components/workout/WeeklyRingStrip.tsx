@@ -53,7 +53,7 @@ export const WeeklyRingStrip: React.FC<WeeklyRingStripProps> = ({
               onClick={() => onSelectDay && onSelectDay(idx)}
               className={`flex flex-col items-center p-1.5 md:p-2 rounded-2xl cursor-pointer transition-all ${
                 isSelected
-                  ? "bg-sr-raised border border-sr-accent/50 shadow-[0_0_12px_rgba(40,218,204,0.15)]"
+                  ? "bg-sr-raised border border-sr-accent/50 shadow-[0_0_12px_rgba(255,48,56,0.15)]"
                   : "hover:bg-sr-raised/50 border border-transparent"
               }`}
             >
@@ -75,7 +75,7 @@ export const WeeklyRingStrip: React.FC<WeeklyRingStripProps> = ({
                     cx="22"
                     cy="22"
                     r={radius}
-                    stroke="#07151D"
+                    stroke="#08080a"
                     strokeWidth="4"
                     fill="none"
                   />
@@ -85,7 +85,7 @@ export const WeeklyRingStrip: React.FC<WeeklyRingStripProps> = ({
                       cx="22"
                       cy="22"
                       r={radius}
-                      stroke="rgba(40, 82, 91, 0.6)"
+                      stroke="rgba(48,48,55, 0.6)"
                       strokeWidth="4"
                       fill="none"
                     />
@@ -95,7 +95,7 @@ export const WeeklyRingStrip: React.FC<WeeklyRingStripProps> = ({
                     cx="22"
                     cy="22"
                     r={radius}
-                    stroke={day.isCompleted ? "#28DACC" : "#41E9DC"}
+                    stroke={day.isCompleted ? "#ff858a" : "#ffadb0"}
                     strokeWidth="4"
                     strokeDasharray={circumference}
                     strokeDashoffset={strokeDashoffset}

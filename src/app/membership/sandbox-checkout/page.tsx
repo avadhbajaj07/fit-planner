@@ -159,7 +159,7 @@ function SandboxCheckoutContent() {
   if (accessError) {
     return (
       <div className="min-h-screen bg-sr-canvas text-sr-ink flex items-center justify-center p-6">
-        <div className="max-w-md w-full p-6 rounded-2xl bg-[#0E242C] border border-[#FF5C5C]/40 text-center space-y-4">
+        <div className="max-w-md w-full p-6 rounded-2xl bg-[#19191e] border border-[#FF5C5C]/40 text-center space-y-4">
           <Lock size={32} className="text-[#FF5C5C] mx-auto" />
           <h1 className="text-xl font-bold">Sandbox Access Restricted</h1>
           <p className="text-xs text-sr-muted leading-relaxed">{accessError}</p>
@@ -275,7 +275,7 @@ function SandboxCheckoutContent() {
           </button>
         </div>
 
-        <div className="p-3 rounded-xl bg-[#0B2028] border border-sr-line/50 text-[11px] text-sr-muted flex items-center gap-2">
+        <div className="p-3 rounded-xl bg-[#101014] border border-sr-line/50 text-[11px] text-sr-muted flex items-center gap-2">
           <ShieldCheck size={16} className="text-sr-accent shrink-0" />
           <span>Server-verified HMAC signature &amp; idempotency active. Production users cannot access sandbox mode.</span>
         </div>

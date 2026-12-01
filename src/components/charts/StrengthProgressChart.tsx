@@ -246,21 +246,21 @@ export function StrengthProgressChart({
             : { opacity: 0, y: 12 }
         }
         transition={{ duration: 0.35, ease: "easeOut" }}
-        className="relative rounded-[22px] p-4 sm:p-6 md:p-8 bg-[#101010] border border-white/8 shadow-2xl focus:outline-none focus:ring-1 focus:ring-[#22D3C5]/50 select-none"
+        className="relative rounded-[22px] p-4 sm:p-6 md:p-8 bg-[#101010] border border-white/8 shadow-2xl focus:outline-none focus:ring-1 focus:ring-[#ff5963]/50 select-none"
         style={{ touchAction: "pan-y" }}
       >
         {/* Header & Badges */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-mono tracking-widest text-[#22D3C5] uppercase font-semibold">
+              <span className="text-[11px] font-mono tracking-widest text-[#ff5963] uppercase font-semibold">
                 Sports-Science Metric
               </span>
               {mode === "member" && (
                 <button
                   type="button"
                   onClick={() => setShowFormulaPopover(!showFormulaPopover)}
-                  className="text-[#8E8E93] hover:text-[#22D3C5] transition-colors p-0.5 rounded focus:outline-none"
+                  className="text-[#8E8E93] hover:text-[#ff5963] transition-colors p-0.5 rounded focus:outline-none"
                   aria-label="Toggle Epley formula details"
                 >
                   <Info size={13} />
@@ -284,7 +284,7 @@ export function StrengthProgressChart({
           {/* Legend */}
           <div className="flex items-center gap-4 text-xs font-mono self-start sm:self-auto shrink-0 bg-[#0A0A0A] px-3.5 py-2 rounded-xl border border-white/5">
             <div className="flex items-center gap-2">
-              <span className="w-3.5 h-[2.5px] rounded-full bg-[#22D3C5]" />
+              <span className="w-3.5 h-[2.5px] rounded-full bg-[#ff5963]" />
               <span className="text-white font-medium">
                 {mode === "demo" ? "FIT Planner" : "Personal PB"}
               </span>
@@ -300,8 +300,8 @@ export function StrengthProgressChart({
 
         {/* Formula Popover (Member mode) */}
         {showFormulaPopover && (
-          <div className="mb-4 p-3.5 rounded-xl bg-[#141414] border border-[#22D3C5]/30 text-xs text-[#E0E0E0] space-y-1.5 animate-in fade-in duration-200">
-            <div className="font-bold text-[#22D3C5] flex items-center gap-1.5">
+          <div className="mb-4 p-3.5 rounded-xl bg-[#141414] border border-[#ff5963]/30 text-xs text-[#E0E0E0] space-y-1.5 animate-in fade-in duration-200">
+            <div className="font-bold text-[#ff5963] flex items-center gap-1.5">
               <HelpCircle size={14} /> Epley Formula Reference
             </div>
             <p>
@@ -339,8 +339,8 @@ export function StrengthProgressChart({
 
               {/* Area Gradient (25% -> 0%) */}
               <linearGradient id="primaryAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#22D3C5" stopOpacity="0.25" />
-                <stop offset="100%" stopColor="#22D3C5" stopOpacity="0.00" />
+                <stop offset="0%" stopColor="#ff5963" stopOpacity="0.25" />
+                <stop offset="100%" stopColor="#ff5963" stopOpacity="0.00" />
               </linearGradient>
 
               {/* Wipe-in clip path for the area fill */}
@@ -400,7 +400,7 @@ export function StrengthProgressChart({
                   x={x}
                   y={chartHeight - padding.bottom + 20}
                   textAnchor="middle"
-                  fill={activeIndex === week ? "#22D3C5" : "#8E8E93"}
+                  fill={activeIndex === week ? "#ff5963" : "#8E8E93"}
                   fontSize="11"
                   fontWeight={activeIndex === week ? "700" : "500"}
                   fontFamily="monospace"
@@ -448,7 +448,7 @@ export function StrengthProgressChart({
               <motion.path
                 d={primaryPaths.linePath}
                 fill="none"
-                stroke="#22D3C5"
+                stroke="#ff5963"
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -472,7 +472,7 @@ export function StrengthProgressChart({
                 cx={lastValidPrimary.x}
                 cy={lastValidPrimary.y}
                 r={5.5}
-                fill="#22D3C5"
+                fill="#ff5963"
                 filter="url(#turquoiseGlow)"
                 initial={prefersReducedMotion ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }}
                 animate={
@@ -495,7 +495,7 @@ export function StrengthProgressChart({
                   y1={padding.top}
                   x2={activeCoord.x}
                   y2={chartHeight - padding.bottom}
-                  stroke="#22D3C5"
+                  stroke="#ff5963"
                   strokeWidth="1.2"
                   strokeDasharray="2 3"
                   opacity={0.7}
@@ -507,7 +507,7 @@ export function StrengthProgressChart({
                     cx={activeCoord.x}
                     cy={activeCoord.y}
                     r={6}
-                    fill="#22D3C5"
+                    fill="#ff5963"
                     stroke="#101010"
                     strokeWidth="2"
                     filter="url(#turquoiseGlow)"
@@ -538,12 +538,12 @@ export function StrengthProgressChart({
                 top: "10px"
               }}
             >
-              <div className="bg-[#141414] border border-[#22D3C5]/40 rounded-xl px-3 py-2 shadow-2xl backdrop-blur-md">
+              <div className="bg-[#141414] border border-[#ff5963]/40 rounded-xl px-3 py-2 shadow-2xl backdrop-blur-md">
                 <span className="text-[10px] font-mono text-[#8E8E93] uppercase block font-semibold">
                   Week {activeCoord.week}
                 </span>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <span className="w-2 h-2 rounded-full bg-[#22D3C5]" />
+                  <span className="w-2 h-2 rounded-full bg-[#ff5963]" />
                   <span className="text-xs font-bold text-white font-mono">
                     {activeCoord.value !== null ? `${activeCoord.value} ${unit}` : "No data logged"}
                   </span>
@@ -636,15 +636,15 @@ export function StrengthProgressChart({
         </div>
 
         {/* Metric 2: Estimated Strength Change */}
-        <div className="rounded-2xl p-4 sm:p-5 bg-[#101010] border border-[#22D3C5]/20 shadow-[0_0_20px_rgba(34,211,197,0.06)] flex flex-col justify-between">
+        <div className="rounded-2xl p-4 sm:p-5 bg-[#101010] border border-[#ff5963]/20 shadow-[0_0_20px_rgba(255,48,56,0.06)] flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between text-[#22D3C5] text-[11px] font-mono uppercase font-semibold">
+            <div className="flex items-center justify-between text-[#ff5963] text-[11px] font-mono uppercase font-semibold">
               <span>Strength Change</span>
               {mode === "demo" && (
                 <span className="text-[10px] text-[#8E8E93] font-normal">Example</span>
               )}
             </div>
-            <div className="mt-2 text-2xl font-black text-[#22D3C5] font-mono tracking-tight">
+            <div className="mt-2 text-2xl font-black text-[#ff5963] font-mono tracking-tight">
               {hasSufficientMemberData && metrics?.strengthChange ? (
                 <>
                   {metrics.strengthChange.value}{" "}

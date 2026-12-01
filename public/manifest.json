@@ -4,8 +4,8 @@
   "description": "Your Goals. Your Body. Your Plan. Personalized workout and nutrition planning with automated progressive overload.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#07151D",
-  "theme_color": "#07151D",
+  "background_color": "#08080a",
+  "theme_color": "#08080a",
   "orientation": "portrait",
   "icons": [
     {

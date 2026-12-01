@@ -493,8 +493,8 @@ export default function PlanPage() {
                       onClick={() => setSelectedDayIdx(idx)}
                       className={`w-[78px] sm:w-[90px] shrink-0 snap-start py-3 px-2 rounded-2xl flex flex-col items-center justify-between transition-all select-none ${
                         isSelected
-                          ? "bg-gradient-to-b from-[#163842] to-sr-panel border-2 border-sr-accent shadow-[0_0_18px_rgba(40,218,204,0.35)] scale-[1.03] text-sr-accent"
-                          : "bg-[#0B1E24]/80 border border-sr-line/50 hover:border-sr-accent/40 text-sr-ink"
+                          ? "bg-gradient-to-b from-[#163842] to-sr-panel border-2 border-sr-accent shadow-[0_0_18px_rgba(255,48,56,0.35)] scale-[1.03] text-sr-accent"
+                          : "bg-[#101014]/80 border border-sr-line/50 hover:border-sr-accent/40 text-sr-ink"
                       }`}
                     >
                       <span className={`text-[10px] uppercase font-mono tracking-wider ${isSelected ? "text-sr-accent font-bold" : "text-sr-muted"}`}>
@@ -553,7 +553,7 @@ export default function PlanPage() {
                 <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                   <Link
                     href={`/app/workout/${activeSession.id}`}
-                    className="flex-1 sm:flex-none h-11 px-5 rounded-2xl bg-sr-accent text-sr-canvas text-xs font-extrabold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(40,218,204,0.3)]"
+                    className="flex-1 sm:flex-none h-11 px-5 rounded-2xl bg-sr-accent text-sr-canvas text-xs font-extrabold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,48,56,0.3)]"
                   >
                     <Play size={15} fill="currentColor" />
                     <span>
@@ -641,7 +641,7 @@ export default function PlanPage() {
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#0B1E24]/90 border border-sr-line/50">
+                    <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#101014]/90 border border-sr-line/50">
                       <div className="flex items-center gap-1.5 text-xs font-mono text-sr-accent">
                         <span className="text-[10px] uppercase text-sr-muted">TARGET:</span>
                         <span className="font-bold">{item.sets} sets × {item.reps}</span>

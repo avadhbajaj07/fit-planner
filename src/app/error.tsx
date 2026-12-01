@@ -41,7 +41,7 @@ export default function ErrorBoundary({
         </button>
         <Link
           href="/"
-          className="w-full sm:w-auto px-6 py-3 rounded-xl bg-sr-panel border border-sr-line text-xs font-semibold text-sr-ink flex items-center justify-center gap-2 hover:bg-[#153440] transition-colors"
+          className="w-full sm:w-auto px-6 py-3 rounded-xl bg-sr-panel border border-sr-line text-xs font-semibold text-sr-ink flex items-center justify-center gap-2 hover:bg-[#25252c] transition-colors"
         >
           <Home size={15} />
           <span>Return Home</span>

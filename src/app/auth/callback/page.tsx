@@ -183,7 +183,7 @@ function CallbackHandler() {
         {status === "processing" && (
           <div className="space-y-4">
             <div className="w-14 h-14 rounded-2xl bg-sr-accent/10 border border-sr-accent/30 flex items-center justify-center text-sr-accent mx-auto animate-pulse">
-              <div className="w-6 h-6 border-2 border-sr-accent/30 border-t-[#28DACC] rounded-full animate-spin" />
+              <div className="w-6 h-6 border-2 border-sr-accent/30 border-t-[#ff858a] rounded-full animate-spin" />
             </div>
             <h1 className="text-xl font-bold text-sr-ink">Securing Your Session</h1>
             <p className="text-xs text-sr-muted leading-relaxed">
@@ -234,7 +234,7 @@ export default function AuthCallbackPage() {
     <Suspense
       fallback={
         <div className="min-h-[100dvh] bg-sr-canvas text-sr-ink flex items-center justify-center p-4">
-          <div className="w-8 h-8 border-2 border-sr-accent/30 border-t-[#28DACC] rounded-full animate-spin" />
+          <div className="w-8 h-8 border-2 border-sr-accent/30 border-t-[#ff858a] rounded-full animate-spin" />
         </div>
       }
     >

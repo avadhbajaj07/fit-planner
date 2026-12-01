@@ -92,8 +92,8 @@ export function AskShapeRadarModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
       <div
-        className="relative w-full max-w-xl rounded-3xl border border-[#2c2740] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
-        style={{ backgroundColor: "#15131C" }}
+        className="relative w-full max-w-xl rounded-3xl border border-[#303037] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        style={{ backgroundColor: "#101014" }}
       >
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-white/10">
@@ -122,7 +122,7 @@ export function AskShapeRadarModal({
         </div>
 
         {/* Input Bar */}
-        <div className="p-5 border-b border-white/5 bg-[#0C0912]">
+        <div className="p-5 border-b border-white/5 bg-[#08080a]">
           <div className="relative flex items-center">
             <Search
               size={18}
@@ -213,7 +213,7 @@ export function AskShapeRadarModal({
                 {result.pillars.map((pillar, i) => (
                   <div
                     key={i}
-                    className="p-3 rounded-xl bg-[#0C0912] border border-white/5 space-y-1"
+                    className="p-3 rounded-xl bg-[#08080a] border border-white/5 space-y-1"
                   >
                     <div className="text-[11px] font-bold text-white flex items-center gap-1.5">
                       <CheckCircle2 size={12} className="text-sr-accent" />

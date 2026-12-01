@@ -1,15 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  --color-sr-canvas: #0b0d12;
-  --color-sr-panel: #14171f;
-  --color-sr-raised: #1c202b;
-  --color-sr-line: #303645;
+  --color-sr-canvas: #08080a;
+  --color-sr-panel: #101014;
+  --color-sr-raised: #19191e;
+  --color-sr-line: #303037;
   --color-sr-ink: #f5f6fa;
-  --color-sr-muted: #a8afbf;
-  --color-sr-accent: #b7a4ff;
-  --color-sr-accent-hover: #c9baff;
-  --color-sr-brand: #7047e8;
+  --color-sr-muted: #bfc2ca;
+  --color-sr-accent: #ff858a;
+  --color-sr-accent-hover: #ffadb0;
+  --color-sr-brand: #cf2234;
+  --color-sr-radar: #ff3038;
 }
 
 
@@ -23,15 +24,15 @@
   --mu: #6D7081;
   --bd: #E3E4E8;
   --pr: var(--color-sr-brand);
-  --prt: #EBE4FF;
+  --prt: #ffe5e7;
   --prx: var(--color-sr-brand);
   --dg: #D63163;
   --ok: #008361;
   --dk: #1D1E20;
   --pill: #F2F3F6;
-  --grad: linear-gradient(90deg, #B07BD8, #F4879A 55%, #FFB45E);
+  --grad: linear-gradient(90deg, #c12436, #ec5964 55%, #ff9295);
   --shadow: 0 8px 30px rgba(29, 30, 32, 0.14);
-  --hero-glow: radial-gradient(120% 60% at 50% 100%, #6C4DFF 0%, #000000 70%);
+  --hero-glow: radial-gradient(120% 60% at 50% 100%, #590b14 0%, #000000 70%);
 
   /* Safe Area Insets */
   --safe-top: env(safe-area-inset-top, 0px);
@@ -47,13 +48,13 @@
     --mu: var(--color-sr-muted);
     --bd: var(--color-sr-line);
     --pr: var(--color-sr-brand);
-    --prt: #2C2260;
+    --prt: #48121a;
     --prx: var(--color-sr-accent);
     --dg: #D63163;
     --ok: #00A862;
-    --dk: #0C0912;
+    --dk: #08080a;
     --pill: var(--color-sr-raised);
-    --grad: linear-gradient(90deg, #3B2A78, #6B2F8F 60%, #A0366B);
+    --grad: linear-gradient(90deg, #320c13, #52121c 60%, #81212d);
     --shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
   }
 }
@@ -67,13 +68,13 @@ html.dark {
   --mu: var(--color-sr-muted);
   --bd: var(--color-sr-line);
   --pr: var(--color-sr-brand);
-  --prt: #2C2260;
+  --prt: #48121a;
   --prx: var(--color-sr-accent);
   --dg: #D63163;
   --ok: #00A862;
-  --dk: #0C0912;
+  --dk: #08080a;
   --pill: var(--color-sr-raised);
-  --grad: linear-gradient(90deg, #3B2A78, #6B2F8F 60%, #A0366B);
+  --grad: linear-gradient(90deg, #320c13, #52121c 60%, #81212d);
   --shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
 }
 
@@ -86,13 +87,13 @@ html.light {
   --mu: #6D7081;
   --bd: #E3E4E8;
   --pr: var(--color-sr-brand);
-  --prt: #EBE4FF;
+  --prt: #ffe5e7;
   --prx: var(--color-sr-brand);
   --dg: #D63163;
   --ok: #008361;
   --dk: #1D1E20;
   --pill: #F2F3F6;
-  --grad: linear-gradient(90deg, #B07BD8, #F4879A 55%, #FFB45E);
+  --grad: linear-gradient(90deg, #c12436, #ec5964 55%, #ff9295);
   --shadow: 0 8px 30px rgba(29, 30, 32, 0.14);
 }
 

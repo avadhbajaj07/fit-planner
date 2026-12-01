@@ -576,7 +576,7 @@ export default function ProfileChecklistPage() {
         <button
           type="button"
           onClick={next}
-          className="w-full h-13 rounded-2xl bg-sr-accent text-sr-canvas font-bold text-sm flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(40,218,204,0.3)] active:scale-98 transition-all hover:bg-sr-accent-hover"
+          className="w-full h-13 rounded-2xl bg-sr-accent text-sr-canvas font-bold text-sm flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(255,48,56,0.3)] active:scale-98 transition-all hover:bg-sr-accent-hover"
         >
           <span>{step === totalChecklistSteps ? "Complete Profile & Update Plan" : "Continue"}</span>
           <ChevronRight size={17} />

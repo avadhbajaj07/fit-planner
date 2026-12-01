@@ -102,7 +102,7 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({
             onClick={onConsent}
             className={`flex-1 py-3 rounded-2xl text-sm font-semibold transition-all ${
               canProceed
-                ? "bg-sr-accent text-sr-canvas shadow-[0_0_20px_rgba(40,218,204,0.3)] active:scale-[0.98]"
+                ? "bg-sr-accent text-sr-canvas shadow-[0_0_20px_rgba(255,48,56,0.3)] active:scale-[0.98]"
                 : "bg-sr-line/40 text-sr-muted/40 cursor-not-allowed"
             }`}
           >

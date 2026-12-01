@@ -240,7 +240,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full h-[50px] rounded-[14px] bg-sr-accent text-sr-canvas font-bold text-sm flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(40,218,204,0.3)] active:scale-[0.98] transition-all hover:bg-sr-accent-hover"
+            className="w-full h-[50px] rounded-[14px] bg-sr-accent text-sr-canvas font-bold text-sm flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,48,56,0.3)] active:scale-[0.98] transition-all hover:bg-sr-accent-hover"
           >
             <span>{isSubmitting ? "Logging In..." : "Log In"}</span>
             <ArrowRight size={17} />

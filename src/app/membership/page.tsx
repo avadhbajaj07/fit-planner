@@ -186,7 +186,7 @@ export default function MembershipPage() {
                 onClick={() => setSelectedCurrency(cur)}
                 className={`px-4 min-h-11 rounded-xl text-xs font-mono font-semibold transition-all ${
                   selectedCurrency === cur
-                    ? "bg-sr-accent text-sr-canvas shadow-[0_0_10px_rgba(40,218,204,0.3)]"
+                    ? "bg-sr-accent text-sr-canvas shadow-[0_0_10px_rgba(255,48,56,0.3)]"
                     : "text-sr-muted hover:text-sr-ink"
                 }`}
               >

@@ -155,7 +155,7 @@ function WorkoutSessionContent() {
         particleCount: 70,
         spread: 80,
         origin: { y: 0.6 },
-        colors: ["#28DACC", "#41E9DC", "#28DA8B"]
+        colors: ["#ff858a", "#ffadb0", "#28DA8B"]
       });
     } catch {}
   };
@@ -227,7 +227,7 @@ function WorkoutSessionContent() {
           <div className="space-y-2.5">
             <Link
               href="/app/plan"
-              className="w-full h-12 rounded-xl bg-sr-accent text-sr-canvas text-xs font-bold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(40,218,204,0.3)]"
+              className="w-full h-12 rounded-xl bg-sr-accent text-sr-canvas text-xs font-bold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,48,56,0.3)]"
             >
               <span>Check Week {program.currentWeek} Progression</span>
               <ArrowRight size={15} />
@@ -265,7 +265,7 @@ function WorkoutSessionContent() {
               <button
                 type="button"
                 onClick={() => setIsFocusModeOpen(true)}
-                className="w-full sm:w-auto px-6 h-12 rounded-xl bg-sr-accent text-sr-canvas text-xs font-bold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(40,218,204,0.3)] active:scale-95 transition-all"
+                className="w-full sm:w-auto px-6 h-12 rounded-xl bg-sr-accent text-sr-canvas text-xs font-bold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,48,56,0.3)] active:scale-95 transition-all"
               >
                 <Play size={16} fill="currentColor" />
                 <span>Enter Focus Mode</span>
@@ -400,7 +400,7 @@ function WorkoutSessionContent() {
               type="button"
               onClick={handleFinishWorkout}
               disabled={isSubmitting || isAlreadyCompleted || isBlockedReview}
-              className="w-full h-14 rounded-2xl bg-sr-accent text-sr-canvas font-bold text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(40,218,204,0.35)] active:scale-[0.98] transition-all hover:bg-sr-accent-hover disabled:opacity-50"
+              className="w-full h-14 rounded-2xl bg-sr-accent text-sr-canvas font-bold text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(255,48,56,0.35)] active:scale-[0.98] transition-all hover:bg-sr-accent-hover disabled:opacity-50"
             >
               <CheckCircle2 size={20} className="stroke-[2.5]" />
               <span>

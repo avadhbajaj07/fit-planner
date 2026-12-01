@@ -423,13 +423,13 @@ export default function DashboardPage() {
               <div className="h-44 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartSeries}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1E3B44" />
-                    <XAxis dataKey="label" stroke="#A8C5CA" fontSize={11} />
-                    <YAxis stroke="#A8C5CA" fontSize={11} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#303037" />
+                    <XAxis dataKey="label" stroke="#bfc2ca" fontSize={11} />
+                    <YAxis stroke="#bfc2ca" fontSize={11} />
                     <Tooltip
-                      contentStyle={{ backgroundColor: "#0B2028", borderColor: "#28525B", fontSize: 12 }}
+                      contentStyle={{ backgroundColor: "#101014", borderColor: "#303037", fontSize: 12 }}
                     />
-                    <Bar dataKey="totalSets" name="Sets Logged" fill="#28DACC" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="totalSets" name="Sets Logged" fill="#ff858a" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

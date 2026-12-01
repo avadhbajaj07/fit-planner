@@ -46,7 +46,7 @@ export default function ResultsPage() {
         particleCount: 55,
         spread: 65,
         origin: { y: 0.65 },
-        colors: ["#28DACC", "#38D8CE", "#FFFFFF"]
+        colors: ["#ff858a", "#ff858a", "#FFFFFF"]
       });
     } catch (e) {
       // ignore
@@ -121,7 +121,7 @@ export default function ResultsPage() {
       {/* Main Content */}
       <main className="flex-1 max-w-md md:max-w-2xl w-full mx-auto px-4 py-6 space-y-6">
         {/* Step 2 Header Banner */}
-        <div className="rounded-3xl p-6 bg-[#0E0E0E] border border-[#1F1F1F] relative overflow-hidden shadow-[0_0_30px_rgba(40,218,204,0.08)]">
+        <div className="rounded-3xl p-6 bg-[#0E0E0E] border border-[#1F1F1F] relative overflow-hidden shadow-[0_0_30px_rgba(255,48,56,0.08)]">
           <div className="absolute -top-12 -right-12 w-48 h-48 bg-sr-accent/15 rounded-full blur-3xl pointer-events-none" />
 
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -331,7 +331,7 @@ export default function ResultsPage() {
         <div className="max-w-md md:max-w-2xl mx-auto flex items-center gap-3">
           <Link
             href="/auth/signup"
-            className="w-full h-[52px] rounded-2xl bg-sr-accent text-[#000000] font-extrabold text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(40,218,204,0.35)] active:scale-[0.98] transition-all hover:bg-[#38D8CE]"
+            className="w-full h-[52px] rounded-2xl bg-sr-accent text-[#000000] font-extrabold text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(255,48,56,0.35)] active:scale-[0.98] transition-all hover:bg-[#ff858a]"
           >
             <span>Save My Plan &amp; Create Account</span>
             <ArrowRight size={18} strokeWidth={3} />

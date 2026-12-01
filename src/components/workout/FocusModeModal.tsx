@@ -152,7 +152,7 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
             <span className="text-xs font-mono uppercase tracking-widest text-sr-accent">
               REST INTERVAL
             </span>
-            <div className="text-7xl font-extrabold num-mono text-sr-accent drop-shadow-[0_0_24px_rgba(40,218,204,0.4)]">
+            <div className="text-7xl font-extrabold num-mono text-sr-accent drop-shadow-[0_0_24px_rgba(255,48,56,0.4)]">
               {restSecondsLeft}s
             </div>
             <p className="text-xs text-sr-muted">
@@ -263,7 +263,7 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
           <button
             type="button"
             onClick={handleCompleteSet}
-            className="w-full h-14 rounded-2xl bg-sr-accent text-sr-canvas font-bold text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(40,218,204,0.4)] active:scale-[0.98] transition-all hover:bg-sr-accent-hover"
+            className="w-full h-14 rounded-2xl bg-sr-accent text-sr-canvas font-bold text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(255,48,56,0.4)] active:scale-[0.98] transition-all hover:bg-sr-accent-hover"
           >
             <Check size={20} className="stroke-[3]" />
             <span>
