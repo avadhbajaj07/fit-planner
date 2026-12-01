@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/brand/BrandMark";
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -413,16 +414,11 @@ export default function AssessmentPage() {
             >
               {resolvedTheme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
             </button>
-            <div className="w-16 text-right">
-              {getQuestionNumberDisplay() ? (
-                <span className="text-[11px] font-mono font-semibold text-sr-muted">
-                  {getQuestionNumberDisplay()}
-                </span>
-              ) : (
-                <span className="text-[10px] font-mono tracking-wider uppercase text-sr-accent">
-                  FIT
-                </span>
+            <div className="flex items-center gap-2">
+              {getQuestionNumberDisplay() && (
+                <span className="text-[11px] font-mono font-semibold text-sr-muted">{getQuestionNumberDisplay()}</span>
               )}
+              <BrandMark size={28} />
             </div>
           </div>
         </div>
@@ -1319,13 +1315,13 @@ export default function AssessmentPage() {
                     id: "home" as WorkoutLocation,
                     title: "At Home",
                     desc: "Training with minimal or no equipment",
-                    img: "/images/fit-planner/at_home_workout.png"
+                    img: "/images/fit-planner/location-home-gym.webp"
                   },
                   {
                     id: "gym" as WorkoutLocation,
                     title: "Gym",
                     desc: "Training with machines, cable pulleys, and free weights",
-                    img: "/images/fit-planner/at_the_gym_workout.png"
+                    img: "/images/fit-planner/location-commercial-gym.webp"
                   },
                   {
                     id: "both" as WorkoutLocation,

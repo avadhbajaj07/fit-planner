@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/brand/BrandMark";
 import React from "react";
 import Link from "next/link";
 import {
@@ -50,12 +51,7 @@ export function MobileDrawer({ isOpen, onClose, onOpenProfile }: MobileDrawerPro
           {/* Header */}
           <div className="flex items-center justify-between pb-3 border-b" style={{ borderColor: "var(--bd)" }}>
             <Link href="/" onClick={onClose} className="flex items-center gap-2">
-              <div
-                className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-white text-sm"
-                style={{ backgroundColor: "var(--pr)" }}
-              >
-                SR
-              </div>
+              <BrandMark size={32} decorative />
               <span className="font-bold text-base tracking-tight" style={{ color: "var(--tx)" }}>
                 Shape Radar
               </span>

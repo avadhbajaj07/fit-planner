@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/brand/BrandMark";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -129,7 +130,7 @@ export default function MembershipPage() {
     <div className="min-h-screen bg-[#120e0f] text-sr-ink">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 border-b border-white/10 px-4 py-4 sm:px-8">
         <Link href="/" className="inline-flex min-h-11 items-center gap-2 font-black uppercase italic tracking-tight">
-          <Dumbbell aria-hidden="true" className="size-8 rounded-full border border-sr-radar p-1.5 text-sr-radar" />
+          <BrandMark size={34} decorative />
           Shape Radar
         </Link>
         <span className="hidden border-b-2 border-sr-radar pb-1 text-sm font-bold sm:block">Membership</span>

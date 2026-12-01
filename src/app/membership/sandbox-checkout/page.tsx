@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/brand/BrandMark";
 import React, { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -188,7 +189,7 @@ function SandboxCheckoutContent() {
           <AlertTriangle size={13} />
           SANDBOX TEST GATEWAY
         </span>
-        <div className="w-16" />
+        <BrandMark size={32} />
       </header>
 
       <main className="max-w-xl w-full mx-auto my-auto py-8 space-y-6">

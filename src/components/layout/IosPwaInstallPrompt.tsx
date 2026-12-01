@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/brand/BrandMark";
 import React, { useState, useEffect } from "react";
 import { Share, PlusSquare, X } from "lucide-react";
 
@@ -49,12 +50,10 @@ export const IosPwaInstallPrompt: React.FC = () => {
         </button>
 
         <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-xl bg-sr-brand text-white flex items-center justify-center font-bold text-xs shrink-0">
-            FP
-          </div>
+          <BrandMark decorative />
           <div className="pr-4">
             <h4 className="text-xs font-bold text-sr-ink">
-              Install FIT Planner on iPhone
+              Install Shape Radar on iPhone
             </h4>
             <p className="text-[11px] text-sr-muted mt-0.5 leading-tight">
               Enjoy full-screen iOS mode without browser address bars:

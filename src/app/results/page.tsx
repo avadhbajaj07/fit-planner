@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/brand/BrandMark";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -104,9 +105,7 @@ export default function ResultsPage() {
             <span>← Edit Answers</span>
           </Link>
           <div className="text-center">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-sr-accent">
-              FIT PLANNER
-            </span>
+            <div className="mb-1 flex justify-center"><BrandMark size={30} /></div>
             <h1 className="text-sm font-extrabold text-[#FFFFFF]">Your Blueprint</h1>
           </div>
           <Link

@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/brand/BrandMark";
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -218,14 +219,8 @@ export default function LandingPage() {
       <header className="sticky top-0 z-40 bg-sr-canvas/95 backdrop-blur-xl border-b border-white/10 px-4 md:px-8 py-3.5">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            {/* Logo Square (Purple with SR) + Brand Name */}
             <Link href="/" className="flex items-center gap-2.5">
-              <div
-                className="w-9 h-9 rounded-lg flex items-center justify-center font-bold text-white text-base shadow-sm shrink-0"
-                style={{ backgroundColor: "var(--color-sr-brand)" }}
-              >
-                SR
-              </div>
+              <BrandMark decorative />
               <span className="font-extrabold text-lg md:text-xl tracking-tight text-white">
                 Shape Radar
               </span>
@@ -1045,12 +1040,7 @@ export default function LandingPage() {
       >
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <div
-              className="w-6 h-6 rounded flex items-center justify-center font-bold text-white text-xs"
-              style={{ backgroundColor: "var(--color-sr-brand)" }}
-            >
-              SR
-            </div>
+            <BrandMark decorative size={28} />
             <span className="font-bold text-white tracking-tight">Shape Radar</span>
             <span>· All rights reserved © 2026</span>
           </div>

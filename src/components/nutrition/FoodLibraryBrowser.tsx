@@ -1,5 +1,6 @@
 "use client";
 
+import { MealPhoto } from "./MealPhoto";
 import React, { useState, useMemo } from "react";
 import { Search, Clock, ShieldCheck, Info, UtensilsCrossed } from "lucide-react";
 import { MEAL_DATABASE } from "@/lib/nutrition/database";
@@ -115,7 +116,7 @@ export const FoodLibraryBrowser: React.FC<FoodLibraryBrowserProps> = ({ onSelect
                     <Clock size={11} /> {meal.prepTimeMinutes} min
                   </span>
                 </div>
-                <h4 className="text-sm font-bold text-sr-ink">{meal.name}</h4>
+                <div className="flex items-center gap-2"><MealPhoto recipeId={meal.id} /><h4 className="text-sm font-bold text-sr-ink">{meal.name}</h4></div>
                 <p className="text-xs text-sr-muted line-clamp-2">{meal.description}</p>
               </div>
 

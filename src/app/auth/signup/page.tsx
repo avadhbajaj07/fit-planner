@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/brand/BrandMark";
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -111,9 +112,7 @@ export default function SignupPage() {
         >
           ← Back to Blueprint
         </Link>
-        <span className="text-[11px] font-mono uppercase tracking-widest text-sr-muted">
-          FIT PLANNER
-        </span>
+        <BrandMark />
       </header>
 
       <main className="max-w-md w-full mx-auto my-auto py-6">

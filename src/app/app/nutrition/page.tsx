@@ -16,6 +16,7 @@ import {
   UtensilsCrossed,
   RotateCcw
 } from "lucide-react";
+import { MealPhoto } from "@/components/nutrition/MealPhoto";
 import { IosNavBar } from "@/components/layout/IosNavBar";
 import {
   DietType,
@@ -33,6 +34,32 @@ import { supabase } from "@/lib/supabase/client";
 import { FoodLibraryBrowser } from "@/components/nutrition/FoodLibraryBrowser";
 
 const NUTRITION_STORAGE_KEY = "fit_planner_nutrition_profile";
+
+function withMeals(plan: PlannedDailyNutrition, meals: MealRecipe[]): PlannedDailyNutrition {
+  return {
+    ...plan,
+    meals,
+    totalCalories: meals.reduce((sum, meal) => sum + meal.calories, 0),
+    totalProteinG: meals.reduce((sum, meal) => sum + meal.proteinG, 0),
+    totalCarbsG: meals.reduce((sum, meal) => sum + meal.carbsG, 0),
+    totalFatG: meals.reduce((sum, meal) => sum + meal.fatG, 0),
+  };
+}
+
+function loadDailyPlan(profile: NutritionProfile, storageKey: string): PlannedDailyNutrition {
+  const plan = generateDailyMealPlan(profile);
+  try {
+    const saved = JSON.parse(localStorage.getItem(`${storageKey}_meals_${plan.date}`) ?? "null");
+    if (!Array.isArray(saved)) return plan;
+    const eligible = filterEligibleMeals(MEAL_DATABASE, profile);
+    const meals = plan.meals.map((meal, slot) =>
+      eligible.find((candidate) => candidate.id === saved[slot] && candidate.category === meal.category) ?? meal
+    );
+    return withMeals(plan, meals);
+  } catch {
+    return plan;
+  }
+}
 
 export default function NutritionPage() {
   const { user } = useAuth();
@@ -90,7 +117,7 @@ export default function NutritionPage() {
               reviewerStatus: "general_guidance"
             };
             setProfile(synced);
-            setDailyPlan(generateDailyMealPlan(synced));
+            setDailyPlan(loadDailyPlan(synced, storageKey));
             return;
           }
         }
@@ -99,7 +126,7 @@ export default function NutritionPage() {
         if (stored && active) {
           const parsed: NutritionProfile = JSON.parse(stored);
           setProfile(parsed);
-          setDailyPlan(generateDailyMealPlan(parsed));
+          setDailyPlan(loadDailyPlan(parsed, storageKey));
         } else if (active) {
           const mappedDiet: DietType = (assessmentAnswers.dietType as DietType) || "flexible";
           const mappedAllergens: AllergenType[] =
@@ -125,7 +152,7 @@ export default function NutritionPage() {
             reviewerStatus: "general_guidance"
           };
           setProfile(syncedProfile);
-          setDailyPlan(generateDailyMealPlan(syncedProfile));
+          setDailyPlan(loadDailyPlan(syncedProfile, storageKey));
         }
       } catch (e) {
         console.error("Failed to load nutrition profile", e);
@@ -142,7 +169,8 @@ export default function NutritionPage() {
     try {
       localStorage.setItem(storageKey, JSON.stringify(updated));
     } catch {}
-    setDailyPlan(generateDailyMealPlan(updated));
+    setDailyPlan(loadDailyPlan(updated, storageKey));
+    setCompletedMeals({});
     setIsConfiguring(false);
 
     if (supabase && user && !user.isDemoAccount) {
@@ -220,6 +248,26 @@ export default function NutritionPage() {
       dislikedFoods: profile.dislikedFoods.filter((f) => f !== item)
     });
   };
+
+  const eligibleMeals = filterEligibleMeals(MEAL_DATABASE, profile);
+
+  function alternativesFor(meal: MealRecipe) {
+    return eligibleMeals.filter((candidate) =>
+      candidate.category === meal.category &&
+      !dailyPlan?.meals.some((planned) => planned.id === candidate.id)
+    );
+  }
+
+  function swapMeal(index: number, replacement: MealRecipe) {
+    if (!dailyPlan || !alternativesFor(dailyPlan.meals[index]).some((meal) => meal.id === replacement.id)) return;
+    const meals = dailyPlan.meals.map((meal, slot) => slot === index ? replacement : meal);
+    setDailyPlan(withMeals(dailyPlan, meals));
+    try {
+      localStorage.setItem(`${storageKey}_meals_${dailyPlan.date}`, JSON.stringify(meals.map((meal) => meal.id)));
+    } catch {
+      // The changed menu is still usable if storage is unavailable.
+    }
+  }
 
   const toggleMealComplete = (mealId: string) => {
     setCompletedMeals((prev) => ({
@@ -472,15 +520,17 @@ export default function NutritionPage() {
             Today&apos;s Nutrition Schedule ({dailyPlan?.meals.length || 0} Meals)
           </div>
           <span className="text-xs text-sr-accent font-mono">
-            {Object.values(completedMeals).filter(Boolean).length} / {dailyPlan?.meals.length || 0} Logged
+            {dailyPlan?.meals.filter((meal, idx) => completedMeals[`${idx}:${meal.id}`]).length ?? 0} / {dailyPlan?.meals.length || 0} Logged
           </span>
         </div>
 
         {dailyPlan?.meals.map((meal, idx) => {
-          const isDone = completedMeals[meal.id];
+          const slotId = `${idx}:${meal.id}`;
+          const isDone = completedMeals[slotId];
+          const alternatives = alternativesFor(meal);
           return (
             <div
-              key={meal.id}
+              key={slotId}
               className={`ios-glass-card rounded-2xl p-4 md:p-5 border transition-all ${
                 isDone
                   ? "bg-sr-panel/50 border-sr-line/40 opacity-75"
@@ -491,7 +541,9 @@ export default function NutritionPage() {
                 <div className="flex items-start gap-3">
                   <button
                     type="button"
-                    onClick={() => toggleMealComplete(meal.id)}
+                    onClick={() => toggleMealComplete(slotId)}
+                    aria-label={`${isDone ? "Unmark" : "Mark"} ${meal.name} as eaten`}
+                    aria-pressed={Boolean(isDone)}
                     className={`w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
                       isDone
                         ? "bg-sr-brand border-sr-accent text-white"
@@ -501,8 +553,9 @@ export default function NutritionPage() {
                     <CheckCircle2 size={16} className={isDone ? "stroke-[2.5]" : ""} />
                   </button>
 
-                  <div>
-                    <div className="flex items-center gap-2">
+                  <MealPhoto recipeId={meal.id} />
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="text-[10px] font-mono uppercase text-sr-accent font-bold">
                         {meal.category}
                       </span>
@@ -551,10 +604,29 @@ export default function NutritionPage() {
                   onClick={() => setSelectedMeal(meal)}
                   className="text-xs text-sr-accent font-semibold flex items-center gap-1 hover:underline"
                 >
-                  <span>Recipe &amp; Subs</span>
+                  <span>View recipe</span>
                   <ChevronRight size={14} />
                 </button>
               </div>
+              {!isDone && alternatives.length > 0 && (
+                <label className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold text-sr-muted">
+                  Swap meal
+                  <select
+                    aria-label={`Swap ${meal.name}`}
+                    value=""
+                    onChange={(event) => {
+                      const replacement = alternatives.find((candidate) => candidate.id === event.target.value);
+                      if (replacement) swapMeal(idx, replacement);
+                    }}
+                    className="min-h-11 w-full min-w-0 rounded-xl border border-sr-line bg-sr-canvas px-3 text-sr-ink"
+                  >
+                    <option value="">Choose a meal that fits your preferences</option>
+                    {alternatives.map((candidate) => (
+                      <option key={candidate.id} value={candidate.id}>{candidate.name} ({candidate.calories} kcal)</option>
+                    ))}
+                  </select>
+                </label>
+              )}
             </div>
           );
         })}
@@ -606,6 +678,8 @@ export default function NutritionPage() {
               </div>
             </div>
 
+            <MealPhoto recipeId={selectedMeal.id} large />
+            <p className="mb-2 text-xs text-sr-muted">One serving as listed · {selectedMeal.prepTimeMinutes} min</p>
             {/* Ingredients */}
             <div className="mt-4">
               <h4 className="text-xs font-mono uppercase text-sr-muted tracking-wider mb-2">

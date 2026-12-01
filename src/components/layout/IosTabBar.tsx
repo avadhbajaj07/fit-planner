@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/brand/BrandMark";
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -78,9 +79,7 @@ export const IosTabBar: React.FC = () => {
       {/* DESKTOP SIDEBAR (Large Screens) */}
       <aside className="hidden lg:flex flex-col w-64 bg-[#0A0A0A] backdrop-blur-xl border-r border-[#1F1F1F] p-6 min-h-screen shrink-0">
         <div className="flex items-center gap-2.5 mb-6">
-          <div className="w-9 h-9 rounded-xl bg-[#121212] border border-sr-accent/40 flex items-center justify-center text-sr-accent font-bold">
-            <Dumbbell size={20} />
-          </div>
+          <BrandMark decorative />
           <div>
             <div className="text-sm font-bold tracking-tight text-white">
               SHAPE RADAR

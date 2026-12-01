@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/brand/BrandMark";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import confetti from "canvas-confetti";
@@ -56,6 +57,7 @@ export default function MembershipSuccessPage() {
   return (
     <div className="min-h-screen bg-sr-canvas text-sr-ink flex flex-col justify-between p-4 md:p-8 selection:bg-sr-accent selection:text-[#000000]">
       <div className="max-w-md w-full mx-auto my-auto text-center space-y-6">
+        <div className="flex justify-center"><BrandMark size={48} /></div>
         {/* Status Header */}
         <div className="w-16 h-16 rounded-3xl bg-sr-accent/15 text-sr-accent flex items-center justify-center mx-auto border border-sr-accent/30 shadow-[0_0_24px_rgba(255,48,56,0.25)]">
           <CheckCircle2 size={36} />

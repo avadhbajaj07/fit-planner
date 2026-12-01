@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/brand/BrandMark";
 import React, { useState } from "react";
 import Link from "next/link";
 import { KeyRound, Mail, ArrowRight, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
@@ -53,9 +54,7 @@ export default function ForgotPasswordPage() {
         <Link href="/auth/login" className="text-xs text-sr-accent font-medium active:opacity-70">
           ← Back to Login
         </Link>
-        <span className="text-[11px] font-mono uppercase tracking-widest text-sr-muted">
-          SHAPE RADAR
-        </span>
+        <BrandMark />
       </header>
 
       <main className="max-w-md w-full mx-auto my-auto py-6">

@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/brand/BrandMark";
 import React from "react";
 import Link from "next/link";
 import { ChevronLeft, Sun, Moon, Bell } from "lucide-react";
@@ -39,12 +40,11 @@ export const IosNavBar: React.FC<IosNavBarProps> = ({
           >
             <ChevronLeft size={20} />
             <span>{backLabel}</span>
+            <BrandMark size={26} />
           </Link>
         ) : (
           <div className="flex items-center gap-2 min-w-0">
-            <span className="hidden sm:inline text-[11px] font-mono tracking-widest uppercase text-sr-accent font-bold">
-              SHAPE RADAR
-            </span>
+            <BrandMark size={30} />
             {user && (
               <Link
                 href="/app/profile"

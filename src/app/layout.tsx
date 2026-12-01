@@ -29,8 +29,8 @@ export const metadata: Metadata = {
     title: "Shape Radar",
   },
   icons: {
-    icon: "/favicon.ico",
-    apple: "/icons/apple-touch-icon.png",
+    icon: "/images/brand/icon-32.png",
+    apple: "/images/brand/icon-180.png",
   },
 };
 

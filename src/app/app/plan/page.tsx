@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { IosNavBar } from "@/components/layout/IosNavBar";
 import { loadAssessmentProgress } from "@/lib/assessment/storage";
+import { evaluateDoubleProgression } from "@/lib/engine/workoutMath";
 import { adjustSession, AdjustmentType } from "@/lib/engine/adjustments";
 import { PlannedSession, Exercise } from "@/lib/engine/types";
 import { ShareablePlanCard } from "@/components/workout/ShareablePlanCard";
@@ -103,6 +104,30 @@ export default function PlanPage() {
   const activeSession: PlannedSession = sessions[selectedDayIdx] || sessions[0];
   const activeSessionState = program.sessionStates[`${selectedWeekNum}:${activeSession.id}`];
   const weekSummary = getWeekCompletionSummary(program, program.currentWeek);
+  const currentWeek = program.weeks.find((week) => week.weekNumber === program.currentWeek);
+  const currentWorkouts = currentWeek?.sessions.filter((session) => !session.isRestDay) ?? [];
+  const getSessionStatus = (session: PlannedSession) =>
+    program.sessionStates[`${program.currentWeek}:${session.id}`]?.status;
+  const inProgress = currentWorkouts.find((session) => getSessionStatus(session) === "in_progress");
+  const nextWorkout = inProgress ?? currentWorkouts.find((session) => {
+    const status = getSessionStatus(session);
+    return !status || status === "not_started" || status === "rescheduled";
+  });
+  const viewedSessionCompletedAt = activeSessionState?.completedAt;
+
+  const workoutHistory = program.logs;
+  function previousSetsFor(exerciseId: string, equipment: string) {
+    for (const log of workoutHistory) {
+      if (viewedSessionCompletedAt && log.completedAt >= viewedSessionCompletedAt) continue;
+      const exercise = log.exercises.find((item) =>
+        item.exerciseId === exerciseId && (!item.equipmentNeeded || item.equipmentNeeded === equipment)
+      );
+      const sets = exercise?.sets.filter((set) => set.completed && Number(set.reps) > 0);
+      if (sets?.length) return sets;
+    }
+    return [];
+  }
+
 
   const handleOpenDetail = (exerciseId: string) => {
     const found = getExerciseById(exerciseId);
@@ -274,6 +299,20 @@ export default function PlanPage() {
           </button>
         }
       />
+
+      {program.programStatus === "active" && nextWorkout && (
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sr-brand/45 bg-sr-panel p-4" aria-label="Next workout">
+          <div className="min-w-0">
+            <p className="text-xs font-bold text-sr-accent">{inProgress ? "In progress" : "Up next"} · Week {program.currentWeek}</p>
+            <h2 className="mt-1 text-lg font-bold">{nextWorkout.title}</h2>
+            <p className="text-xs text-sr-muted">{nextWorkout.estimatedDuration || 45} min · {nextWorkout.exercises.length} exercises</p>
+          </div>
+          <Link href={`/app/workout/${nextWorkout.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-sr-brand px-4 text-sm font-bold text-white hover:bg-sr-brand-hover">
+            <Play size={15} aria-hidden="true" />
+            {inProgress ? "Resume workout" : "Start workout"}
+          </Link>
+        </section>
+      )}
 
       {adjustmentNotice && (
         <div className="p-3.5 rounded-2xl bg-sr-accent/15 border border-sr-accent/40 flex items-center justify-between text-xs text-sr-accent">
@@ -599,21 +638,30 @@ export default function PlanPage() {
               </div>
             ) : (
               <div className="space-y-3 pt-1">
-                {activeSession.exercises.map((item, idx) => (
+                {activeSession.exercises.map((item, idx) => {
+                  const thumbnail = item.image || item.startImage || item.mainImage;
+                  const previousSets = previousSetsFor(item.exerciseId, item.equipmentNeeded);
+                  const recentSet = previousSets.at(-1);
+                  const bracket = item.reps.match(/^(\d+)\s*[-–]\s*(\d+)$/);
+                  const commonWeight = recentSet?.weightKg ?? 0;
+                  const suggestedLoad = bracket && commonWeight > 0 && previousSets.length === item.sets &&
+                    previousSets.every((set) => set.weightKg === commonWeight) &&
+                    activeSessionState?.status !== "completed"
+                    ? evaluateDoubleProgression(commonWeight, [Number(bracket[1]), Number(bracket[2])], previousSets.map((set) => Number(set.reps)))
+                    : null;
+                  return (
                   <div
                     key={`${item.exerciseId}_${idx}`}
-                    onClick={() => handleOpenDetail(item.exerciseId)}
-                    className="p-3.5 sm:p-4 rounded-2xl bg-sr-panel border border-sr-line/70 hover:border-sr-accent/70 transition-all cursor-pointer group flex flex-col gap-3"
+                    className="p-3.5 sm:p-4 rounded-2xl bg-sr-panel border border-sr-line/70 hover:border-sr-accent/70 transition-all group flex flex-col gap-3"
                   >
                     <div className="flex items-start gap-3">
                       <div className="relative shrink-0">
                         <div className="w-14 h-14 rounded-2xl bg-[#D8F1FD] border border-sr-line/40 overflow-hidden flex items-center justify-center">
-                          <img
-                            src={item.image || "/images/flat/push-up-start.webp"}
-                            alt={item.exerciseName}
-                            className="w-full h-full object-cover"
-                            loading="lazy"
-                          />
+                          {thumbnail ? (
+                            <img src={thumbnail} alt="" className="h-full w-full object-contain" loading="lazy" />
+                          ) : (
+                            <Dumbbell size={23} className="text-[#3c5661]" aria-hidden="true" />
+                          )}
                         </div>
                         <span className="absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full bg-sr-canvas border border-sr-accent text-[10px] font-mono font-bold text-sr-accent flex items-center justify-center">
                           {idx + 1}
@@ -624,7 +672,9 @@ export default function PlanPage() {
                           <h3 className="text-sm sm:text-base font-bold text-sr-ink group-hover:text-sr-accent">
                             {item.exerciseName}
                           </h3>
-                          <ChevronRight size={18} className="text-sr-muted/60 shrink-0 mt-0.5" />
+                          <button type="button" onClick={() => handleOpenDetail(item.exerciseId)} aria-label={`View form for ${item.exerciseName}`} className="inline-flex min-h-11 shrink-0 items-center gap-1 text-xs font-bold text-sr-accent hover:underline">
+                            Form <ChevronRight size={14} aria-hidden="true" />
+                          </button>
                         </div>
                         <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
                           <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-sr-raised text-sr-accent border border-sr-line/40 capitalize">
@@ -651,8 +701,19 @@ export default function PlanPage() {
                         <span>{item.restSeconds}s rest</span>
                       </div>
                     </div>
+                    {recentSet && (
+                      <p className="text-xs text-sr-muted">
+                        Last logged set · {recentSet.reps} reps{(recentSet.weightKg ?? 0) > 0 ? ` at ${recentSet.weightKg} kg` : ""}
+                      </p>
+                    )}
+                    {suggestedLoad?.shouldIncrease && (
+                      <p className="text-xs text-sr-accent">
+                        Suggested next load: {suggestedLoad.nextWeight} kg. Last time, every set hit the top of the rep range at the same weight.
+                      </p>
+                    )}
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
