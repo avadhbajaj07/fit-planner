@@ -2,8 +2,7 @@ import {
   MealRecipe,
   NutritionProfile,
   PlannedDailyNutrition,
-  AllergenType,
-  DietType
+  AllergenType
 } from "./types";
 import { MEAL_DATABASE } from "./database";
 
@@ -18,6 +17,9 @@ export function filterEligibleMeals(
   const activeAllergens = (profile.allergens || []).filter(
     (a) => a !== "none"
   ) as AllergenType[];
+  const customAllergens = activeAllergens.includes("other")
+    ? (profile.otherAllergenText ?? "").split(/[,;]+/).map((value) => value.trim().toLowerCase()).filter(Boolean)
+    : [];
 
   const dislikedLower = [
     ...(profile.dislikedFoods || []),
@@ -25,6 +27,8 @@ export function filterEligibleMeals(
   ].map((d) => d.toLowerCase().trim());
 
   return allMeals.filter((meal) => {
+    const ingredients = meal.ingredients.map(({ name }) => name).join(" ").toLowerCase();
+    if (customAllergens.some((name) => ingredients.includes(name))) return false;
     // 1. HARD ALLERGEN EXCLUSION RULE
     const hasViolatedAllergen = activeAllergens.some((userAllergen) =>
       meal.allergens.includes(userAllergen)
@@ -72,48 +76,79 @@ export function filterEligibleMeals(
   });
 }
 
-/**
- * Builds a deterministic daily meal schedule matching user's requested frequency (2-5 meals/day)
- */
+export interface DailyMealTargets {
+  calories: number;
+  proteinG: number;
+}
+
+const schedules: Record<NutritionProfile["mealsPerDay"], MealRecipe["category"][]> = {
+  2: ["lunch", "dinner"],
+  3: ["breakfast", "lunch", "dinner"],
+  4: ["breakfast", "lunch", "snack", "dinner"],
+  5: ["breakfast", "snack", "lunch", "snack", "dinner"],
+};
+
+export function localMealDate(now = new Date()) {
+  return [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map((value) => String(value).padStart(2, "0")).join("-");
+}
+
+function preferenceScore(meal: MealRecipe, profile: NutritionProfile, date: string) {
+  const recipeText = [meal.name, meal.description, ...meal.ingredients.map(({ name }) => name)].join(" ").toLowerCase();
+  const preferences = new Set(
+    [...(profile.likedFoods ?? []), ...(profile.preferredIngredients ?? []), ...(profile.cuisinePreferences ?? [])]
+      .map((value) => value.trim().toLowerCase()).filter(Boolean)
+  );
+  const matches = [...preferences].filter((value) => recipeText.includes(value)).length;
+  const isNonVegetarian = meal.dietaryTags.includes("non_vegetarian") || meal.dietaryTags.includes("pescatarian");
+  const dietMatch = profile.dietType === "non_vegetarian" && isNonVegetarian ? 0.08 : 0;
+  let seed = 2166136261;
+  for (const char of `${date}:${meal.id}`) seed = Math.imul(seed ^ char.charCodeAt(0), 16777619);
+  return Math.min(matches, 3) * 0.035 + dietMatch + ((seed >>> 0) / 4294967296) * 0.06;
+}
+
+export function mealTargetDistance(calories: number, proteinG: number, targets: DailyMealTargets | null) {
+  if (!targets) return 0;
+  const calorieDistance = Math.abs(calories - targets.calories) / targets.calories;
+  const proteinShortfall = Math.max(0, targets.proteinG - proteinG) / targets.proteinG;
+  return calorieDistance + proteinShortfall;
+}
+
+/** Selects a whole day from the eligible, first-party catalog using one serving per meal. */
 export function generateDailyMealPlan(
   profile: NutritionProfile,
-  dateStr: string = new Date().toISOString().split("T")[0]
+  dateStr = localMealDate(),
+  targets: DailyMealTargets | null = null
 ): PlannedDailyNutrition {
   const eligible = filterEligibleMeals(MEAL_DATABASE, profile);
+  const slots = (schedules[profile.mealsPerDay] ?? schedules[3])
+    .map((category) => eligible.filter((meal) => meal.category === category))
+    .filter((options) => options.length > 0);
+  const scores = new Map(eligible.map((meal) => [meal.id, preferenceScore(meal, profile, dateStr)]));
+  let selectedMeals: MealRecipe[] = [];
+  let bestScore = Infinity;
+  const current: MealRecipe[] = [];
 
-  const breakfasts = eligible.filter((m) => m.category === "breakfast");
-  const lunches = eligible.filter((m) => m.category === "lunch");
-  const dinners = eligible.filter((m) => m.category === "dinner");
-  const snacks = eligible.filter((m) => m.category === "snack");
+  function choose(slot: number, calories: number, proteinG: number, preference: number) {
+    if (slot === slots.length) {
+      const score = mealTargetDistance(calories, proteinG, targets) - preference;
+      if (score < bestScore) {
+        bestScore = score;
+        selectedMeals = [...current];
+      }
+      return;
+    }
 
-  const selectedMeals: MealRecipe[] = [];
-
-  const count = profile.mealsPerDay || 3;
-
-  if (count === 2) {
-    // 2 meals: Lunch + Dinner
-    if (lunches.length > 0) selectedMeals.push(lunches[0]);
-    if (dinners.length > 0) selectedMeals.push(dinners[0]);
-  } else if (count === 3) {
-    // 3 meals: Breakfast + Lunch + Dinner
-    if (breakfasts.length > 0) selectedMeals.push(breakfasts[0]);
-    if (lunches.length > 0) selectedMeals.push(lunches[0]);
-    if (dinners.length > 0) selectedMeals.push(dinners[0]);
-  } else if (count === 4) {
-    // 4 meals: Breakfast + Lunch + Dinner + 1 Snack
-    if (breakfasts.length > 0) selectedMeals.push(breakfasts[0]);
-    if (lunches.length > 0) selectedMeals.push(lunches[0]);
-    if (snacks.length > 0) selectedMeals.push(snacks[0]);
-    if (dinners.length > 0) selectedMeals.push(dinners[0]);
-  } else {
-    // 5 meals: Breakfast + Snack + Lunch + Snack + Dinner
-    if (breakfasts.length > 0) selectedMeals.push(breakfasts[0]);
-    if (snacks.length > 0) selectedMeals.push(snacks[0]);
-    if (lunches.length > 0) selectedMeals.push(lunches[0]);
-    if (snacks.length > 1) selectedMeals.push(snacks[1]);
-    else if (snacks.length === 1) selectedMeals.push(snacks[0]);
-    if (dinners.length > 0) selectedMeals.push(dinners[0]);
+    const available = slots[slot].filter((meal) => !current.includes(meal));
+    // A five-meal schedule repeats the snack only if just one is eligible.
+    for (const meal of available.length ? available : slots[slot]) {
+      current.push(meal);
+      choose(slot + 1, calories + meal.calories, proteinG + meal.proteinG, preference + (scores.get(meal.id) ?? 0));
+      current.pop();
+    }
   }
+
+  choose(0, 0, 0, 0);
 
   // Aggregate totals
   const totalCalories = selectedMeals.reduce((acc, m) => acc + m.calories, 0);

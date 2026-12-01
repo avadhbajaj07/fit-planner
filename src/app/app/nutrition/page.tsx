@@ -28,8 +28,8 @@ import {
   PlannedDailyNutrition
 } from "@/lib/nutrition/types";
 import { MEAL_DATABASE } from "@/lib/nutrition/database";
-import { filterEligibleMeals, generateDailyMealPlan } from "@/lib/nutrition/filterEngine";
-import { loadAssessmentProgress } from "@/lib/assessment/storage";
+import { filterEligibleMeals, generateDailyMealPlan, mealTargetDistance, type DailyMealTargets } from "@/lib/nutrition/filterEngine";
+import { loadSavedAssessmentProgress } from "@/lib/assessment/storage";
 import { AssessmentAnswers } from "@/lib/engine/types";
 import { useAuth } from "@/lib/auth/authContext";
 import { supabase } from "@/lib/supabase/client";
@@ -48,8 +48,19 @@ function withMeals(plan: PlannedDailyNutrition, meals: MealRecipe[]): PlannedDai
   };
 }
 
-function loadDailyPlan(profile: NutritionProfile, storageKey: string): PlannedDailyNutrition {
-  const plan = generateDailyMealPlan(profile);
+function assessmentTargets(assessment: AssessmentAnswers | null): DailyMealTargets | null {
+  const kg = assessment?.weightKg;
+  if (!kg || !Number.isFinite(kg) || kg <= 0 || !assessment?.goal || (assessment.age !== undefined && assessment.age < 18)) return null;
+  const base = Math.round(kg * 24 * 1.35);
+  const adjustment = assessment.goal === "lose_weight" ? -450 :
+    assessment.goal === "gain_weight" || assessment.goal === "build_muscle" ? 300 : 0;
+  const calories = base + adjustment;
+  const proteinG = Math.round(kg * 2);
+  return calories > 0 && proteinG > 0 ? { calories, proteinG } : null;
+}
+
+function loadDailyPlan(profile: NutritionProfile, storageKey: string, targets: DailyMealTargets | null): PlannedDailyNutrition {
+  const plan = generateDailyMealPlan(profile, undefined, targets);
   try {
     const saved = JSON.parse(localStorage.getItem(`${storageKey}_meals_${plan.date}`) ?? "null");
     if (!Array.isArray(saved)) return plan;
@@ -95,8 +106,9 @@ export default function NutritionPage() {
     let active = true;
     async function load() {
       try {
-        const assessmentAnswers = loadAssessmentProgress();
-        if (active) setAssessment(assessmentAnswers);
+        const savedAssessment = loadSavedAssessmentProgress();
+        const assessmentAnswers = savedAssessment ?? {};
+        if (active) setAssessment(savedAssessment);
 
         // 1. Check Supabase member_nutrition_preferences first
         if (supabase && user && !user.isDemoAccount) {
@@ -110,6 +122,7 @@ export default function NutritionPage() {
             const synced: NutritionProfile = {
               dietType: (row.diet_type as DietType) || "flexible",
               allergens: row.allergens?.length ? row.allergens : ["none"],
+              otherAllergenText: localStorage.getItem(`${storageKey}_other_allergens`) ?? "",
               dislikedFoods: row.disliked_foods || [],
               likedFoods: row.liked_foods || [],
               preferredIngredients: row.preferred_ingredients || [],
@@ -119,7 +132,7 @@ export default function NutritionPage() {
               reviewerStatus: "general_guidance"
             };
             setProfile(synced);
-            setDailyPlan(loadDailyPlan(synced, storageKey));
+            setDailyPlan(loadDailyPlan(synced, storageKey, assessmentTargets(assessmentAnswers)));
             return;
           }
         }
@@ -128,17 +141,17 @@ export default function NutritionPage() {
         if (stored && active) {
           const parsed: NutritionProfile = JSON.parse(stored);
           setProfile(parsed);
-          setDailyPlan(loadDailyPlan(parsed, storageKey));
+          setDailyPlan(loadDailyPlan(parsed, storageKey, assessmentTargets(assessmentAnswers)));
         } else if (active) {
           const mappedDiet: DietType = (assessmentAnswers.dietType as DietType) || "flexible";
           const mappedAllergens: AllergenType[] =
-            assessmentAnswers.foodIntolerances && assessmentAnswers.foodIntolerances.length > 0
-              ? (assessmentAnswers.foodIntolerances as AllergenType[])
-              : ["none"];
+            assessmentAnswers.foodIntolerances?.flatMap((item): AllergenType[] =>
+              item === "lactose" ? ["dairy"] : item === "not_sure" ? [] : [item]
+            ) ?? ["none"];
           const mappedDisliked: string[] = assessmentAnswers.dislikedFoodsText
             ? assessmentAnswers.dislikedFoodsText.split(",").map((s) => s.trim()).filter(Boolean)
             : [];
-          const rawMeals = parseInt(assessmentAnswers.mealsPerDay || "3", 10);
+          const rawMeals = assessmentAnswers.mealsPerDay === "5_plus" ? 5 : Number(assessmentAnswers.mealsPerDay);
           const mappedMealsCount: 2 | 3 | 4 | 5 =
             rawMeals === 2 || rawMeals === 3 || rawMeals === 4 || rawMeals === 5 ? rawMeals : 3;
 
@@ -154,7 +167,7 @@ export default function NutritionPage() {
             reviewerStatus: "general_guidance"
           };
           setProfile(syncedProfile);
-          setDailyPlan(loadDailyPlan(syncedProfile, storageKey));
+          setDailyPlan(loadDailyPlan(syncedProfile, storageKey, assessmentTargets(assessmentAnswers)));
         }
       } catch (e) {
         console.error("Failed to load nutrition profile", e);
@@ -170,8 +183,9 @@ export default function NutritionPage() {
     setProfile(updated);
     try {
       localStorage.setItem(storageKey, JSON.stringify(updated));
+      localStorage.setItem(`${storageKey}_other_allergens`, updated.otherAllergenText ?? "");
     } catch {}
-    setDailyPlan(loadDailyPlan(updated, storageKey));
+    setDailyPlan(loadDailyPlan(updated, storageKey, assessmentTargets(assessment)));
     setCompletedMeals({});
     setIsConfiguring(false);
 
@@ -252,12 +266,17 @@ export default function NutritionPage() {
   };
 
   const eligibleMeals = filterEligibleMeals(MEAL_DATABASE, profile);
+  const targets = assessmentTargets(assessment);
 
   function alternativesFor(meal: MealRecipe) {
+    const otherCalories = (dailyPlan?.totalCalories ?? 0) - meal.calories;
+    const otherProtein = (dailyPlan?.totalProteinG ?? 0) - meal.proteinG;
+    const distance = (candidate: MealRecipe) =>
+      mealTargetDistance(otherCalories + candidate.calories, otherProtein + candidate.proteinG, targets);
     return eligibleMeals.filter((candidate) =>
       candidate.category === meal.category &&
       !dailyPlan?.meals.some((planned) => planned.id === candidate.id)
-    );
+    ).sort((a, b) => distance(a) - distance(b));
   }
 
   function swapMeal(index: number, replacement: MealRecipe) {
@@ -362,49 +381,17 @@ export default function NutritionPage() {
         </div>
       </div>
 
-      {/* Assessment-Calibrated Targets Strip */}
-      {(() => {
-        const userWeightKg = assessment?.weightKg || 78;
-        const isLoss = assessment?.goal === "lose_weight";
-        const isGain = assessment?.goal === "gain_weight" || assessment?.goal === "build_muscle";
-        const bmrBase = Math.round(userWeightKg * 24 * 1.35);
-        const targetDailyCalories = isLoss ? bmrBase - 450 : isGain ? bmrBase + 300 : bmrBase;
-        const targetProteinG = Math.round(userWeightKg * 2.0);
-
-        return (
-          <div className="p-4 rounded-3xl bg-sr-raised border border-sr-line/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-md">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-sr-accent/15 border border-sr-line flex items-center justify-center text-sr-accent shrink-0">
-                <Sparkles size={18} />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-white">
-                    Personalized Assessment Target
-                  </span>
-                  <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-sr-accent/20 text-sr-accent font-semibold">
-                    {assessment?.goal ? assessment.goal.replace(/_/g, " ") : "Active"}
-                  </span>
-                </div>
-                <p className="text-xs text-sr-muted mt-0.5">
-                  Calibrated for {userWeightKg}kg bodyweight:{" "}
-                  <span className="text-white font-semibold">{targetDailyCalories} kcal/day</span>{" "}
-                  with <span className="text-sr-accent font-semibold">{targetProteinG}g protein</span> (2.0g/kg).
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 text-xs font-mono text-sr-muted bg-black/40 px-3 py-1.5 rounded-xl border border-sr-line/40 shrink-0">
-              <span>Goal Match:</span>
-              <span className="text-sr-accent font-bold">
-                {dailyPlan
-                  ? Math.min(100, Math.round((dailyPlan.totalCalories / targetDailyCalories) * 100))
-                  : 100}
-                %
-              </span>
-            </div>
-          </div>
-        );
-      })()}
+      <section className="rounded-2xl border border-sr-line bg-sr-raised p-4">
+        <h3 className="text-sm font-bold">How today’s meals were selected</h3>
+        <p className="mt-2 text-xs leading-relaxed text-sr-muted">
+          {targets
+            ? <>The planner filters by your dietary preferences and compares combinations against your estimated targets of <strong className="text-sr-ink">{targets.calories} kcal</strong> and <strong className="text-sr-accent">{targets.proteinG} g protein</strong> per day.</>
+            : "The planner uses your dietary preferences and rotates eligible recipes. Complete the assessment to include estimated calorie and protein targets."}
+        </p>
+        {targets && dailyPlan && dailyPlan.meals.length > 0 && (
+          <p className="mt-2 text-xs text-sr-muted">Planned at one serving per meal: {dailyPlan.totalCalories} kcal and {dailyPlan.totalProteinG} g protein. Suggested totals may differ from your targets.</p>
+        )}
+      </section>
 
       {/* MACRO BREAKDOWN SUMMARY TILE */}
       {dailyPlan && (
@@ -526,6 +513,11 @@ export default function NutritionPage() {
           </span>
         </div>
 
+        {dailyPlan && dailyPlan.meals.length < profile.mealsPerDay && (
+          <p className="rounded-xl border border-sr-line bg-sr-panel p-3 text-xs text-sr-muted">
+            Some meal slots are empty because the catalog has no matching recipe for those slots. Review your preferences or browse the recipe library.
+          </p>
+        )}
         {dailyPlan?.meals.map((meal, idx) => {
           const slotId = `${idx}:${meal.id}`;
           const isDone = completedMeals[slotId];

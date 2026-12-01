@@ -31,20 +31,21 @@ const DEFAULT_ANSWERS: AssessmentAnswers = {
   healthConsentGiven: true
 };
 
-export function loadAssessmentProgress(): AssessmentAnswers {
-  if (typeof window === "undefined") {
-    return DEFAULT_ANSWERS;
-  }
+export function loadSavedAssessmentProgress(): AssessmentAnswers | null {
+  if (typeof window === "undefined") return null;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return DEFAULT_ANSWERS;
-    }
-    return { ...DEFAULT_ANSWERS, ...JSON.parse(raw) };
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed as AssessmentAnswers : null;
   } catch (e) {
     console.error("Failed to load assessment progress", e);
-    return DEFAULT_ANSWERS;
+    return null;
   }
+}
+
+export function loadAssessmentProgress(): AssessmentAnswers {
+  return { ...DEFAULT_ANSWERS, ...loadSavedAssessmentProgress() };
 }
 
 export function saveAssessmentProgress(answers: AssessmentAnswers): void {

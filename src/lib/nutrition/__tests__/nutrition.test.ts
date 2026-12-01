@@ -122,7 +122,7 @@ describe("FIT Planner Nutrition & Allergen Filter Engine", () => {
     expect(mealIds).toContain("snack_skyr_berries");
   });
 
-  it("allocates European vegan dinner (Tuscan White Bean & Cavolo Nero Stew) for plant-based athletes", () => {
+  it("varies eligible vegan dinners by date and keeps each given date reproducible", () => {
     const profile: NutritionProfile = {
       dietType: "vegan",
       allergens: ["none"],
@@ -130,12 +130,32 @@ describe("FIT Planner Nutrition & Allergen Filter Engine", () => {
       mealsPerDay: 3,
       reviewerStatus: "general_guidance"
     };
+    const menus = Array.from({ length: 7 }, (_, i) => generateDailyMealPlan(profile, `2026-11-${20 + i}`));
+    const dinners = menus.map((menu) => menu.meals.find((meal) => meal.category === "dinner")!);
+    expect(new Set(dinners.map((meal) => meal.id)).size).toBeGreaterThan(1);
+    expect(dinners.every((meal) => meal.dietaryTags.includes("vegan"))).toBe(true);
+    expect(generateDailyMealPlan(profile, "2026-11-20")).toEqual(menus[0]);
+  });
 
-    const plan = generateDailyMealPlan(profile, "2026-11-26");
-    const dinner = plan.meals.find((m) => m.category === "dinner");
-    expect(dinner).toBeDefined();
-    expect(dinner?.id).toBe("din_tuscan_white_bean_stew");
-    expect(dinner?.name).toBe("Tuscan Cannellini Bean & Cavolo Nero Stew");
-    expect(dinner?.dietaryTags).toContain("vegan");
+  it("uses daily energy and protein targets without relaxing exclusions", () => {
+    const profile: NutritionProfile = {
+      dietType: "flexible",
+      allergens: ["dairy", "other"],
+      otherAllergenText: "salmon",
+      dislikedFoods: [],
+      mealsPerDay: 3,
+      reviewerStatus: "general_guidance"
+    };
+    const day = "2026-11-26";
+    const sample = generateDailyMealPlan(profile, day);
+    const targets = { calories: 1500, proteinG: 125 };
+    const ranked = generateDailyMealPlan(profile, day, targets);
+    const distance = (plan: typeof ranked) => Math.abs(plan.totalCalories - targets.calories) / targets.calories
+      + Math.max(0, targets.proteinG - plan.totalProteinG) / targets.proteinG;
+    expect(distance(ranked)).toBeLessThan(distance(sample));
+    expect(ranked.meals).toHaveLength(3);
+    expect(ranked.meals.every((meal) =>
+      !meal.allergens.includes("dairy") && !meal.ingredients.some((ingredient) => /salmon/i.test(ingredient.name))
+    )).toBe(true);
   });
 });
