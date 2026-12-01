@@ -41,7 +41,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`dark ${dmSans.variable} h-full`}>
-      <body className="min-h-[100dvh] flex flex-col font-sans antialiased selection:bg-[#673DE6] selection:text-white">
+      <body className="min-h-[100dvh] flex flex-col font-sans antialiased selection:bg-sr-brand selection:text-white">
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

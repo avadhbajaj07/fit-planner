@@ -4,29 +4,29 @@ import { ChevronLeft, FileText, AlertTriangle } from "lucide-react";
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-[#07151D] text-[#F4F9FA] p-4 md:p-8">
+    <div className="min-h-screen bg-sr-canvas text-sr-ink p-4 md:p-8">
       <div className="max-w-3xl mx-auto space-y-6">
         <Link
           href="/"
-          className="inline-flex items-center gap-1 text-xs text-[#28DACC] font-semibold"
+          className="inline-flex items-center gap-1 text-xs text-sr-accent font-semibold"
         >
           <ChevronLeft size={16} /> Back to FIT Planner
         </Link>
 
-        <div className="ios-glass-card rounded-3xl p-6 md:p-8 border border-[#28525B]">
-          <div className="w-10 h-10 rounded-2xl bg-[#102831] text-[#28DACC] flex items-center justify-center mb-4">
+        <div className="ios-glass-card rounded-3xl p-6 md:p-8 border border-sr-line">
+          <div className="w-10 h-10 rounded-2xl bg-sr-panel text-sr-accent flex items-center justify-center mb-4">
             <FileText size={20} />
           </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-[#F4F9FA]">
+          <h1 className="text-2xl md:text-3xl font-extrabold text-sr-ink">
             Terms and Conditions
           </h1>
-          <p className="text-xs text-[#A8C5CA] mt-1 font-mono">
+          <p className="text-xs text-sr-muted mt-1 font-mono">
             Version 1.0 · Last Updated: November 2026
           </p>
 
-          <div className="mt-6 space-y-5 text-xs text-[#A8C5CA] leading-relaxed">
+          <div className="mt-6 space-y-5 text-xs text-sr-muted leading-relaxed">
             <section>
-              <h2 className="text-sm font-bold text-[#F4F9FA] mb-1">
+              <h2 className="text-sm font-bold text-sr-ink mb-1">
                 1. Eligibility (18+ Requirement)
               </h2>
               <p>
@@ -35,7 +35,7 @@ export default function TermsPage() {
             </section>
 
             <section>
-              <h2 className="text-sm font-bold text-[#F4F9FA] mb-1">
+              <h2 className="text-sm font-bold text-sr-ink mb-1">
                 2. Subscription &amp; Cancellation Policy
               </h2>
               <p>
@@ -44,19 +44,19 @@ export default function TermsPage() {
             </section>
 
             <section>
-              <h2 className="text-sm font-bold text-[#28DACC] mb-1">
+              <h2 className="text-sm font-bold text-sr-accent mb-1">
                 3. 30-Day 100% Money-Back Guarantee &amp; Refund Policy
               </h2>
               <p>
                 We stand behind our evidence-based programming. If you are not completely satisfied with your Shape Radar training blueprint or features within thirty (30) calendar days of your initial subscription payment, you are entitled to a full 100% refund.
               </p>
               <p className="mt-1.5">
-                To claim your refund, submit a request to <a href="mailto:support@shaperadar.app" className="text-[#28DACC] underline">support@shaperadar.app</a> with your account email. All refund requests are reviewed and processed within 48 business hours to your original payment method.
+                To claim your refund, submit a request to <a href="mailto:support@shaperadar.app" className="text-sr-accent underline">support@shaperadar.app</a> with your account email. All refund requests are reviewed and processed within 48 business hours to your original payment method.
               </p>
             </section>
 
             <section>
-              <h2 className="text-sm font-bold text-[#F4F9FA] mb-1">
+              <h2 className="text-sm font-bold text-sr-ink mb-1">
                 4. No Outcome Guarantees
               </h2>
               <p>

@@ -4,30 +4,30 @@ import { ChevronLeft, AlertTriangle } from "lucide-react";
 
 export default function DisclaimerPage() {
   return (
-    <div className="min-h-screen bg-[#07151D] text-[#F4F9FA] p-4 md:p-8">
+    <div className="min-h-screen bg-sr-canvas text-sr-ink p-4 md:p-8">
       <div className="max-w-3xl mx-auto space-y-6">
         <Link
           href="/"
-          className="inline-flex items-center gap-1 text-xs text-[#28DACC] font-semibold"
+          className="inline-flex items-center gap-1 text-xs text-sr-accent font-semibold"
         >
           <ChevronLeft size={16} /> Back to FIT Planner
         </Link>
 
-        <div className="ios-glass-card rounded-3xl p-6 md:p-8 border border-[#28525B]">
+        <div className="ios-glass-card rounded-3xl p-6 md:p-8 border border-sr-line">
           <div className="w-10 h-10 rounded-2xl bg-[#FFB020]/20 text-[#FFB020] flex items-center justify-center mb-4">
             <AlertTriangle size={20} />
           </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-[#F4F9FA]">
+          <h1 className="text-2xl md:text-3xl font-extrabold text-sr-ink">
             Medical &amp; Exercise Disclaimer
           </h1>
 
-          <div className="mt-6 space-y-5 text-xs text-[#A8C5CA] leading-relaxed">
-            <div className="p-4 rounded-2xl bg-[#FFB020]/15 border border-[#FFB020]/40 text-xs text-[#F4F9FA] leading-relaxed font-medium">
+          <div className="mt-6 space-y-5 text-xs text-sr-muted leading-relaxed">
+            <div className="p-4 rounded-2xl bg-[#FFB020]/15 border border-[#FFB020]/40 text-xs text-sr-ink leading-relaxed font-medium">
               FIT Planner provides educational and personalized physical training guidance. It is not medical advice, diagnosis, or clinical treatment.
             </div>
 
             <section>
-              <h2 className="text-sm font-bold text-[#F4F9FA] mb-1">
+              <h2 className="text-sm font-bold text-sr-ink mb-1">
                 Consult a Physician Before Starting
               </h2>
               <p>
@@ -36,7 +36,7 @@ export default function DisclaimerPage() {
             </section>
 
             <section>
-              <h2 className="text-sm font-bold text-[#F4F9FA] mb-1">
+              <h2 className="text-sm font-bold text-sr-ink mb-1">
                 Restricted Mode Notice
               </h2>
               <p>

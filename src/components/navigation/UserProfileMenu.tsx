@@ -81,7 +81,7 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
               <CreditCard size={16} />
               <span>Billing &amp; Membership</span>
             </div>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#28DACC]/15 text-[#28DACC]">
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-sr-accent/15 text-sr-accent">
               {user?.membershipStatus === "active" ? "Active" : "Free"}
             </span>
           </Link>
@@ -138,7 +138,7 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
             <Link
               href="/app/coach"
               onClick={onClose}
-              className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[#A592FF] hover:bg-[#673DE6]/10 transition-colors"
+              className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sr-accent hover:bg-sr-brand/10 transition-colors"
             >
               <ShieldAlert size={16} />
               <span>Coach &amp; Admin Controls</span>
@@ -186,7 +186,7 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
                 type="button"
                 onClick={() => setTheme("light")}
                 className={`p-1.5 rounded-full transition-all ${
-                  theme === "light" ? "bg-white text-black shadow-sm" : "text-[#6D7081] hover:text-black dark:text-[#A8A5B5]"
+                  theme === "light" ? "bg-white text-black shadow-sm" : "text-[#6D7081] hover:text-black dark:text-sr-muted"
                 }`}
                 aria-label="Light mode"
               >
@@ -196,7 +196,7 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
                 type="button"
                 onClick={() => setTheme("dark")}
                 className={`p-1.5 rounded-full transition-all ${
-                  theme === "dark" ? "bg-[#673DE6] text-white shadow-sm" : "text-[#6D7081] hover:text-black dark:text-[#A8A5B5]"
+                  theme === "dark" ? "bg-sr-brand text-white shadow-sm" : "text-[#6D7081] hover:text-black dark:text-sr-muted"
                 }`}
                 aria-label="Dark mode"
               >
@@ -206,7 +206,7 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
                 type="button"
                 onClick={() => setTheme("system")}
                 className={`p-1.5 rounded-full transition-all ${
-                  theme === "system" ? "bg-white text-black shadow-sm" : "text-[#6D7081] hover:text-black dark:text-[#A8A5B5]"
+                  theme === "system" ? "bg-white text-black shadow-sm" : "text-[#6D7081] hover:text-black dark:text-sr-muted"
                 }`}
                 aria-label="System theme"
               >

@@ -23,21 +23,21 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
-      <div className="w-full max-w-md bg-[#102831] border border-[#28525B] rounded-3xl p-6 shadow-2xl relative">
-        <div className="w-12 h-12 rounded-2xl bg-[#142D35] border border-[#28DACC]/30 flex items-center justify-center text-[#28DACC] mb-4">
+      <div className="w-full max-w-md bg-sr-panel border border-sr-line rounded-3xl p-6 shadow-2xl relative">
+        <div className="w-12 h-12 rounded-2xl bg-sr-raised border border-sr-accent/30 flex items-center justify-center text-sr-accent mb-4">
           <Shield size={24} />
         </div>
 
-        <h3 className="text-xl font-bold text-[#F4F9FA]">
+        <h3 className="text-xl font-bold text-sr-ink">
           Health Data & Medical Consent
         </h3>
-        <p className="text-sm text-[#A8C5CA] mt-2 leading-relaxed">
+        <p className="text-sm text-sr-muted mt-2 leading-relaxed">
           In order to adapt your workout program to any previous injuries, physical restrictions, or dietary needs, FIT Planner processes sensitive health data under GDPR & Swiss FADP standards.
         </p>
 
         <div className="mt-5 space-y-3.5">
           {/* Checkbox 1: Medical disclaimer */}
-          <label className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#142D35] border border-[#28525B] cursor-pointer hover:border-[#28DACC]/40 transition-colors">
+          <label className="flex items-start gap-3 p-3.5 rounded-2xl bg-sr-raised border border-sr-line cursor-pointer hover:border-sr-accent/40 transition-colors">
             <input
               type="checkbox"
               checked={agreedMedical}
@@ -47,19 +47,19 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({
             <div
               className={`w-5 h-5 rounded-lg border flex items-center justify-center transition-colors mt-0.5 ${
                 agreedMedical
-                  ? "bg-[#28DACC] border-[#28DACC] text-[#07151D]"
-                  : "border-[#28525B] bg-[#07151D]"
+                  ? "bg-sr-accent border-sr-accent text-sr-canvas"
+                  : "border-sr-line bg-sr-canvas"
               }`}
             >
               {agreedMedical && <Check size={14} className="stroke-[3]" />}
             </div>
-            <div className="text-xs text-[#F4F9FA] leading-snug">
+            <div className="text-xs text-sr-ink leading-snug">
               <span className="font-semibold text-white">Medical Disclaimer:</span> I understand FIT Planner provides personalized fitness guidance and is <span className="text-[#FFB020]">not medical advice</span>. I will consult a doctor prior to beginning any new exercise routine.
             </div>
           </label>
 
           {/* Checkbox 2: Sensitive Data Processing Consent */}
-          <label className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#142D35] border border-[#28525B] cursor-pointer hover:border-[#28DACC]/40 transition-colors">
+          <label className="flex items-start gap-3 p-3.5 rounded-2xl bg-sr-raised border border-sr-line cursor-pointer hover:border-sr-accent/40 transition-colors">
             <input
               type="checkbox"
               checked={agreedDataProcessing}
@@ -69,21 +69,21 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({
             <div
               className={`w-5 h-5 rounded-lg border flex items-center justify-center transition-colors mt-0.5 ${
                 agreedDataProcessing
-                  ? "bg-[#28DACC] border-[#28DACC] text-[#07151D]"
-                  : "border-[#28525B] bg-[#07151D]"
+                  ? "bg-sr-accent border-sr-accent text-sr-canvas"
+                  : "border-sr-line bg-sr-canvas"
               }`}
             >
               {agreedDataProcessing && <Check size={14} className="stroke-[3]" />}
             </div>
-            <div className="text-xs text-[#F4F9FA] leading-snug">
+            <div className="text-xs text-sr-ink leading-snug">
               <span className="font-semibold text-white">Sensitive Health Data Consent (v1.2):</span> I explicitly consent to the encrypted storage of my injury and restriction history solely to calibrate safe workout recommendations. I can withdraw this at any time in Profile settings.
             </div>
           </label>
         </div>
 
         {/* Legal & version note */}
-        <div className="mt-4 flex items-center gap-1.5 text-[11px] text-[#A8C5CA]">
-          <AlertCircle size={13} className="text-[#28DACC]" />
+        <div className="mt-4 flex items-center gap-1.5 text-[11px] text-sr-muted">
+          <AlertCircle size={13} className="text-sr-accent" />
           <span>Recorded under Consent Protocol v1.2 with client timestamp.</span>
         </div>
 
@@ -92,7 +92,7 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 py-3 rounded-2xl bg-[#07151D] border border-[#28525B] text-sm text-[#A8C5CA] font-medium hover:text-[#F4F9FA] transition-colors"
+            className="flex-1 py-3 rounded-2xl bg-sr-canvas border border-sr-line text-sm text-sr-muted font-medium hover:text-sr-ink transition-colors"
           >
             Decline
           </button>
@@ -102,8 +102,8 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({
             onClick={onConsent}
             className={`flex-1 py-3 rounded-2xl text-sm font-semibold transition-all ${
               canProceed
-                ? "bg-[#28DACC] text-[#07151D] shadow-[0_0_20px_rgba(40,218,204,0.3)] active:scale-[0.98]"
-                : "bg-[#28525B]/40 text-[#A8C5CA]/40 cursor-not-allowed"
+                ? "bg-sr-accent text-sr-canvas shadow-[0_0_20px_rgba(40,218,204,0.3)] active:scale-[0.98]"
+                : "bg-sr-line/40 text-sr-muted/40 cursor-not-allowed"
             }`}
           >
             Accept & Continue

@@ -42,14 +42,14 @@ export const MemberAvatar: React.FC<MemberAvatarProps> = ({
       <img
         src={avatarUrl}
         alt={fullName || "Member profile"}
-        className={`${sizeClass} rounded-full object-cover border border-[#28DACC]/50 shrink-0`}
+        className={`${sizeClass} rounded-full object-cover border border-sr-accent/50 shrink-0`}
       />
     );
   }
 
   return (
     <div
-      className={`${sizeClass} rounded-full flex items-center justify-center font-bold text-white ${textClass} shrink-0 bg-gradient-to-br from-[#673DE6] to-[#28DACC] shadow-sm`}
+      className={`${sizeClass} rounded-full flex items-center justify-center font-bold text-white ${textClass} shrink-0 bg-gradient-to-br from-sr-brand to-sr-accent shadow-sm`}
     >
       {initials}
     </div>

@@ -112,23 +112,23 @@ export default function ProfileChecklistPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#07151D] text-[#F4F9FA] flex flex-col justify-between p-4 md:p-6">
+    <div className="min-h-screen bg-sr-canvas text-sr-ink flex flex-col justify-between p-4 md:p-6">
       {/* iOS App Navigation Header */}
-      <header className="pt-safe flex items-center justify-between max-w-xl mx-auto w-full pb-3 border-b border-[#28525B]/40">
+      <header className="pt-safe flex items-center justify-between max-w-xl mx-auto w-full pb-3 border-b border-sr-line/40">
         <button
           type="button"
           onClick={prev}
-          className="inline-flex items-center gap-1 text-sm font-medium text-[#28DACC] active:opacity-70"
+          className="inline-flex items-center gap-1 text-sm font-medium text-sr-accent active:opacity-70"
         >
           <ChevronLeft size={20} />
           <span>{step === 1 ? "Dashboard" : "Back"}</span>
         </button>
 
         <div className="text-center">
-          <span className="text-[10px] font-mono tracking-widest uppercase text-[#A8C5CA]">
+          <span className="text-[10px] font-mono tracking-widest uppercase text-sr-muted">
             STAGE B FINE-TUNING
           </span>
-          <div className="text-xs font-bold text-[#F4F9FA]">
+          <div className="text-xs font-bold text-sr-ink">
             Checklist Item {step} of {totalChecklistSteps}
           </div>
         </div>
@@ -136,7 +136,7 @@ export default function ProfileChecklistPage() {
         <button
           type="button"
           onClick={next}
-          className="text-xs text-[#28DACC] font-semibold"
+          className="text-xs text-sr-accent font-semibold"
         >
           {step === totalChecklistSteps ? "Finish" : "Skip"}
         </button>
@@ -144,17 +144,17 @@ export default function ProfileChecklistPage() {
 
       {/* Main Checklist Question View */}
       <main className="max-w-xl w-full mx-auto my-auto py-6">
-        <div className="ios-glass-card rounded-3xl p-6 md:p-8 border border-[#28525B]">
+        <div className="ios-glass-card rounded-3xl p-6 md:p-8 border border-sr-line">
           {/* STEP 1: MUSCLE FOCUS */}
           {step === 1 && (
             <div>
-              <span className="text-xs font-mono uppercase text-[#28DACC]">
+              <span className="text-xs font-mono uppercase text-sr-accent">
                 Checklist 1/8 · Target Areas
               </span>
-              <h2 className="text-2xl font-bold text-[#F4F9FA] mt-1">
+              <h2 className="text-2xl font-bold text-sr-ink mt-1">
                 Which muscles do you want to prioritize?
               </h2>
-              <p className="text-xs text-[#A8C5CA] mt-1.5 leading-relaxed">
+              <p className="text-xs text-sr-muted mt-1.5 leading-relaxed">
                 Highlights your target areas on the anatomical body diagram. Full Body distributes volume evenly.
               </p>
 
@@ -176,18 +176,18 @@ export default function ProfileChecklistPage() {
                         onClick={() => handleToggleMuscle(item.key as MuscleGroup)}
                         className={`p-2.5 rounded-xl border cursor-pointer text-xs font-semibold flex items-center justify-between transition-all ${
                           isSelected
-                            ? "card-selected-glow bg-[#102831] text-[#28DACC]"
-                            : "bg-[#07151D]/60 border-[#28525B]/60 text-[#A8C5CA] hover:bg-[#102831]"
+                            ? "card-selected-glow bg-sr-panel text-sr-accent"
+                            : "bg-sr-canvas/60 border-sr-line/60 text-sr-muted hover:bg-sr-panel"
                         }`}
                       >
                         <span>{item.label}</span>
-                        {isSelected && <CheckCircle2 size={14} className="text-[#28DACC]" />}
+                        {isSelected && <CheckCircle2 size={14} className="text-sr-accent" />}
                       </div>
                     );
                   })}
                 </div>
 
-                <div className="w-full sm:w-1/2 flex justify-center p-3 bg-[#102831]/50 rounded-2xl border border-[#28525B]/40">
+                <div className="w-full sm:w-1/2 flex justify-center p-3 bg-sr-panel/50 rounded-2xl border border-sr-line/40">
                   <BodyDiagram activeMuscles={muscleFocus} size={115} />
                 </div>
               </div>
@@ -197,13 +197,13 @@ export default function ProfileChecklistPage() {
           {/* STEP 2: HEIGHT & WEIGHT NORMALIZATION */}
           {step === 2 && (
             <div>
-              <span className="text-xs font-mono uppercase text-[#28DACC]">
+              <span className="text-xs font-mono uppercase text-sr-accent">
                 Checklist 2/8 · Biometrics
               </span>
-              <h2 className="text-2xl font-bold text-[#F4F9FA] mt-1">
+              <h2 className="text-2xl font-bold text-sr-ink mt-1">
                 Height &amp; Current Weight
               </h2>
-              <p className="text-xs text-[#A8C5CA] mt-1.5 leading-relaxed">
+              <p className="text-xs text-sr-muted mt-1.5 leading-relaxed">
                 Normalises automatically between metric (cm/kg) and imperial (ft-in/lb).
               </p>
 
@@ -211,13 +211,13 @@ export default function ProfileChecklistPage() {
                 {/* Height Selector */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-mono uppercase text-[#A8C5CA]">Height</span>
-                    <div className="inline-flex p-0.5 rounded-lg bg-[#07151D] border border-[#28525B]">
+                    <span className="text-xs font-mono uppercase text-sr-muted">Height</span>
+                    <div className="inline-flex p-0.5 rounded-lg bg-sr-canvas border border-sr-line">
                       <button
                         type="button"
                         onClick={() => setHeightUnit("cm")}
                         className={`px-2 py-0.5 rounded text-[11px] font-mono ${
-                          heightUnit === "cm" ? "bg-[#28DACC] text-[#07151D] font-bold" : "text-[#A8C5CA]"
+                          heightUnit === "cm" ? "bg-sr-accent text-sr-canvas font-bold" : "text-sr-muted"
                         }`}
                       >
                         cm
@@ -226,7 +226,7 @@ export default function ProfileChecklistPage() {
                         type="button"
                         onClick={() => setHeightUnit("ft")}
                         className={`px-2 py-0.5 rounded text-[11px] font-mono ${
-                          heightUnit === "ft" ? "bg-[#28DACC] text-[#07151D] font-bold" : "text-[#A8C5CA]"
+                          heightUnit === "ft" ? "bg-sr-accent text-sr-canvas font-bold" : "text-sr-muted"
                         }`}
                       >
                         ft/in
@@ -235,25 +235,25 @@ export default function ProfileChecklistPage() {
                   </div>
 
                   {heightUnit === "cm" ? (
-                    <div className="flex items-center gap-4 bg-[#102831] p-3.5 rounded-2xl border border-[#28525B]">
+                    <div className="flex items-center gap-4 bg-sr-panel p-3.5 rounded-2xl border border-sr-line">
                       <input
                         type="range"
                         min="130"
                         max="220"
                         value={heightCm}
                         onChange={(e) => setHeightCm(parseInt(e.target.value))}
-                        className="flex-1 accent-[#28DACC]"
+                        className="flex-1 accent-sr-accent"
                       />
-                      <span className="w-16 text-right font-bold num-mono text-lg text-[#28DACC]">
+                      <span className="w-16 text-right font-bold num-mono text-lg text-sr-accent">
                         {heightCm} cm
                       </span>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-3 bg-[#102831] p-3.5 rounded-2xl border border-[#28525B]">
+                    <div className="flex items-center gap-3 bg-sr-panel p-3.5 rounded-2xl border border-sr-line">
                       <select
                         value={heightFt}
                         onChange={(e) => setHeightFt(parseInt(e.target.value))}
-                        className="bg-[#07151D] p-2 rounded-xl text-sm font-mono text-[#F4F9FA] border border-[#28525B] flex-1"
+                        className="bg-sr-canvas p-2 rounded-xl text-sm font-mono text-sr-ink border border-sr-line flex-1"
                       >
                         {[4, 5, 6, 7].map((f) => (
                           <option key={f} value={f}>
@@ -264,7 +264,7 @@ export default function ProfileChecklistPage() {
                       <select
                         value={heightIn}
                         onChange={(e) => setHeightIn(parseInt(e.target.value))}
-                        className="bg-[#07151D] p-2 rounded-xl text-sm font-mono text-[#F4F9FA] border border-[#28525B] flex-1"
+                        className="bg-sr-canvas p-2 rounded-xl text-sm font-mono text-sr-ink border border-sr-line flex-1"
                       >
                         {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((inch) => (
                           <option key={inch} value={inch}>
@@ -279,13 +279,13 @@ export default function ProfileChecklistPage() {
                 {/* Weight Selector */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-mono uppercase text-[#A8C5CA]">Current Weight</span>
-                    <div className="inline-flex p-0.5 rounded-lg bg-[#07151D] border border-[#28525B]">
+                    <span className="text-xs font-mono uppercase text-sr-muted">Current Weight</span>
+                    <div className="inline-flex p-0.5 rounded-lg bg-sr-canvas border border-sr-line">
                       <button
                         type="button"
                         onClick={() => setWeightUnit("kg")}
                         className={`px-2 py-0.5 rounded text-[11px] font-mono ${
-                          weightUnit === "kg" ? "bg-[#28DACC] text-[#07151D] font-bold" : "text-[#A8C5CA]"
+                          weightUnit === "kg" ? "bg-sr-accent text-sr-canvas font-bold" : "text-sr-muted"
                         }`}
                       >
                         kg
@@ -294,7 +294,7 @@ export default function ProfileChecklistPage() {
                         type="button"
                         onClick={() => setWeightUnit("lb")}
                         className={`px-2 py-0.5 rounded text-[11px] font-mono ${
-                          weightUnit === "lb" ? "bg-[#28DACC] text-[#07151D] font-bold" : "text-[#A8C5CA]"
+                          weightUnit === "lb" ? "bg-sr-accent text-sr-canvas font-bold" : "text-sr-muted"
                         }`}
                       >
                         lb
@@ -302,16 +302,16 @@ export default function ProfileChecklistPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4 bg-[#102831] p-3.5 rounded-2xl border border-[#28525B]">
+                  <div className="flex items-center gap-4 bg-sr-panel p-3.5 rounded-2xl border border-sr-line">
                     <input
                       type="range"
                       min={weightUnit === "kg" ? "40" : "90"}
                       max={weightUnit === "kg" ? "160" : "350"}
                       value={weightKg}
                       onChange={(e) => setWeightKg(parseInt(e.target.value))}
-                      className="flex-1 accent-[#28DACC]"
+                      className="flex-1 accent-sr-accent"
                     />
-                    <span className="w-20 text-right font-bold num-mono text-lg text-[#28DACC]">
+                    <span className="w-20 text-right font-bold num-mono text-lg text-sr-accent">
                       {weightKg} {weightUnit}
                     </span>
                   </div>
@@ -323,25 +323,25 @@ export default function ProfileChecklistPage() {
           {/* STEP 3: TARGET WEIGHT (OPTIONAL) */}
           {step === 3 && (
             <div>
-              <span className="text-xs font-mono uppercase text-[#28DACC]">
+              <span className="text-xs font-mono uppercase text-sr-accent">
                 Checklist 3/8 · Target (Optional)
               </span>
-              <h2 className="text-2xl font-bold text-[#F4F9FA] mt-1">
+              <h2 className="text-2xl font-bold text-sr-ink mt-1">
                 Do you have a target weight goal?
               </h2>
-              <p className="text-xs text-[#A8C5CA] mt-1.5 leading-relaxed">
+              <p className="text-xs text-sr-muted mt-1.5 leading-relaxed">
                 Completely optional and skippable. Used to calculate long-term progressive milestone checkpoints.
               </p>
 
               <div className="mt-8 flex flex-col items-center">
-                <div className="text-5xl font-bold num-mono text-[#28DACC]">
-                  {targetWeightKg} <span className="text-sm text-[#A8C5CA]">kg</span>
+                <div className="text-5xl font-bold num-mono text-sr-accent">
+                  {targetWeightKg} <span className="text-sm text-sr-muted">kg</span>
                 </div>
                 <div className="flex items-center gap-3 mt-6">
                   <button
                     type="button"
                     onClick={() => setTargetWeightKg((w) => Math.max(40, w - 1))}
-                    className="w-12 h-12 rounded-2xl bg-[#102831] border border-[#28525B] text-xl font-bold flex items-center justify-center active:scale-95"
+                    className="w-12 h-12 rounded-2xl bg-sr-panel border border-sr-line text-xl font-bold flex items-center justify-center active:scale-95"
                   >
                     –
                   </button>
@@ -351,12 +351,12 @@ export default function ProfileChecklistPage() {
                     max="140"
                     value={targetWeightKg}
                     onChange={(e) => setTargetWeightKg(parseInt(e.target.value))}
-                    className="w-44 accent-[#28DACC]"
+                    className="w-44 accent-sr-accent"
                   />
                   <button
                     type="button"
                     onClick={() => setTargetWeightKg((w) => Math.min(160, w + 1))}
-                    className="w-12 h-12 rounded-2xl bg-[#102831] border border-[#28525B] text-xl font-bold flex items-center justify-center active:scale-95"
+                    className="w-12 h-12 rounded-2xl bg-sr-panel border border-sr-line text-xl font-bold flex items-center justify-center active:scale-95"
                   >
                     +
                   </button>
@@ -369,15 +369,15 @@ export default function ProfileChecklistPage() {
           {step === 4 && (
             <div>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono uppercase text-[#28DACC]">
+                <span className="text-xs font-mono uppercase text-sr-accent">
                   Checklist 4/8 · Optional Framework
                 </span>
-                <span className="text-[10px] text-[#A8C5CA] font-mono">Skippable</span>
+                <span className="text-[10px] text-sr-muted font-mono">Skippable</span>
               </div>
-              <h2 className="text-2xl font-bold text-[#F4F9FA] mt-1">
+              <h2 className="text-2xl font-bold text-sr-ink mt-1">
                 Body Shape Frame
               </h2>
-              <p className="text-xs text-[#A8C5CA] mt-1.5 leading-relaxed">
+              <p className="text-xs text-sr-muted mt-1.5 leading-relaxed">
                 Simple abstract silhouettes. Not a clinical diagnosis and not used for medical conclusions.
               </p>
 
@@ -396,12 +396,12 @@ export default function ProfileChecklistPage() {
                       onClick={() => setBodyShape(item.key)}
                       className={`p-3.5 rounded-2xl border cursor-pointer text-center transition-all ${
                         isSelected
-                          ? "card-selected-glow bg-[#102831]"
-                          : "bg-[#07151D]/60 border-[#28525B]/60 hover:bg-[#102831]"
+                          ? "card-selected-glow bg-sr-panel"
+                          : "bg-sr-canvas/60 border-sr-line/60 hover:bg-sr-panel"
                       }`}
                     >
-                      <div className="text-xs font-bold text-[#F4F9FA]">{item.label}</div>
-                      <div className="text-[10px] text-[#A8C5CA] mt-1">{item.desc}</div>
+                      <div className="text-xs font-bold text-sr-ink">{item.label}</div>
+                      <div className="text-[10px] text-sr-muted mt-1">{item.desc}</div>
                     </div>
                   );
                 })}
@@ -412,13 +412,13 @@ export default function ProfileChecklistPage() {
           {/* STEP 5: DAILY ACTIVITY LEVEL */}
           {step === 5 && (
             <div>
-              <span className="text-xs font-mono uppercase text-[#28DACC]">
+              <span className="text-xs font-mono uppercase text-sr-accent">
                 Checklist 5/8 · NEAT &amp; Activity
               </span>
-              <h2 className="text-2xl font-bold text-[#F4F9FA] mt-1">
+              <h2 className="text-2xl font-bold text-sr-ink mt-1">
                 Daily Non-Exercise Activity?
               </h2>
-              <p className="text-xs text-[#A8C5CA] mt-1.5 leading-relaxed">
+              <p className="text-xs text-sr-muted mt-1.5 leading-relaxed">
                 Accounts for your job and step count to prevent systemic recovery fatigue.
               </p>
 
@@ -434,16 +434,16 @@ export default function ProfileChecklistPage() {
                     onClick={() => setDailyActivity(item.key)}
                     className={`p-3.5 rounded-2xl border cursor-pointer flex items-center justify-between transition-all ${
                       dailyActivity === item.key
-                        ? "card-selected-glow bg-[#102831]"
-                        : "bg-[#07151D]/60 border-[#28525B]/60 hover:bg-[#102831]"
+                        ? "card-selected-glow bg-sr-panel"
+                        : "bg-sr-canvas/60 border-sr-line/60 hover:bg-sr-panel"
                     }`}
                   >
                     <div>
-                      <div className="text-sm font-semibold text-[#F4F9FA]">{item.title}</div>
-                      <div className="text-xs text-[#A8C5CA] mt-0.5">{item.desc}</div>
+                      <div className="text-sm font-semibold text-sr-ink">{item.title}</div>
+                      <div className="text-xs text-sr-muted mt-0.5">{item.desc}</div>
                     </div>
                     {dailyActivity === item.key && (
-                      <CheckCircle2 size={16} className="text-[#28DACC]" />
+                      <CheckCircle2 size={16} className="text-sr-accent" />
                     )}
                   </div>
                 ))}
@@ -454,13 +454,13 @@ export default function ProfileChecklistPage() {
           {/* STEP 6: SLEEP DURATION */}
           {step === 6 && (
             <div>
-              <span className="text-xs font-mono uppercase text-[#28DACC]">
+              <span className="text-xs font-mono uppercase text-sr-accent">
                 Checklist 6/8 · Recovery
               </span>
-              <h2 className="text-2xl font-bold text-[#F4F9FA] mt-1">
+              <h2 className="text-2xl font-bold text-sr-ink mt-1">
                 Average Sleep per Night?
               </h2>
-              <p className="text-xs text-[#A8C5CA] mt-1.5 leading-relaxed">
+              <p className="text-xs text-sr-muted mt-1.5 leading-relaxed">
                 Muscular protein synthesis and central nervous system recovery depend directly on sleep.
               </p>
 
@@ -476,13 +476,13 @@ export default function ProfileChecklistPage() {
                     onClick={() => setSleepHours(item.key)}
                     className={`p-4 rounded-2xl border cursor-pointer text-center transition-all ${
                       sleepHours === item.key
-                        ? "card-selected-glow bg-[#102831]"
-                        : "bg-[#07151D]/60 border-[#28525B]/60 hover:bg-[#102831]"
+                        ? "card-selected-glow bg-sr-panel"
+                        : "bg-sr-canvas/60 border-sr-line/60 hover:bg-sr-panel"
                     }`}
                   >
-                    <Moon size={18} className="mx-auto text-[#28DACC] mb-2" />
-                    <div className="text-xs font-bold text-[#F4F9FA]">{item.label}</div>
-                    <div className="text-[10px] text-[#A8C5CA] mt-1">{item.desc}</div>
+                    <Moon size={18} className="mx-auto text-sr-accent mb-2" />
+                    <div className="text-xs font-bold text-sr-ink">{item.label}</div>
+                    <div className="text-[10px] text-sr-muted mt-1">{item.desc}</div>
                   </div>
                 ))}
               </div>
@@ -492,13 +492,13 @@ export default function ProfileChecklistPage() {
           {/* STEP 7: BIGGEST CHALLENGE */}
           {step === 7 && (
             <div>
-              <span className="text-xs font-mono uppercase text-[#28DACC]">
+              <span className="text-xs font-mono uppercase text-sr-accent">
                 Checklist 7/8 · Behavioral Obstacles
               </span>
-              <h2 className="text-2xl font-bold text-[#F4F9FA] mt-1">
+              <h2 className="text-2xl font-bold text-sr-ink mt-1">
                 Your Biggest Fitness Challenge?
               </h2>
-              <p className="text-xs text-[#A8C5CA] mt-1.5 leading-relaxed">
+              <p className="text-xs text-sr-muted mt-1.5 leading-relaxed">
                 Helps tailor workout scheduling and deload frequencies.
               </p>
 
@@ -515,13 +515,13 @@ export default function ProfileChecklistPage() {
                     onClick={() => setBiggestChallenge(item.key)}
                     className={`p-3.5 rounded-2xl border cursor-pointer flex items-center justify-between transition-all ${
                       biggestChallenge === item.key
-                        ? "card-selected-glow bg-[#102831]"
-                        : "bg-[#07151D]/60 border-[#28525B]/60 hover:bg-[#102831]"
+                        ? "card-selected-glow bg-sr-panel"
+                        : "bg-sr-canvas/60 border-sr-line/60 hover:bg-sr-panel"
                     }`}
                   >
-                    <span className="text-xs font-semibold text-[#F4F9FA]">{item.title}</span>
+                    <span className="text-xs font-semibold text-sr-ink">{item.title}</span>
                     {biggestChallenge === item.key && (
-                      <CheckCircle2 size={16} className="text-[#28DACC]" />
+                      <CheckCircle2 size={16} className="text-sr-accent" />
                     )}
                   </div>
                 ))}
@@ -532,13 +532,13 @@ export default function ProfileChecklistPage() {
           {/* STEP 8: WORKOUT FREQUENCY */}
           {step === 8 && (
             <div>
-              <span className="text-xs font-mono uppercase text-[#28DACC]">
+              <span className="text-xs font-mono uppercase text-sr-accent">
                 Checklist 8/8 · Habit Baseline
               </span>
-              <h2 className="text-2xl font-bold text-[#F4F9FA] mt-1">
+              <h2 className="text-2xl font-bold text-sr-ink mt-1">
                 Current Exercise Frequency?
               </h2>
-              <p className="text-xs text-[#A8C5CA] mt-1.5 leading-relaxed">
+              <p className="text-xs text-sr-muted mt-1.5 leading-relaxed">
                 How often have you worked out over the last 3 months?
               </p>
 
@@ -555,13 +555,13 @@ export default function ProfileChecklistPage() {
                     onClick={() => setCurrentFrequency(item.key)}
                     className={`p-3.5 rounded-2xl border cursor-pointer flex items-center justify-between transition-all ${
                       currentFrequency === item.key
-                        ? "card-selected-glow bg-[#102831]"
-                        : "bg-[#07151D]/60 border-[#28525B]/60 hover:bg-[#102831]"
+                        ? "card-selected-glow bg-sr-panel"
+                        : "bg-sr-canvas/60 border-sr-line/60 hover:bg-sr-panel"
                     }`}
                   >
-                    <span className="text-xs font-semibold text-[#F4F9FA]">{item.title}</span>
+                    <span className="text-xs font-semibold text-sr-ink">{item.title}</span>
                     {currentFrequency === item.key && (
-                      <CheckCircle2 size={16} className="text-[#28DACC]" />
+                      <CheckCircle2 size={16} className="text-sr-accent" />
                     )}
                   </div>
                 ))}
@@ -576,7 +576,7 @@ export default function ProfileChecklistPage() {
         <button
           type="button"
           onClick={next}
-          className="w-full h-13 rounded-2xl bg-[#28DACC] text-[#07151D] font-bold text-sm flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(40,218,204,0.3)] active:scale-98 transition-all hover:bg-[#41E9DC]"
+          className="w-full h-13 rounded-2xl bg-sr-accent text-sr-canvas font-bold text-sm flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(40,218,204,0.3)] active:scale-98 transition-all hover:bg-sr-accent-hover"
         >
           <span>{step === totalChecklistSteps ? "Complete Profile & Update Plan" : "Continue"}</span>
           <ChevronRight size={17} />

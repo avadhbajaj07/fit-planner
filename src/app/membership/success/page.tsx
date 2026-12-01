@@ -54,15 +54,15 @@ export default function MembershipSuccessPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#000000] text-[#F4F9FA] flex flex-col justify-between p-4 md:p-8 selection:bg-[#28DACC] selection:text-[#000000]">
+    <div className="min-h-screen bg-[#000000] text-sr-ink flex flex-col justify-between p-4 md:p-8 selection:bg-sr-accent selection:text-[#000000]">
       <div className="max-w-md w-full mx-auto my-auto text-center space-y-6">
         {/* Status Header */}
-        <div className="w-16 h-16 rounded-3xl bg-[#28DACC]/15 text-[#28DACC] flex items-center justify-center mx-auto border border-[#28DACC]/30 shadow-[0_0_24px_rgba(40,218,204,0.25)]">
+        <div className="w-16 h-16 rounded-3xl bg-sr-accent/15 text-sr-accent flex items-center justify-center mx-auto border border-sr-accent/30 shadow-[0_0_24px_rgba(40,218,204,0.25)]">
           <CheckCircle2 size={36} />
         </div>
 
         <div>
-          <span className="text-xs font-mono uppercase tracking-widest text-[#28DACC]">
+          <span className="text-xs font-mono uppercase tracking-widest text-sr-accent">
             STEP 5 &amp; 6 · ACCESS ACTIVATED
           </span>
           <h1 className="text-2xl md:text-3xl font-extrabold text-[#FFFFFF] mt-1 tracking-tight">
@@ -77,15 +77,15 @@ export default function MembershipSuccessPage() {
         <div className="p-5 rounded-3xl bg-[#0E0E0E] border border-[#1F1F1F] text-left space-y-3">
           <div className="flex items-center justify-between text-xs font-semibold">
             <span className="text-white flex items-center gap-1.5">
-              <Sparkles size={14} className="text-[#28DACC]" />
+              <Sparkles size={14} className="text-sr-accent" />
               <span>Step 6: Plan Preparation Engine</span>
             </span>
-            <span className="font-mono text-[#28DACC]">{prepProgress}%</span>
+            <span className="font-mono text-sr-accent">{prepProgress}%</span>
           </div>
 
           <div className="w-full bg-[#1A1A1A] h-2 rounded-full overflow-hidden">
             <div
-              className="bg-[#28DACC] h-full rounded-full transition-all duration-150 shadow-[0_0_8px_#28DACC]"
+              className="bg-sr-accent h-full rounded-full transition-all duration-150 shadow-[0_0_8px_#28DACC]"
               style={{ width: `${prepProgress}%` }}
             />
           </div>
@@ -100,13 +100,13 @@ export default function MembershipSuccessPage() {
               <div
                 key={idx}
                 className={`flex items-center gap-2.5 transition-colors ${
-                  item.done ? "text-[#F4F9FA]" : "text-[#555555]"
+                  item.done ? "text-sr-ink" : "text-[#555555]"
                 }`}
               >
                 <div
                   className={`w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold ${
                     item.done
-                      ? "bg-[#28DACC] text-[#000000]"
+                      ? "bg-sr-accent text-[#000000]"
                       : "bg-[#1A1A1A] text-[#444444]"
                   }`}
                 >
@@ -122,7 +122,7 @@ export default function MembershipSuccessPage() {
         <div className="pt-2">
           <Link
             href="/app/today"
-            className="w-full h-14 rounded-2xl bg-[#28DACC] text-[#000000] font-extrabold text-sm flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(40,218,204,0.35)] active:scale-95 transition-all hover:bg-[#38D8CE]"
+            className="w-full h-14 rounded-2xl bg-sr-accent text-[#000000] font-extrabold text-sm flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(40,218,204,0.35)] active:scale-95 transition-all hover:bg-[#38D8CE]"
           >
             <span>Step 7: Open Customer Dashboard</span>
             <ArrowRight size={18} strokeWidth={3} />

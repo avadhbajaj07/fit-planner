@@ -120,7 +120,7 @@ export default function ProgressPage() {
         action={
           <Link
             href="/app/profile"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#102831] border border-[#28525B] text-[#28DACC] text-xs font-bold"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sr-panel border border-sr-line text-sr-accent text-xs font-bold"
           >
             <Scale size={14} />
             <span>Log Measurements</span>
@@ -130,94 +130,94 @@ export default function ProgressPage() {
 
       {/* OVERVIEW KPI CARDS (ZERO FABRICATED DATA) */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-        <div className="ios-glass-card rounded-2xl p-4 border border-[#28525B]">
-          <div className="flex items-center gap-1.5 text-[11px] text-[#A8C5CA]">
+        <div className="ios-glass-card rounded-2xl p-4 border border-sr-line">
+          <div className="flex items-center gap-1.5 text-[11px] text-sr-muted">
             <CheckCircle size={13} className="text-[#28DA8B]" /> Completed Workouts
           </div>
-          <div className="text-2xl font-bold num-mono text-[#F4F9FA] mt-1.5">
+          <div className="text-2xl font-bold num-mono text-sr-ink mt-1.5">
             {totalCompletedWorkouts}
           </div>
-          <div className="text-[11px] text-[#A8C5CA] mt-1 font-mono">
+          <div className="text-[11px] text-sr-muted mt-1 font-mono">
             {activeTrainingDays} active days
           </div>
         </div>
 
-        <div className="ios-glass-card rounded-2xl p-4 border border-[#28525B]">
-          <div className="flex items-center gap-1.5 text-[11px] text-[#A8C5CA]">
-            <Flame size={13} className="text-[#28DACC]" /> Week Adherence
+        <div className="ios-glass-card rounded-2xl p-4 border border-sr-line">
+          <div className="flex items-center gap-1.5 text-[11px] text-sr-muted">
+            <Flame size={13} className="text-sr-accent" /> Week Adherence
           </div>
-          <div className="text-2xl font-bold num-mono text-[#28DACC] mt-1.5">
+          <div className="text-2xl font-bold num-mono text-sr-accent mt-1.5">
             {weekSummary ? `${weekSummary.completionPct}%` : "0%"}
           </div>
-          <div className="text-[11px] text-[#A8C5CA] mt-1 font-mono">
+          <div className="text-[11px] text-sr-muted mt-1 font-mono">
             Week {program?.currentWeek || 1} of {program?.totalWeeks || 12}
           </div>
         </div>
 
-        <div className="ios-glass-card rounded-2xl p-4 border border-[#28525B]">
-          <div className="flex items-center gap-1.5 text-[11px] text-[#A8C5CA]">
-            <Award size={13} className="text-[#28DACC]" /> Total Sets Logged
+        <div className="ios-glass-card rounded-2xl p-4 border border-sr-line">
+          <div className="flex items-center gap-1.5 text-[11px] text-sr-muted">
+            <Award size={13} className="text-sr-accent" /> Total Sets Logged
           </div>
-          <div className="text-2xl font-bold num-mono text-[#F4F9FA] mt-1.5">
+          <div className="text-2xl font-bold num-mono text-sr-ink mt-1.5">
             {totalSetsLogged}
           </div>
-          <div className="text-[11px] text-[#A8C5CA] mt-1 font-mono">
+          <div className="text-[11px] text-sr-muted mt-1 font-mono">
             {totalCompletedExercises} exercises
           </div>
         </div>
 
-        <div className="ios-glass-card rounded-2xl p-4 border border-[#28525B]">
-          <div className="flex items-center gap-1.5 text-[11px] text-[#A8C5CA]">
+        <div className="ios-glass-card rounded-2xl p-4 border border-sr-line">
+          <div className="flex items-center gap-1.5 text-[11px] text-sr-muted">
             <Clock size={13} className="text-[#FFB020]" /> Training Time
           </div>
-          <div className="text-2xl font-bold num-mono text-[#F4F9FA] mt-1.5">
-            {totalTrainingMinutes} <span className="text-xs font-normal text-[#A8C5CA]">min</span>
+          <div className="text-2xl font-bold num-mono text-sr-ink mt-1.5">
+            {totalTrainingMinutes} <span className="text-xs font-normal text-sr-muted">min</span>
           </div>
-          <div className="text-[11px] text-[#A8C5CA] mt-1 font-mono">
+          <div className="text-[11px] text-sr-muted mt-1 font-mono">
             {exerciseRecords.length} exercises tracked
           </div>
         </div>
       </div>
 
       {/* SCHEDULED VS STARTED VS COMPLETED VS SKIPPED */}
-      <div className="ios-glass-card rounded-2xl p-4 border border-[#28525B] grid grid-cols-4 gap-2 text-center text-xs">
+      <div className="ios-glass-card rounded-2xl p-4 border border-sr-line grid grid-cols-4 gap-2 text-center text-xs">
         <div>
-          <div className="text-[10px] text-[#A8C5CA] font-mono uppercase">Scheduled</div>
-          <div className="text-base font-bold text-[#F4F9FA]">{statusCounts.scheduled}</div>
+          <div className="text-[10px] text-sr-muted font-mono uppercase">Scheduled</div>
+          <div className="text-base font-bold text-sr-ink">{statusCounts.scheduled}</div>
         </div>
         <div>
-          <div className="text-[10px] text-[#A8C5CA] font-mono uppercase">Started</div>
-          <div className="text-base font-bold text-[#28DACC]">{statusCounts.started}</div>
+          <div className="text-[10px] text-sr-muted font-mono uppercase">Started</div>
+          <div className="text-base font-bold text-sr-accent">{statusCounts.started}</div>
         </div>
         <div>
-          <div className="text-[10px] text-[#A8C5CA] font-mono uppercase">Completed</div>
+          <div className="text-[10px] text-sr-muted font-mono uppercase">Completed</div>
           <div className="text-base font-bold text-[#28DA8B]">{statusCounts.completed}</div>
         </div>
         <div>
-          <div className="text-[10px] text-[#A8C5CA] font-mono uppercase">Skipped</div>
+          <div className="text-[10px] text-sr-muted font-mono uppercase">Skipped</div>
           <div className="text-base font-bold text-[#FFB020]">{statusCounts.skipped}</div>
         </div>
       </div>
 
       {/* INTERACTIVE WORKOUT FREQUENCY & VOLUME CHARTS */}
-      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-[#28525B] space-y-4">
+      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-sr-line space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span className="text-[11px] uppercase font-mono tracking-wider text-[#28DACC]">
+            <span className="text-[11px] uppercase font-mono tracking-wider text-sr-accent">
               Recorded Activity Trends
             </span>
-            <h3 className="text-base font-bold text-[#F4F9FA]">
+            <h3 className="text-base font-bold text-sr-ink">
               Completed Workouts, Volume &amp; Duration
             </h3>
           </div>
-          <div className="flex gap-1 bg-[#07151D] p-1 rounded-xl border border-[#28525B]">
+          <div className="flex gap-1 bg-sr-canvas p-1 rounded-xl border border-sr-line">
             {(["7d", "30d", "12w"] as const).map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => setRange(r)}
                 className={`px-3 py-1 rounded-lg text-xs font-mono font-semibold ${
-                  range === r ? "bg-[#28DACC] text-[#07151D]" : "text-[#A8C5CA]"
+                  range === r ? "bg-sr-accent text-sr-canvas" : "text-sr-muted"
                 }`}
               >
                 {r === "7d" ? "7 Days" : r === "30d" ? "30 Days" : "12 Weeks"}
@@ -229,7 +229,7 @@ export default function ProgressPage() {
         {chartSeries.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="h-52">
-              <div className="text-[11px] font-mono text-[#A8C5CA] mb-2">Total Sets &amp; Sessions</div>
+              <div className="text-[11px] font-mono text-sr-muted mb-2">Total Sets &amp; Sessions</div>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartSeries}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#1E3B44" />
@@ -241,7 +241,7 @@ export default function ProgressPage() {
               </ResponsiveContainer>
             </div>
             <div className="h-52">
-              <div className="text-[11px] font-mono text-[#A8C5CA] mb-2">Training Volume (kg)</div>
+              <div className="text-[11px] font-mono text-sr-muted mb-2">Training Volume (kg)</div>
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartSeries}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#1E3B44" />
@@ -254,11 +254,11 @@ export default function ProgressPage() {
             </div>
           </div>
         ) : (
-          <div className="p-6 rounded-2xl bg-[#07151D]/70 border border-[#28525B]/40 text-center space-y-2">
-            <p className="text-xs text-[#A8C5CA]">
+          <div className="p-6 rounded-2xl bg-sr-canvas/70 border border-sr-line/40 text-center space-y-2">
+            <p className="text-xs text-sr-muted">
               Complete your first workout to start tracking frequency, sets, and volume charts.
             </p>
-            <Link href="/app/plan" className="inline-flex text-xs font-bold text-[#28DACC] hover:underline">
+            <Link href="/app/plan" className="inline-flex text-xs font-bold text-sr-accent hover:underline">
               Open Current Training Plan &rarr;
             </Link>
           </div>
@@ -266,13 +266,13 @@ export default function ProgressPage() {
       </div>
 
       {/* EXERCISE-SPECIFIC HISTORY & PERSONAL RECORDS */}
-      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-[#28525B] space-y-4">
+      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-sr-line space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <span className="text-[11px] uppercase font-mono tracking-wider text-[#28DACC] flex items-center gap-1.5">
+            <span className="text-[11px] uppercase font-mono tracking-wider text-sr-accent flex items-center gap-1.5">
               <Dumbbell size={13} /> Exercise Performance &amp; Personal Records
             </span>
-            <h3 className="text-base font-bold text-[#F4F9FA] mt-0.5">
+            <h3 className="text-base font-bold text-sr-ink mt-0.5">
               Equipment-Consistent Tracking
             </h3>
           </div>
@@ -280,7 +280,7 @@ export default function ProgressPage() {
             <select
               value={activeRecord?.key || ""}
               onChange={(e) => setSelectedExKey(e.target.value)}
-              className="h-9 px-3 rounded-xl bg-[#07151D] border border-[#28525B] text-xs text-[#F4F9FA]"
+              className="h-9 px-3 rounded-xl bg-sr-canvas border border-sr-line text-xs text-sr-ink"
             >
               {exerciseRecords.map((rec) => (
                 <option key={rec.key} value={rec.key}>
@@ -294,23 +294,23 @@ export default function ProgressPage() {
         {activeRecord ? (
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-3 text-xs">
-              <div className="p-3 rounded-2xl bg-[#07151D] border border-[#28525B]">
-                <div className="text-[#A8C5CA]">Equipment Category</div>
-                <div className="font-bold text-[#F4F9FA] capitalize mt-0.5">{activeRecord.equipment}</div>
+              <div className="p-3 rounded-2xl bg-sr-canvas border border-sr-line">
+                <div className="text-sr-muted">Equipment Category</div>
+                <div className="font-bold text-sr-ink capitalize mt-0.5">{activeRecord.equipment}</div>
               </div>
-              <div className="p-3 rounded-2xl bg-[#07151D] border border-[#28525B]">
-                <div className="text-[#A8C5CA]">
+              <div className="p-3 rounded-2xl bg-sr-canvas border border-sr-line">
+                <div className="text-sr-muted">
                   {activeRecord.metricType === "weight_reps" ? "Best Recorded Weight" : "Best Recorded Reps"}
                 </div>
-                <div className="font-bold text-[#28DACC] mt-0.5">
+                <div className="font-bold text-sr-accent mt-0.5">
                   {activeRecord.metricType === "weight_reps"
                     ? `${activeRecord.bestWeightKg} kg`
                     : `${activeRecord.bestReps} reps`}
                 </div>
               </div>
-              <div className="p-3 rounded-2xl bg-[#07151D] border border-[#28525B]">
-                <div className="text-[#A8C5CA]">Logged Sessions</div>
-                <div className="font-bold text-[#F4F9FA] mt-0.5">{activeRecord.sessionsCount}</div>
+              <div className="p-3 rounded-2xl bg-sr-canvas border border-sr-line">
+                <div className="text-sr-muted">Logged Sessions</div>
+                <div className="font-bold text-sr-ink mt-0.5">{activeRecord.sessionsCount}</div>
               </div>
             </div>
 
@@ -336,22 +336,22 @@ export default function ProgressPage() {
             )}
           </div>
         ) : (
-          <p className="text-xs text-[#A8C5CA]">
+          <p className="text-xs text-sr-muted">
             No individual exercise logs recorded yet. Log sets inside a workout session to track exercise PRs.
           </p>
         )}
       </div>
 
       {/* WEIGHT TREND (ONLY FROM REAL LOGGED BODY MEASUREMENTS) */}
-      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-[#28525B] space-y-3">
+      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-sr-line space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <span className="text-[11px] uppercase font-mono tracking-wider text-[#28DACC]">
+            <span className="text-[11px] uppercase font-mono tracking-wider text-sr-accent">
               Bodyweight History
             </span>
-            <h3 className="text-base font-bold text-[#F4F9FA]">Recorded Weigh-Ins</h3>
+            <h3 className="text-base font-bold text-sr-ink">Recorded Weigh-Ins</h3>
           </div>
-          <Link href="/app/profile" className="text-xs font-semibold text-[#28DACC] hover:underline">
+          <Link href="/app/profile" className="text-xs font-semibold text-sr-accent hover:underline">
             + Add Measurement
           </Link>
         </div>
@@ -368,15 +368,15 @@ export default function ProgressPage() {
             </ResponsiveContainer>
           </div>
         ) : (
-          <p className="text-xs text-[#A8C5CA]">
+          <p className="text-xs text-sr-muted">
             No bodyweight measurements logged yet. Record your current weight in Profile to plot real changes.
           </p>
         )}
       </div>
 
       {/* CHRONOLOGICAL WORKOUT HISTORY */}
-      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-[#28525B] space-y-3">
-        <div className="text-[11px] uppercase font-mono tracking-wider text-[#28DACC] flex items-center gap-1.5">
+      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-sr-line space-y-3">
+        <div className="text-[11px] uppercase font-mono tracking-wider text-sr-accent flex items-center gap-1.5">
           <Calendar size={13} /> Chronological Workout History
         </div>
         {logs.length > 0 ? (
@@ -384,11 +384,11 @@ export default function ProgressPage() {
             {logs.map((log) => (
               <div
                 key={log.id}
-                className="p-3.5 rounded-2xl bg-[#07151D]/70 border border-[#28525B]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                className="p-3.5 rounded-2xl bg-sr-canvas/70 border border-sr-line/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
               >
                 <div>
-                  <div className="text-xs font-bold text-[#F4F9FA]">{log.sessionTitle}</div>
-                  <div className="text-[11px] text-[#A8C5CA] mt-0.5">
+                  <div className="text-xs font-bold text-sr-ink">{log.sessionTitle}</div>
+                  <div className="text-[11px] text-sr-muted mt-0.5">
                     Week {log.weekNumber} · {log.exercises.length} exercises · {log.totalSets} sets · {log.durationMinutes} min
                   </div>
                 </div>
@@ -396,7 +396,7 @@ export default function ProgressPage() {
                   <span className="px-2 py-0.5 rounded-full bg-[#28DA8B]/15 text-[#28DA8B] text-[10px] font-mono uppercase">
                     {log.status}
                   </span>
-                  <div className="text-[10px] font-mono text-[#A8C5CA] mt-1">
+                  <div className="text-[10px] font-mono text-sr-muted mt-1">
                     {new Date(log.completedAt).toLocaleDateString("en-GB", { month: "short", day: "numeric", year: "numeric" })}
                   </div>
                 </div>
@@ -404,7 +404,7 @@ export default function ProgressPage() {
             ))}
           </div>
         ) : (
-          <p className="text-xs text-[#A8C5CA]">
+          <p className="text-xs text-sr-muted">
             Your completed training sessions will appear here permanently—even if you adjust your plan later.
           </p>
         )}

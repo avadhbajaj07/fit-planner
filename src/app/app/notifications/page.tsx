@@ -71,7 +71,7 @@ export default function NotificationsPage() {
           <button
             type="button"
             onClick={handleMarkAllRead}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#102831] border border-[#28525B] text-xs font-semibold text-[#28DACC]"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sr-panel border border-sr-line text-xs font-semibold text-sr-accent"
           >
             <CheckCheck size={14} />
             <span>Mark All Read</span>
@@ -80,8 +80,8 @@ export default function NotificationsPage() {
       />
 
       {/* Notification Feed */}
-      <div className="ios-glass-card rounded-3xl p-5 border border-[#28525B] space-y-3">
-        <div className="text-[11px] font-mono uppercase text-[#28DACC] flex items-center gap-1.5">
+      <div className="ios-glass-card rounded-3xl p-5 border border-sr-line space-y-3">
+        <div className="text-[11px] font-mono uppercase text-sr-accent flex items-center gap-1.5">
           <Bell size={13} /> Event Alerts ({notifications.length})
         </div>
         {notifications.length > 0 ? (
@@ -92,37 +92,37 @@ export default function NotificationsPage() {
                 href={n.action_url || "/app/today"}
                 className={`block p-3.5 rounded-2xl border transition-colors ${
                   n.is_read
-                    ? "bg-[#07151D]/50 border-[#28525B]/30 opacity-75"
-                    : "bg-[#102831] border-[#28DACC]/40"
+                    ? "bg-sr-canvas/50 border-sr-line/30 opacity-75"
+                    : "bg-sr-panel border-sr-accent/40"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[#F4F9FA]">{n.title}</span>
-                  <span className="text-[10px] font-mono text-[#A8C5CA]">
+                  <span className="text-xs font-bold text-sr-ink">{n.title}</span>
+                  <span className="text-[10px] font-mono text-sr-muted">
                     {new Date(n.created_at).toLocaleDateString("en-GB", { month: "short", day: "numeric" })}
                   </span>
                 </div>
-                <p className="text-xs text-[#A8C5CA] mt-1">{n.body}</p>
+                <p className="text-xs text-sr-muted mt-1">{n.body}</p>
               </Link>
             ))}
           </div>
         ) : (
-          <p className="text-xs text-[#A8C5CA] py-4 text-center">
+          <p className="text-xs text-sr-muted py-4 text-center">
             No notifications recorded yet. Real events will appear when workouts are completed, weeks unlock, or referrals qualify.
           </p>
         )}
       </div>
 
       {/* Preferences */}
-      <div className="ios-glass-card rounded-3xl p-5 border border-[#28525B] space-y-3">
+      <div className="ios-glass-card rounded-3xl p-5 border border-sr-line space-y-3">
         <div className="flex items-center justify-between">
-          <div className="text-[11px] font-mono uppercase text-[#28DACC] flex items-center gap-1.5">
+          <div className="text-[11px] font-mono uppercase text-sr-accent flex items-center gap-1.5">
             <Sliders size={13} /> Notification Preferences
           </div>
           {savedNotice && <span className="text-[11px] text-[#28DA8B] font-mono">Saved</span>}
         </div>
 
-        <div className="divide-y divide-[#28525B]/40 text-xs">
+        <div className="divide-y divide-sr-line/40 text-xs">
           {[
             { key: "in_app" as const, label: "In-app progression & milestone alerts" },
             { key: "email_workout" as const, label: "Email summaries for completed workouts & weekly unlocks" },
@@ -130,14 +130,14 @@ export default function NotificationsPage() {
             { key: "email_referral" as const, label: "Referral invitation acceptance & reward emails" }
           ].map((item) => (
             <div key={item.key} className="py-3 flex items-center justify-between gap-3">
-              <span className="text-[#F4F9FA]">{item.label}</span>
+              <span className="text-sr-ink">{item.label}</span>
               <button
                 type="button"
                 onClick={() => togglePref(item.key)}
                 className={`px-3 py-1 rounded-full font-mono text-[11px] font-bold transition-colors ${
                   prefs[item.key]
-                    ? "bg-[#28DACC] text-[#07151D]"
-                    : "bg-[#07151D] text-[#A8C5CA] border border-[#28525B]"
+                    ? "bg-sr-accent text-sr-canvas"
+                    : "bg-sr-canvas text-sr-muted border border-sr-line"
                 }`}
               >
                 {prefs[item.key] ? "Enabled" : "Off"}

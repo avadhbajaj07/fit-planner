@@ -91,31 +91,31 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[#07151D] text-[#F4F9FA] flex flex-col justify-between p-4 md:p-6">
+    <div className="min-h-[100dvh] bg-sr-canvas text-sr-ink flex flex-col justify-between p-4 md:p-6">
       <header className="pt-safe flex items-center justify-between max-w-md mx-auto w-full">
-        <Link href="/" className="text-xs text-[#28DACC] font-medium active:opacity-70">
+        <Link href="/" className="text-xs text-sr-accent font-medium active:opacity-70">
           ← Home
         </Link>
-        <span className="text-[11px] font-mono uppercase tracking-widest text-[#A8C5CA]">
+        <span className="text-[11px] font-mono uppercase tracking-widest text-sr-muted">
           FIT PLANNER
         </span>
       </header>
 
       <main className="max-w-md w-full mx-auto my-auto py-6">
         <div className="text-center mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-[#102831] border border-[#28DACC]/30 flex items-center justify-center text-[#28DACC] mx-auto mb-3">
+          <div className="w-12 h-12 rounded-2xl bg-sr-panel border border-sr-accent/30 flex items-center justify-center text-sr-accent mx-auto mb-3">
             <LogIn size={24} />
           </div>
-          <h1 className="text-2xl font-bold text-[#F4F9FA]">Welcome Back</h1>
-          <p className="text-xs text-[#A8C5CA] mt-1.5">
+          <h1 className="text-2xl font-bold text-sr-ink">Welcome Back</h1>
+          <p className="text-xs text-sr-muted mt-1.5">
             Log in to view your workout schedule and track your training log.
           </p>
         </div>
 
         {!isSupabaseConfigured && (
-          <div className="mb-5 p-3.5 rounded-2xl bg-[#102831] border border-[#FFB020]/40 flex items-start gap-2.5">
+          <div className="mb-5 p-3.5 rounded-2xl bg-sr-panel border border-[#FFB020]/40 flex items-start gap-2.5">
             <Database size={18} className="text-[#FFB020] shrink-0 mt-0.5" />
-            <div className="text-xs text-[#F4F9FA] leading-relaxed">
+            <div className="text-xs text-sr-ink leading-relaxed">
               <span className="font-semibold text-[#FFB020]">Local Demo Mode:</span>{" "}
               Enter any credentials to sign in locally, or click Demo Athlete below.
             </div>
@@ -191,7 +191,7 @@ export default function LoginPage() {
 
         <div className="flex items-center gap-3 my-5">
           <div className="flex-1 h-px bg-white/10" />
-          <span className="text-[11px] font-mono uppercase text-[#A8C5CA] tracking-wider">
+          <span className="text-[11px] font-mono uppercase text-sr-muted tracking-wider">
             or with email
           </span>
           <div className="flex-1 h-px bg-white/10" />
@@ -201,13 +201,13 @@ export default function LoginPage() {
           <div className="ios-inset-group">
             <div className="ios-inset-row">
               <div className="flex items-center gap-3 w-full">
-                <Mail size={18} className="text-[#A8C5CA]" />
+                <Mail size={18} className="text-sr-muted" />
                 <input
                   type="email"
                   placeholder="Email Address"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-transparent text-sm text-[#F4F9FA] placeholder:text-[#A8C5CA]/50 outline-none"
+                  className="w-full bg-transparent text-sm text-sr-ink placeholder:text-sr-muted/50 outline-none"
                   style={{ fontSize: "16px" }}
                 />
               </div>
@@ -215,13 +215,13 @@ export default function LoginPage() {
 
             <div className="ios-inset-row">
               <div className="flex items-center gap-3 w-full">
-                <Lock size={18} className="text-[#A8C5CA]" />
+                <Lock size={18} className="text-sr-muted" />
                 <input
                   type="password"
                   placeholder="Password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-transparent text-sm text-[#F4F9FA] placeholder:text-[#A8C5CA]/50 outline-none"
+                  className="w-full bg-transparent text-sm text-sr-ink placeholder:text-sr-muted/50 outline-none"
                   style={{ fontSize: "16px" }}
                 />
               </div>
@@ -231,7 +231,7 @@ export default function LoginPage() {
           <div className="flex justify-end">
             <Link
               href="/auth/forgot-password"
-              className="text-xs text-[#28DACC] hover:underline"
+              className="text-xs text-sr-accent hover:underline"
             >
               Forgot Password?
             </Link>
@@ -240,33 +240,33 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full h-[50px] rounded-[14px] bg-[#28DACC] text-[#07151D] font-bold text-sm flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(40,218,204,0.3)] active:scale-[0.98] transition-all hover:bg-[#41E9DC]"
+            className="w-full h-[50px] rounded-[14px] bg-sr-accent text-sr-canvas font-bold text-sm flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(40,218,204,0.3)] active:scale-[0.98] transition-all hover:bg-sr-accent-hover"
           >
             <span>{isSubmitting ? "Logging In..." : "Log In"}</span>
             <ArrowRight size={17} />
           </button>
         </form>
 
-        <div className="mt-4 pt-4 border-t border-[#28525B]/40 text-center">
-          <p className="text-xs text-[#A8C5CA] mb-2.5">Testing or exploring?</p>
+        <div className="mt-4 pt-4 border-t border-sr-line/40 text-center">
+          <p className="text-xs text-sr-muted mb-2.5">Testing or exploring?</p>
           <button
             type="button"
             onClick={handleDemo}
-            className="w-full py-3 rounded-2xl bg-[#102831] border border-[#28525B] text-xs font-semibold text-[#28DACC] hover:border-[#28DACC]/50 transition-colors"
+            className="w-full py-3 rounded-2xl bg-sr-panel border border-sr-line text-xs font-semibold text-sr-accent hover:border-sr-accent/50 transition-colors"
           >
             Log in as Demo Athlete (Demo Data)
           </button>
         </div>
 
-        <div className="mt-6 text-center text-xs text-[#A8C5CA]">
+        <div className="mt-6 text-center text-xs text-sr-muted">
           Don&apos;t have a plan yet?{" "}
-          <Link href="/assessment" className="text-[#28DACC] font-semibold hover:underline">
+          <Link href="/assessment" className="text-sr-accent font-semibold hover:underline">
             Take Assessment
           </Link>
         </div>
       </main>
 
-      <footer className="text-center text-[11px] text-[#A8C5CA]/60 pb-safe">
+      <footer className="text-center text-[11px] text-sr-muted/60 pb-safe">
         FIT Planner · Secure Encrypted Access
       </footer>
     </div>

@@ -122,32 +122,32 @@ export default function ReferralsPage() {
 
       {/* KPI Metrics */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="ios-glass-card rounded-2xl p-4 border border-[#28525B]">
-          <div className="text-[11px] text-[#A8C5CA] flex items-center gap-1"><Send size={12} /> Sent</div>
-          <div className="text-2xl font-bold text-[#F4F9FA] mt-1">{invitations.length}</div>
+        <div className="ios-glass-card rounded-2xl p-4 border border-sr-line">
+          <div className="text-[11px] text-sr-muted flex items-center gap-1"><Send size={12} /> Sent</div>
+          <div className="text-2xl font-bold text-sr-ink mt-1">{invitations.length}</div>
         </div>
-        <div className="ios-glass-card rounded-2xl p-4 border border-[#28525B]">
-          <div className="text-[11px] text-[#A8C5CA] flex items-center gap-1"><Users size={12} /> Registered</div>
-          <div className="text-2xl font-bold text-[#28DACC] mt-1">{registeredCount}</div>
+        <div className="ios-glass-card rounded-2xl p-4 border border-sr-line">
+          <div className="text-[11px] text-sr-muted flex items-center gap-1"><Users size={12} /> Registered</div>
+          <div className="text-2xl font-bold text-sr-accent mt-1">{registeredCount}</div>
         </div>
-        <div className="ios-glass-card rounded-2xl p-4 border border-[#28525B]">
-          <div className="text-[11px] text-[#A8C5CA] flex items-center gap-1"><ShieldCheck size={12} /> Qualified</div>
+        <div className="ios-glass-card rounded-2xl p-4 border border-sr-line">
+          <div className="text-[11px] text-sr-muted flex items-center gap-1"><ShieldCheck size={12} /> Qualified</div>
           <div className="text-2xl font-bold text-[#28DA8B] mt-1">{qualifiedCount}</div>
         </div>
-        <div className="ios-glass-card rounded-2xl p-4 border border-[#28525B]">
-          <div className="text-[11px] text-[#A8C5CA] flex items-center gap-1"><Award size={12} /> Rewards</div>
+        <div className="ios-glass-card rounded-2xl p-4 border border-sr-line">
+          <div className="text-[11px] text-sr-muted flex items-center gap-1"><Award size={12} /> Rewards</div>
           <div className="text-2xl font-bold text-[#FFB020] mt-1">{earnedCount}</div>
         </div>
       </div>
 
       {/* Personal Code & Share Link */}
-      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-[#28525B] space-y-4">
+      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-sr-line space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span className="text-[11px] font-mono uppercase text-[#28DACC] flex items-center gap-1.5">
+            <span className="text-[11px] font-mono uppercase text-sr-accent flex items-center gap-1.5">
               <Gift size={13} /> Personal Referral Code
             </span>
-            <div className="text-xl font-extrabold font-mono text-[#F4F9FA] mt-1">{referralCode || "Generating..."}</div>
+            <div className="text-xl font-extrabold font-mono text-sr-ink mt-1">{referralCode || "Generating..."}</div>
           </div>
           {rewardRules[0] && (
             <span className="px-3 py-1 rounded-full bg-[#FFB020]/15 border border-[#FFB020]/40 text-xs font-mono text-[#FFB020]">
@@ -161,12 +161,12 @@ export default function ReferralsPage() {
             type="text"
             readOnly
             value={referralUrl}
-            className="flex-1 h-11 px-3 rounded-xl bg-[#07151D] border border-[#28525B] text-xs font-mono text-[#A8C5CA]"
+            className="flex-1 h-11 px-3 rounded-xl bg-sr-canvas border border-sr-line text-xs font-mono text-sr-muted"
           />
           <button
             type="button"
             onClick={handleCopyLink}
-            className="h-11 px-5 rounded-xl bg-[#28DACC] text-[#07151D] text-xs font-bold flex items-center justify-center gap-1.5 shrink-0"
+            className="h-11 px-5 rounded-xl bg-sr-accent text-sr-canvas text-xs font-bold flex items-center justify-center gap-1.5 shrink-0"
           >
             {copied ? <Check size={14} /> : <Copy size={14} />}
             <span>{copied ? "Copied Link" : "Copy Link"}</span>
@@ -177,11 +177,11 @@ export default function ReferralsPage() {
       {/* Invite By Email */}
       <form
         onSubmit={handleSendInvite}
-        className="ios-glass-card rounded-3xl p-5 md:p-6 border border-[#28525B] space-y-3"
+        className="ios-glass-card rounded-3xl p-5 md:p-6 border border-sr-line space-y-3"
       >
         <div>
-          <h3 className="text-base font-bold text-[#F4F9FA]">Invite a Friend by Email</h3>
-          <p className="text-xs text-[#A8C5CA] mt-0.5">
+          <h3 className="text-base font-bold text-sr-ink">Invite a Friend by Email</h3>
+          <p className="text-xs text-sr-muted mt-0.5">
             Sends a one-time branded ShapeRadar invitation containing your referral link. Zero personal health or fitness data is ever shared.
           </p>
         </div>
@@ -206,12 +206,12 @@ export default function ReferralsPage() {
             value={friendEmail}
             onChange={(e) => setFriendEmail(e.target.value)}
             placeholder="friend@example.com"
-            className="flex-1 h-11 px-3.5 rounded-xl bg-[#07151D] border border-[#28525B] text-xs text-[#F4F9FA]"
+            className="flex-1 h-11 px-3.5 rounded-xl bg-sr-canvas border border-sr-line text-xs text-sr-ink"
           />
           <button
             type="submit"
             disabled={sending}
-            className="h-11 px-6 rounded-xl bg-[#673DE6] text-white text-xs font-bold flex items-center justify-center gap-1.5"
+            className="h-11 px-6 rounded-xl bg-sr-brand text-white text-xs font-bold flex items-center justify-center gap-1.5"
           >
             <Send size={14} />
             <span>{sending ? "Sending..." : "Send Invitation"}</span>
@@ -220,38 +220,38 @@ export default function ReferralsPage() {
       </form>
 
       {/* Invitations History */}
-      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-[#28525B] space-y-3">
-        <div className="text-[11px] font-mono uppercase text-[#28DACC] flex items-center gap-1.5">
+      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-sr-line space-y-3">
+        <div className="text-[11px] font-mono uppercase text-sr-accent flex items-center gap-1.5">
           <Clock size={13} /> Invitation Tracking
         </div>
         {invitations.length > 0 ? (
           <div className="space-y-2">
             {invitations.map((inv) => (
-              <div key={inv.id} className="p-3 rounded-2xl bg-[#07151D]/70 border border-[#28525B]/50 flex items-center justify-between text-xs">
-                <span className="font-mono text-[#F4F9FA]">{inv.inviteeMasked}</span>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#102831] border border-[#28525B] text-[10px] font-mono text-[#28DACC] uppercase">
+              <div key={inv.id} className="p-3 rounded-2xl bg-sr-canvas/70 border border-sr-line/50 flex items-center justify-between text-xs">
+                <span className="font-mono text-sr-ink">{inv.inviteeMasked}</span>
+                <span className="px-2.5 py-0.5 rounded-full bg-sr-panel border border-sr-line text-[10px] font-mono text-sr-accent uppercase">
                   {inv.status.replace(/_/g, " ")}
                 </span>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-xs text-[#A8C5CA]">No invitations sent yet. Enter a friend&apos;s email above to invite them.</p>
+          <p className="text-xs text-sr-muted">No invitations sent yet. Enter a friend&apos;s email above to invite them.</p>
         )}
       </div>
 
       {/* Rewards Ledger */}
-      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-[#28525B] space-y-3">
+      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-sr-line space-y-3">
         <div className="text-[11px] font-mono uppercase text-[#FFB020] flex items-center gap-1.5">
           <Award size={13} /> Earned &amp; Pending Rewards
         </div>
         {rewards.length > 0 ? (
           <div className="space-y-2">
             {rewards.map((rw) => (
-              <div key={rw.id} className="p-3 rounded-2xl bg-[#07151D]/70 border border-[#FFB020]/40 flex items-center justify-between text-xs">
+              <div key={rw.id} className="p-3 rounded-2xl bg-sr-canvas/70 border border-[#FFB020]/40 flex items-center justify-between text-xs">
                 <div>
-                  <div className="font-bold text-[#F4F9FA]">{rw.reward_label}</div>
-                  <div className="text-[10px] text-[#A8C5CA] font-mono">
+                  <div className="font-bold text-sr-ink">{rw.reward_label}</div>
+                  <div className="text-[10px] text-sr-muted font-mono">
                     {rw.is_test_reward ? "TEST REWARD (Staging)" : "Production Reward"}
                   </div>
                 </div>
@@ -262,7 +262,7 @@ export default function ReferralsPage() {
             ))}
           </div>
         ) : (
-          <p className="text-xs text-[#A8C5CA]">
+          <p className="text-xs text-sr-muted">
             Rewards are issued once an invited friend registers and completes email verification.
           </p>
         )}

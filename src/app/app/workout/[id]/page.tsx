@@ -75,7 +75,7 @@ function WorkoutSessionContent() {
 
   if (!session || !program) {
     return (
-      <div className="flex-1 flex items-center justify-center p-6 text-sm text-[#A8C5CA]">
+      <div className="flex-1 flex items-center justify-center p-6 text-sm text-sr-muted">
         Loading session routine...
       </div>
     );
@@ -162,21 +162,21 @@ function WorkoutSessionContent() {
 
   return (
     <div className="flex-1 max-w-4xl w-full mx-auto p-4 md:p-6 space-y-6 pb-28 sm:pb-12">
-      <div className="pt-safe flex items-center justify-between pb-2 border-b border-[#28525B]/40">
+      <div className="pt-safe flex items-center justify-between pb-2 border-b border-sr-line/40">
         <Link
           href="/app/today"
-          className="inline-flex items-center gap-1 text-sm font-medium text-[#28DACC] active:opacity-70"
+          className="inline-flex items-center gap-1 text-sm font-medium text-sr-accent active:opacity-70"
         >
           <ChevronLeft size={20} />
           <span>Today</span>
         </Link>
-        <span className="text-[11px] font-mono tracking-widest uppercase text-[#A8C5CA]">
+        <span className="text-[11px] font-mono tracking-widest uppercase text-sr-muted">
           WEEK {program.currentWeek} OF {program.totalWeeks} · TRAINING LOG
         </span>
         <button
           type="button"
           onClick={() => setIsFocusModeOpen(true)}
-          className="flex items-center gap-1 px-3 py-1 rounded-full bg-[#28DACC]/15 text-[#28DACC] border border-[#28DACC]/30 text-xs font-semibold hover:bg-[#28DACC]/25"
+          className="flex items-center gap-1 px-3 py-1 rounded-full bg-sr-accent/15 text-sr-accent border border-sr-accent/30 text-xs font-semibold hover:bg-sr-accent/25"
         >
           <Sparkles size={12} />
           <span>Focus Mode</span>
@@ -200,25 +200,25 @@ function WorkoutSessionContent() {
       )}
 
       {sessionCompleted ? (
-        <div className="ios-glass-card rounded-3xl p-8 border border-[#28525B] text-center max-w-md mx-auto my-12 animate-fade-in">
+        <div className="ios-glass-card rounded-3xl p-8 border border-sr-line text-center max-w-md mx-auto my-12 animate-fade-in">
           <div className="w-16 h-16 rounded-3xl bg-[#28DA8B]/20 text-[#28DA8B] flex items-center justify-center mx-auto mb-4 border border-[#28DA8B]/40">
             <CheckCircle2 size={32} />
           </div>
-          <h2 className="text-2xl font-extrabold text-[#F4F9FA]">Workout Completed!</h2>
-          <p className="text-xs text-[#A8C5CA] mt-2 leading-relaxed">
+          <h2 className="text-2xl font-extrabold text-sr-ink">Workout Completed!</h2>
+          <p className="text-xs text-sr-muted mt-2 leading-relaxed">
             Your Week {program.currentWeek} session has been saved to your training log and analytics.
           </p>
 
           <div className="grid grid-cols-2 gap-3 mt-6 mb-6">
-            <div className="bg-[#102831] p-3 rounded-2xl border border-[#28525B]">
-              <div className="text-[10px] text-[#A8C5CA] uppercase font-mono">Duration</div>
-              <div className="text-lg font-bold num-mono text-[#28DACC]">
+            <div className="bg-sr-panel p-3 rounded-2xl border border-sr-line">
+              <div className="text-[10px] text-sr-muted uppercase font-mono">Duration</div>
+              <div className="text-lg font-bold num-mono text-sr-accent">
                 {session.estimatedDuration} min
               </div>
             </div>
-            <div className="bg-[#102831] p-3 rounded-2xl border border-[#28525B]">
-              <div className="text-[10px] text-[#A8C5CA] uppercase font-mono">Exercises</div>
-              <div className="text-lg font-bold num-mono text-[#F4F9FA]">
+            <div className="bg-sr-panel p-3 rounded-2xl border border-sr-line">
+              <div className="text-[10px] text-sr-muted uppercase font-mono">Exercises</div>
+              <div className="text-lg font-bold num-mono text-sr-ink">
                 {session.exercises.length} Logged
               </div>
             </div>
@@ -227,14 +227,14 @@ function WorkoutSessionContent() {
           <div className="space-y-2.5">
             <Link
               href="/app/plan"
-              className="w-full h-12 rounded-xl bg-[#28DACC] text-[#07151D] text-xs font-bold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(40,218,204,0.3)]"
+              className="w-full h-12 rounded-xl bg-sr-accent text-sr-canvas text-xs font-bold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(40,218,204,0.3)]"
             >
               <span>Check Week {program.currentWeek} Progression</span>
               <ArrowRight size={15} />
             </Link>
             <Link
               href="/app/today"
-              className="w-full h-10 rounded-xl bg-[#102831] border border-[#28525B] text-[#A8C5CA] text-xs font-semibold flex items-center justify-center"
+              className="w-full h-10 rounded-xl bg-sr-panel border border-sr-line text-sr-muted text-xs font-semibold flex items-center justify-center"
             >
               Return to Today Dashboard
             </Link>
@@ -242,22 +242,22 @@ function WorkoutSessionContent() {
         </div>
       ) : (
         <>
-          <div className="ios-glass-card rounded-3xl p-6 border border-[#28525B]">
+          <div className="ios-glass-card rounded-3xl p-6 border border-sr-line">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
-                <span className="text-xs font-mono uppercase text-[#28DACC]">
+                <span className="text-xs font-mono uppercase text-sr-accent">
                   Week {program.currentWeek} · {session.dayName}
                 </span>
-                <h1 className="text-2xl md:text-3xl font-extrabold text-[#F4F9FA] mt-1">
+                <h1 className="text-2xl md:text-3xl font-extrabold text-sr-ink mt-1">
                   {session.title}
                 </h1>
-                <div className="flex items-center gap-4 mt-2 text-xs font-mono text-[#A8C5CA]">
-                  <span className="flex items-center gap-1 text-[#28DACC]">
+                <div className="flex items-center gap-4 mt-2 text-xs font-mono text-sr-muted">
+                  <span className="flex items-center gap-1 text-sr-accent">
                     <Clock size={13} /> {session.estimatedDuration} min
                   </span>
                   <span>·</span>
-                  <span className="flex items-center gap-1 text-[#F4F9FA]">
-                    <Dumbbell size={13} className="text-[#28DACC]" /> {session.exercises.length} Exercises
+                  <span className="flex items-center gap-1 text-sr-ink">
+                    <Dumbbell size={13} className="text-sr-accent" /> {session.exercises.length} Exercises
                   </span>
                 </div>
               </div>
@@ -265,7 +265,7 @@ function WorkoutSessionContent() {
               <button
                 type="button"
                 onClick={() => setIsFocusModeOpen(true)}
-                className="w-full sm:w-auto px-6 h-12 rounded-xl bg-[#28DACC] text-[#07151D] text-xs font-bold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(40,218,204,0.3)] active:scale-95 transition-all"
+                className="w-full sm:w-auto px-6 h-12 rounded-xl bg-sr-accent text-sr-canvas text-xs font-bold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(40,218,204,0.3)] active:scale-95 transition-all"
               >
                 <Play size={16} fill="currentColor" />
                 <span>Enter Focus Mode</span>
@@ -275,19 +275,19 @@ function WorkoutSessionContent() {
 
           {/* EXERCISE LOGGING LIST WITH ACTUAL WEIGHT/REPS */}
           <div className="space-y-4">
-            <div className="text-xs text-[#A8C5CA] font-mono uppercase tracking-wider">
+            <div className="text-xs text-sr-muted font-mono uppercase tracking-wider">
               Working Sets &amp; Performance Recording
             </div>
 
             {session.exercises.map((item, exIdx) => (
               <div
                 key={item.exerciseId}
-                className="ios-glass-card rounded-2xl p-4 md:p-5 border border-[#28525B]"
+                className="ios-glass-card rounded-2xl p-4 md:p-5 border border-sr-line"
               >
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-start gap-3">
                     {item.image && (
-                      <div className="w-14 h-14 rounded-xl bg-[#D8F1FD] border border-[#28525B] overflow-hidden flex items-center justify-center shrink-0">
+                      <div className="w-14 h-14 rounded-xl bg-[#D8F1FD] border border-sr-line overflow-hidden flex items-center justify-center shrink-0">
                         <img
                           src={item.image}
                           alt={item.exerciseName}
@@ -298,21 +298,21 @@ function WorkoutSessionContent() {
                     )}
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-md bg-[#102831] text-[10px] font-mono font-bold text-[#28DACC] flex items-center justify-center border border-[#28525B]">
+                        <span className="w-5 h-5 rounded-md bg-sr-panel text-[10px] font-mono font-bold text-sr-accent flex items-center justify-center border border-sr-line">
                           {exIdx + 1}
                         </span>
-                        <h3 className="text-base font-bold text-[#F4F9FA]">{item.exerciseName}</h3>
+                        <h3 className="text-base font-bold text-sr-ink">{item.exerciseName}</h3>
                       </div>
-                      <div className="text-xs text-[#A8C5CA] mt-0.5">
+                      <div className="text-xs text-sr-muted mt-0.5">
                         <span className="capitalize">{item.primaryMuscle}</span> ·{" "}
                         <span className="capitalize">{item.equipmentNeeded.replace(/_/g, " ")}</span>
                       </div>
                     </div>
                   </div>
-                  <span className="text-xs font-mono text-[#28DACC]">{item.restSeconds}s rest</span>
+                  <span className="text-xs font-mono text-sr-accent">{item.restSeconds}s rest</span>
                 </div>
 
-                <div className="space-y-2 mt-3 pt-3 border-t border-[#28525B]/40">
+                <div className="space-y-2 mt-3 pt-3 border-t border-sr-line/40">
                   {Array.from({ length: item.sets }).map((_, setIdx) => {
                     const k = `${item.exerciseId}_${setIdx}`;
                     const isDone = completedSets[k];
@@ -322,8 +322,8 @@ function WorkoutSessionContent() {
                         key={setIdx}
                         className={`p-2.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 transition-colors ${
                           isDone
-                            ? "bg-[#28DACC]/10 border-[#28DACC]/50 text-[#28DACC]"
-                            : "bg-[#102831] border-[#28525B]/50"
+                            ? "bg-sr-accent/10 border-sr-accent/50 text-sr-accent"
+                            : "bg-sr-panel border-sr-line/50"
                         }`}
                       >
                         <button
@@ -334,13 +334,13 @@ function WorkoutSessionContent() {
                           <div
                             className={`w-5 h-5 rounded-md border flex items-center justify-center ${
                               isDone
-                                ? "bg-[#28DACC] border-[#28DACC] text-[#07151D]"
-                                : "border-[#28525B] bg-[#07151D]"
+                                ? "bg-sr-accent border-sr-accent text-sr-canvas"
+                                : "border-sr-line bg-sr-canvas"
                             }`}
                           >
                             {isDone && <CheckCircle2 size={13} className="stroke-[3]" />}
                           </div>
-                          <span className="text-xs font-mono font-semibold text-[#F4F9FA]">
+                          <span className="text-xs font-mono font-semibold text-sr-ink">
                             Set {setIdx + 1}
                           </span>
                         </button>
@@ -353,7 +353,7 @@ function WorkoutSessionContent() {
                               placeholder="kg"
                               value={setWeights[k] || ""}
                               onChange={(e) => setSetWeights({ ...setWeights, [k]: e.target.value })}
-                              className="w-16 h-7 px-2 rounded-lg bg-[#07151D] border border-[#28525B] text-[#F4F9FA] text-center"
+                              className="w-16 h-7 px-2 rounded-lg bg-sr-canvas border border-sr-line text-sr-ink text-center"
                             />
                           )}
                           <input
@@ -361,7 +361,7 @@ function WorkoutSessionContent() {
                             placeholder={String(item.reps)}
                             value={setReps[k] || ""}
                             onChange={(e) => setSetReps({ ...setReps, [k]: e.target.value })}
-                            className="w-20 h-7 px-2 rounded-lg bg-[#07151D] border border-[#28525B] text-[#F4F9FA] text-center"
+                            className="w-20 h-7 px-2 rounded-lg bg-sr-canvas border border-sr-line text-sr-ink text-center"
                           />
                         </div>
                       </div>
@@ -373,10 +373,10 @@ function WorkoutSessionContent() {
           </div>
 
           {/* Session RPE & Notes */}
-          <div className="ios-glass-card rounded-2xl p-4 border border-[#28525B] space-y-3">
+          <div className="ios-glass-card rounded-2xl p-4 border border-sr-line space-y-3">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-mono uppercase text-[#A8C5CA]">Session Effort (RPE 1–10)</span>
-              <span className="font-bold text-[#28DACC]">{rpeRating} / 10</span>
+              <span className="font-mono uppercase text-sr-muted">Session Effort (RPE 1–10)</span>
+              <span className="font-bold text-sr-accent">{rpeRating} / 10</span>
             </div>
             <input
               type="range"
@@ -384,14 +384,14 @@ function WorkoutSessionContent() {
               max={10}
               value={rpeRating}
               onChange={(e) => setRpeRating(Number(e.target.value))}
-              className="w-full accent-[#28DACC]"
+              className="w-full accent-sr-accent"
             />
             <input
               type="text"
               value={sessionNotes}
               onChange={(e) => setSessionNotes(e.target.value)}
               placeholder="Optional session note (e.g., felt strong on pressing movements)"
-              className="w-full h-10 px-3 rounded-xl bg-[#07151D] border border-[#28525B] text-xs text-[#F4F9FA]"
+              className="w-full h-10 px-3 rounded-xl bg-sr-canvas border border-sr-line text-xs text-sr-ink"
             />
           </div>
 
@@ -400,7 +400,7 @@ function WorkoutSessionContent() {
               type="button"
               onClick={handleFinishWorkout}
               disabled={isSubmitting || isAlreadyCompleted || isBlockedReview}
-              className="w-full h-14 rounded-2xl bg-[#28DACC] text-[#07151D] font-bold text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(40,218,204,0.35)] active:scale-[0.98] transition-all hover:bg-[#41E9DC] disabled:opacity-50"
+              className="w-full h-14 rounded-2xl bg-sr-accent text-sr-canvas font-bold text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(40,218,204,0.35)] active:scale-[0.98] transition-all hover:bg-sr-accent-hover disabled:opacity-50"
             >
               <CheckCircle2 size={20} className="stroke-[2.5]" />
               <span>
@@ -430,7 +430,7 @@ function WorkoutSessionContent() {
 
 export default function WorkoutSessionPage() {
   return (
-    <Suspense fallback={<div className="p-6 text-sm text-[#A8C5CA]">Loading Workout Session...</div>}>
+    <Suspense fallback={<div className="p-6 text-sm text-sr-muted">Loading Workout Session...</div>}>
       <WorkoutSessionContent />
     </Suspense>
   );

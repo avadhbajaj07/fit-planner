@@ -4,33 +4,33 @@ import { ChevronLeft, Shield } from "lucide-react";
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-[#07151D] text-[#F4F9FA] p-4 md:p-8">
+    <div className="min-h-screen bg-sr-canvas text-sr-ink p-4 md:p-8">
       <div className="max-w-3xl mx-auto space-y-6">
         <Link
           href="/"
-          className="inline-flex items-center gap-1 text-xs text-[#28DACC] font-semibold"
+          className="inline-flex items-center gap-1 text-xs text-sr-accent font-semibold"
         >
           <ChevronLeft size={16} /> Back to FIT Planner
         </Link>
 
-        <div className="ios-glass-card rounded-3xl p-6 md:p-8 border border-[#28525B]">
-          <div className="w-10 h-10 rounded-2xl bg-[#102831] text-[#28DACC] flex items-center justify-center mb-4">
+        <div className="ios-glass-card rounded-3xl p-6 md:p-8 border border-sr-line">
+          <div className="w-10 h-10 rounded-2xl bg-sr-panel text-sr-accent flex items-center justify-center mb-4">
             <Shield size={20} />
           </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-[#F4F9FA]">
+          <h1 className="text-2xl md:text-3xl font-extrabold text-sr-ink">
             Privacy & Data Protection Policy
           </h1>
-          <p className="text-xs text-[#A8C5CA] mt-1 font-mono">
+          <p className="text-xs text-sr-muted mt-1 font-mono">
             Compliance Framework: GDPR (EU) / Swiss FADP (nDSG) · Protocol v1.2
           </p>
 
-          <div className="mt-6 p-4 rounded-2xl bg-[#FFB020]/15 border border-[#FFB020]/40 text-xs text-[#F4F9FA] leading-relaxed">
+          <div className="mt-6 p-4 rounded-2xl bg-[#FFB020]/15 border border-[#FFB020]/40 text-xs text-sr-ink leading-relaxed">
             <span className="font-bold text-[#FFB020]">Legal Notice:</span> This template contains configurable entity placeholders (&quot;[Company Entity Name]&quot;, &quot;[Jurisdiction]&quot;). Review with qualified legal counsel before production launch.
           </div>
 
-          <div className="mt-6 space-y-5 text-xs text-[#A8C5CA] leading-relaxed">
+          <div className="mt-6 space-y-5 text-xs text-sr-muted leading-relaxed">
             <section>
-              <h2 className="text-sm font-bold text-[#F4F9FA] mb-1">
+              <h2 className="text-sm font-bold text-sr-ink mb-1">
                 1. Sensitive Health Data Processing
               </h2>
               <p>
@@ -39,7 +39,7 @@ export default function PrivacyPage() {
             </section>
 
             <section>
-              <h2 className="text-sm font-bold text-[#F4F9FA] mb-1">
+              <h2 className="text-sm font-bold text-sr-ink mb-1">
                 2. Data Minimisation
               </h2>
               <p>
@@ -48,7 +48,7 @@ export default function PrivacyPage() {
             </section>
 
             <section>
-              <h2 className="text-sm font-bold text-[#F4F9FA] mb-1">
+              <h2 className="text-sm font-bold text-sr-ink mb-1">
                 3. Your Rights (Access, Export, and Erasure)
               </h2>
               <p>
@@ -57,7 +57,7 @@ export default function PrivacyPage() {
             </section>
 
             <section>
-              <h2 className="text-sm font-bold text-[#F4F9FA] mb-1">
+              <h2 className="text-sm font-bold text-sr-ink mb-1">
                 4. Consent Withdrawal
               </h2>
               <p>

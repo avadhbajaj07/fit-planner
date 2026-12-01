@@ -245,20 +245,20 @@ export const BodyMeasurementsAndPhotos: React.FC<{
   return (
     <div className="space-y-6">
       {statusMsg && (
-        <div className="p-3 rounded-2xl bg-[#28DACC]/15 border border-[#28DACC]/40 text-xs text-[#28DACC] flex items-center gap-2">
+        <div className="p-3 rounded-2xl bg-sr-accent/15 border border-sr-accent/40 text-xs text-sr-accent flex items-center gap-2">
           <CheckCircle2 size={15} />
           <span>{statusMsg}</span>
         </div>
       )}
 
       {/* SECTION D: BODY MEASUREMENTS */}
-      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-[#28525B] space-y-4">
+      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-sr-line space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div className="text-[11px] font-mono uppercase tracking-wider text-[#28DACC] flex items-center gap-1.5">
+            <div className="text-[11px] font-mono uppercase tracking-wider text-sr-accent flex items-center gap-1.5">
               <Scale size={14} /> Body Measurements
             </div>
-            <h3 className="text-base font-bold text-[#F4F9FA] mt-0.5">
+            <h3 className="text-base font-bold text-sr-ink mt-0.5">
               Self-Reported Measurements &amp; Trends
             </h3>
           </div>
@@ -271,8 +271,8 @@ export const BodyMeasurementsAndPhotos: React.FC<{
                 onClick={() => setSelectedMetric(m)}
                 className={`px-2.5 py-1 rounded-xl text-[11px] font-mono capitalize transition-colors ${
                   selectedMetric === m
-                    ? "bg-[#28DACC] text-[#07151D] font-bold"
-                    : "bg-[#102831] text-[#A8C5CA] border border-[#28525B]"
+                    ? "bg-sr-accent text-sr-canvas font-bold"
+                    : "bg-sr-panel text-sr-muted border border-sr-line"
                 }`}
               >
                 {m}
@@ -288,7 +288,7 @@ export const BodyMeasurementsAndPhotos: React.FC<{
             value={newVal}
             onChange={(e) => setNewVal(e.target.value)}
             placeholder={`Enter ${selectedMetric} (${selectedMetric === "weight" ? "kg" : "cm"})`}
-            className="h-10 px-3 rounded-xl bg-[#07151D] border border-[#28525B] text-xs text-[#F4F9FA] focus:border-[#28DACC] focus:outline-none"
+            className="h-10 px-3 rounded-xl bg-sr-canvas border border-sr-line text-xs text-sr-ink focus:border-sr-accent focus:outline-none"
             required
           />
           <input
@@ -296,12 +296,12 @@ export const BodyMeasurementsAndPhotos: React.FC<{
             value={newNote}
             onChange={(e) => setNewNote(e.target.value)}
             placeholder="Optional note (e.g. morning fasted)"
-            className="h-10 px-3 rounded-xl bg-[#07151D] border border-[#28525B] text-xs text-[#F4F9FA] focus:border-[#28DACC] focus:outline-none"
+            className="h-10 px-3 rounded-xl bg-sr-canvas border border-sr-line text-xs text-sr-ink focus:border-sr-accent focus:outline-none"
           />
           <button
             type="submit"
             disabled={savingMeasurement}
-            className="h-10 px-4 rounded-xl bg-[#28DACC] text-[#07151D] font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-[#41E9DC]"
+            className="h-10 px-4 rounded-xl bg-sr-accent text-sr-canvas font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-sr-accent-hover"
           >
             <Plus size={14} />
             <span>{savingMeasurement ? "Saving..." : `Log ${selectedMetric}`}</span>
@@ -329,29 +329,29 @@ export const BodyMeasurementsAndPhotos: React.FC<{
             </ResponsiveContainer>
           </div>
         ) : (
-          <div className="p-4 rounded-2xl bg-[#07151D]/60 border border-[#28525B]/40 text-xs text-[#A8C5CA] text-center">
+          <div className="p-4 rounded-2xl bg-sr-canvas/60 border border-sr-line/40 text-xs text-sr-muted text-center">
             No {selectedMetric} entries recorded yet. Log your first measurement above to chart real progress.
           </div>
         )}
       </div>
 
       {/* SECTION E: PRIVATE WEEKLY PROGRESS PHOTOS */}
-      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-[#28525B] space-y-4">
+      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-sr-line space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <div className="text-[11px] font-mono uppercase tracking-wider text-[#28DACC] flex items-center gap-1.5">
+            <div className="text-[11px] font-mono uppercase tracking-wider text-sr-accent flex items-center gap-1.5">
               <Camera size={14} /> Private Weekly Progress Photos
             </div>
-            <h3 className="text-base font-bold text-[#F4F9FA] mt-0.5">
+            <h3 className="text-base font-bold text-sr-ink mt-0.5">
               Optional Visual Journal
             </h3>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#102831] border border-[#28525B] text-[10px] font-mono text-[#28DA8B]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sr-panel border border-sr-line text-[10px] font-mono text-[#28DA8B]">
             <Lock size={11} /> Private Storage (Owner Only)
           </span>
         </div>
 
-        <p className="text-[11px] text-[#A8C5CA] leading-relaxed">
+        <p className="text-[11px] text-sr-muted leading-relaxed">
           Progress photos are optional, stored privately inside your personal access-controlled bucket, and never shared publicly or altered by AI.
         </p>
 
@@ -360,7 +360,7 @@ export const BodyMeasurementsAndPhotos: React.FC<{
           <select
             value={photoAngle}
             onChange={(e) => setPhotoAngle(e.target.value as any)}
-            className="h-10 px-3 rounded-xl bg-[#07151D] border border-[#28525B] text-xs text-[#F4F9FA]"
+            className="h-10 px-3 rounded-xl bg-sr-canvas border border-sr-line text-xs text-sr-ink"
           >
             <option value="front">Front Angle</option>
             <option value="side">Side Angle</option>
@@ -370,16 +370,16 @@ export const BodyMeasurementsAndPhotos: React.FC<{
             type="date"
             value={photoDate}
             onChange={(e) => setPhotoDate(e.target.value)}
-            className="h-10 px-3 rounded-xl bg-[#07151D] border border-[#28525B] text-xs text-[#F4F9FA]"
+            className="h-10 px-3 rounded-xl bg-sr-canvas border border-sr-line text-xs text-sr-ink"
           />
           <input
             type="text"
             value={photoNote}
             onChange={(e) => setPhotoNote(e.target.value)}
             placeholder="Milestone note (optional)"
-            className="h-10 px-3 rounded-xl bg-[#07151D] border border-[#28525B] text-xs text-[#F4F9FA]"
+            className="h-10 px-3 rounded-xl bg-sr-canvas border border-sr-line text-xs text-sr-ink"
           />
-          <label className="h-10 px-4 rounded-xl bg-[#673DE6] text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer hover:opacity-90">
+          <label className="h-10 px-4 rounded-xl bg-sr-brand text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer hover:opacity-90">
             {uploadingPhoto ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />}
             <span>{uploadingPhoto ? "Uploading..." : "Upload Photo"}</span>
             <input
@@ -394,15 +394,15 @@ export const BodyMeasurementsAndPhotos: React.FC<{
 
         {/* Before / After Compare Panel */}
         {compareBefore && compareAfter && (
-          <div className="p-4 rounded-2xl bg-[#07151D] border border-[#28DACC]/40 space-y-3">
-            <div className="flex items-center justify-between text-xs font-semibold text-[#28DACC]">
+          <div className="p-4 rounded-2xl bg-sr-canvas border border-sr-accent/40 space-y-3">
+            <div className="flex items-center justify-between text-xs font-semibold text-sr-accent">
               <span className="flex items-center gap-1.5">
                 <GitCompare size={14} /> Side-by-Side Comparison
               </span>
               <button
                 type="button"
                 onClick={() => setCompareIds([null, null])}
-                className="text-[#A8C5CA] hover:text-white text-[11px]"
+                className="text-sr-muted hover:text-white text-[11px]"
               >
                 Clear Compare
               </button>
@@ -410,14 +410,14 @@ export const BodyMeasurementsAndPhotos: React.FC<{
             <div className="grid grid-cols-2 gap-3">
               {[compareBefore, compareAfter].map((item, idx) => (
                 <div key={item.id} className="space-y-1">
-                  <div className="text-[10px] font-mono text-[#A8C5CA]">
+                  <div className="text-[10px] font-mono text-sr-muted">
                     {idx === 0 ? "BEFORE" : "AFTER"} · {item.taken_at} ({item.angle})
                   </div>
                   {item.signedUrl && (
                     <img
                       src={item.signedUrl}
                       alt={item.angle}
-                      className="w-full h-56 object-cover rounded-xl border border-[#28525B]"
+                      className="w-full h-56 object-cover rounded-xl border border-sr-line"
                     />
                   )}
                 </div>
@@ -434,8 +434,8 @@ export const BodyMeasurementsAndPhotos: React.FC<{
               return (
                 <div
                   key={p.id}
-                  className={`rounded-2xl overflow-hidden border bg-[#07151D] ${
-                    isSelectedCompare ? "border-[#28DACC]" : "border-[#28525B]"
+                  className={`rounded-2xl overflow-hidden border bg-sr-canvas ${
+                    isSelectedCompare ? "border-sr-accent" : "border-sr-line"
                   }`}
                 >
                   {p.signedUrl ? (
@@ -445,16 +445,16 @@ export const BodyMeasurementsAndPhotos: React.FC<{
                       className="w-full h-40 object-cover"
                     />
                   ) : (
-                    <div className="w-full h-40 flex items-center justify-center text-xs text-[#A8C5CA]">
+                    <div className="w-full h-40 flex items-center justify-center text-xs text-sr-muted">
                       Signed URL unavailable
                     </div>
                   )}
                   <div className="p-2.5 space-y-1.5">
-                    <div className="flex items-center justify-between text-[10px] font-mono text-[#28DACC]">
+                    <div className="flex items-center justify-between text-[10px] font-mono text-sr-accent">
                       <span className="uppercase">{p.angle} · W{p.program_week || 1}</span>
-                      <span className="text-[#A8C5CA]">{p.taken_at}</span>
+                      <span className="text-sr-muted">{p.taken_at}</span>
                     </div>
-                    {p.note && <p className="text-[11px] text-[#F4F9FA] truncate">{p.note}</p>}
+                    {p.note && <p className="text-[11px] text-sr-ink truncate">{p.note}</p>}
                     <div className="flex items-center justify-between pt-1">
                       <button
                         type="button"
@@ -463,7 +463,7 @@ export const BodyMeasurementsAndPhotos: React.FC<{
                             !prev[0] ? [p.id, prev[1]] : !prev[1] ? [prev[0], p.id] : [p.id, null]
                           )
                         }
-                        className="text-[10px] font-semibold text-[#28DACC] hover:underline"
+                        className="text-[10px] font-semibold text-sr-accent hover:underline"
                       >
                         {isSelectedCompare ? "Selected" : "Compare"}
                       </button>
@@ -482,7 +482,7 @@ export const BodyMeasurementsAndPhotos: React.FC<{
             })}
           </div>
         ) : (
-          <div className="p-4 rounded-2xl bg-[#07151D]/60 border border-[#28525B]/40 text-xs text-[#A8C5CA] text-center">
+          <div className="p-4 rounded-2xl bg-sr-canvas/60 border border-sr-line/40 text-xs text-sr-muted text-center">
             No progress photos uploaded yet.
           </div>
         )}

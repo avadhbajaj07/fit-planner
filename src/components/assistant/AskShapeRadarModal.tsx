@@ -98,14 +98,14 @@ export function AskShapeRadarModal({
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-white/10">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#673DE6]/20 border border-[#673DE6]/40 flex items-center justify-center text-[#A592FF]">
+            <div className="w-8 h-8 rounded-xl bg-sr-brand/20 border border-sr-brand/40 flex items-center justify-center text-sr-accent">
               <Sparkles size={16} />
             </div>
             <div>
               <h2 className="text-base font-bold text-white tracking-tight">
                 Ask Shape Radar
               </h2>
-              <p className="text-[11px] text-[#A8A5B5]">
+              <p className="text-[11px] text-sr-muted">
                 Evidence-based training &amp; nutrition answers
               </p>
             </div>
@@ -114,7 +114,7 @@ export function AskShapeRadarModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-[#A8A5B5] hover:text-white transition-colors"
+            className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-sr-muted hover:text-white transition-colors"
             aria-label="Close dialog"
           >
             <X size={16} />
@@ -126,7 +126,7 @@ export function AskShapeRadarModal({
           <div className="relative flex items-center">
             <Search
               size={18}
-              className="absolute left-4 text-[#A8A5B5] pointer-events-none"
+              className="absolute left-4 text-sr-muted pointer-events-none"
             />
             <input
               ref={inputRef}
@@ -135,13 +135,13 @@ export function AskShapeRadarModal({
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Type the workout or goal you want..."
-              className="w-full h-12 pl-11 pr-24 rounded-2xl bg-[#1F1A2B] border border-white/10 text-sm text-white placeholder:text-[#A8A5B5]/60 outline-none focus:border-[#673DE6] transition-colors"
+              className="w-full h-12 pl-11 pr-24 rounded-2xl bg-sr-panel border border-white/10 text-sm text-white placeholder:text-sr-muted/60 outline-none focus:border-sr-brand transition-colors"
             />
             <button
               type="button"
               onClick={() => handleAsk()}
               disabled={loading || !query.trim()}
-              className="absolute right-2 px-3.5 py-1.5 rounded-xl bg-[#673DE6] text-white text-xs font-bold flex items-center gap-1.5 shadow-md hover:bg-[#784BF0] disabled:opacity-40 transition-all active:scale-95"
+              className="absolute right-2 px-3.5 py-1.5 rounded-xl bg-sr-brand text-white text-xs font-bold flex items-center gap-1.5 shadow-md hover:bg-sr-brand disabled:opacity-40 transition-all active:scale-95"
             >
               {loading ? (
                 <Loader2 size={13} className="animate-spin" />
@@ -168,9 +168,9 @@ export function AskShapeRadarModal({
                   setQuery(item.q);
                   handleAsk(item.q);
                 }}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/5 text-[11px] text-[#A8A5B5] hover:text-white transition-colors"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/5 text-[11px] text-sr-muted hover:text-white transition-colors"
               >
-                <item.icon size={11} className="text-[#A592FF]" />
+                <item.icon size={11} className="text-sr-accent" />
                 <span>{item.label}</span>
               </button>
             ))}
@@ -181,8 +181,8 @@ export function AskShapeRadarModal({
         <div className="p-5 overflow-y-auto space-y-4">
           {loading && (
             <div className="py-12 flex flex-col items-center justify-center text-center space-y-3">
-              <Loader2 size={28} className="animate-spin text-[#673DE6]" />
-              <p className="text-xs text-[#A8A5B5]">
+              <Loader2 size={28} className="animate-spin text-sr-brand" />
+              <p className="text-xs text-sr-muted">
                 Synthesizing evidence-based athletic recommendations...
               </p>
             </div>
@@ -198,13 +198,13 @@ export function AskShapeRadarModal({
           {!loading && !error && result && (
             <div className="space-y-4 animate-in fade-in duration-300">
               <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-[#A592FF] font-bold">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-sr-accent font-bold">
                   Sports-Science Recommendation
                 </span>
                 <h3 className="text-base font-bold text-white">
                   {result.headline}
                 </h3>
-                <p className="text-xs text-[#A8A5B5] leading-relaxed">
+                <p className="text-xs text-sr-muted leading-relaxed">
                   {result.answer}
                 </p>
               </div>
@@ -216,10 +216,10 @@ export function AskShapeRadarModal({
                     className="p-3 rounded-xl bg-[#0C0912] border border-white/5 space-y-1"
                   >
                     <div className="text-[11px] font-bold text-white flex items-center gap-1.5">
-                      <CheckCircle2 size={12} className="text-[#28DACC]" />
+                      <CheckCircle2 size={12} className="text-sr-accent" />
                       <span>{pillar.title}</span>
                     </div>
-                    <p className="text-[10px] text-[#A8A5B5] leading-tight">
+                    <p className="text-[10px] text-sr-muted leading-tight">
                       {pillar.detail}
                     </p>
                   </div>
@@ -230,7 +230,7 @@ export function AskShapeRadarModal({
                 <Link
                   href={result.suggestedAction.href}
                   onClick={onClose}
-                  className="w-full py-3 rounded-xl bg-[#673DE6] text-white text-xs font-bold flex items-center justify-center gap-2 hover:bg-[#784BF0] transition-colors shadow-lg active:scale-98"
+                  className="w-full py-3 rounded-xl bg-sr-brand text-white text-xs font-bold flex items-center justify-center gap-2 hover:bg-sr-brand transition-colors shadow-lg active:scale-98"
                 >
                   <span>{result.suggestedAction.label}</span>
                   <ArrowRight size={14} />
@@ -241,11 +241,11 @@ export function AskShapeRadarModal({
 
           {!loading && !error && !result && (
             <div className="py-8 text-center space-y-2">
-              <div className="w-10 h-10 rounded-2xl bg-white/5 flex items-center justify-center text-[#A8A5B5] mx-auto">
+              <div className="w-10 h-10 rounded-2xl bg-white/5 flex items-center justify-center text-sr-muted mx-auto">
                 <Sparkles size={18} />
               </div>
               <h4 className="text-sm font-bold text-white">Ready for your query</h4>
-              <p className="text-xs text-[#A8A5B5] max-w-sm mx-auto">
+              <p className="text-xs text-sr-muted max-w-sm mx-auto">
                 Ask about specific rep ranges, deload timing, macro breakdowns, or tailored exercise substitutions.
               </p>
             </div>

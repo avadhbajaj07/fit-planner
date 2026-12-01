@@ -85,7 +85,7 @@ export function MobileDrawer({ isOpen, onClose, onOpenProfile }: MobileDrawerPro
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-[11px] font-bold tracking-wider uppercase flex items-center gap-1.5 text-white/90">
-                    <Sparkles size={12} className="text-[#A592FF]" />
+                    <Sparkles size={12} className="text-sr-accent" />
                     <span>SALE OF THE YEAR</span>
                   </div>
                   <div className="text-sm font-medium text-white/90 mt-0.5">Grab your deals</div>

@@ -15,7 +15,7 @@ export function LanguageModal() {
       <div className="w-full max-w-sm rounded-3xl bg-[#121218] dark:bg-[#121218] light:bg-[#FFFFFF] text-white light:text-[#0F172A] border border-white/10 light:border-gray-200 shadow-2xl p-5 select-none">
         <div className="flex items-center justify-between pb-3 border-b border-white/10 light:border-gray-100">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-[#28DACC]/15 text-[#28DACC] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-sr-accent/15 text-sr-accent flex items-center justify-center">
               <Globe size={18} />
             </div>
             <div>
@@ -44,7 +44,7 @@ export function LanguageModal() {
                 onClick={() => setLanguage(lang)}
                 className={`w-full flex items-center justify-between p-2.5 rounded-2xl text-xs transition-all ${
                   isSelected
-                    ? "bg-[#28DACC]/15 text-[#28DACC] font-bold border border-[#28DACC]/40"
+                    ? "bg-sr-accent/15 text-sr-accent font-bold border border-sr-accent/40"
                     : "hover:bg-white/5 light:hover:bg-gray-100 text-[#E0E0E0] light:text-gray-700"
                 }`}
               >
@@ -60,7 +60,7 @@ export function LanguageModal() {
                   </div>
                 </div>
                 {isSelected && (
-                  <div className="w-5 h-5 rounded-full bg-[#28DACC] text-black flex items-center justify-center font-bold">
+                  <div className="w-5 h-5 rounded-full bg-sr-accent text-black flex items-center justify-center font-bold">
                     <Check size={12} strokeWidth={3} />
                   </div>
                 )}

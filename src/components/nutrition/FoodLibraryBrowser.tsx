@@ -31,23 +31,23 @@ export const FoodLibraryBrowser: React.FC<FoodLibraryBrowserProps> = ({ onSelect
 
   return (
     <div className="space-y-4">
-      <div className="p-3.5 rounded-2xl bg-[#102831] border border-[#28525B] flex items-start gap-2.5 text-xs text-[#A8C5CA]">
-        <Info size={16} className="text-[#28DACC] shrink-0 mt-0.5" />
+      <div className="p-3.5 rounded-2xl bg-sr-panel border border-sr-line flex items-start gap-2.5 text-xs text-sr-muted">
+        <Info size={16} className="text-sr-accent shrink-0 mt-0.5" />
         <span>
-          <strong className="text-[#F4F9FA]">General Recipe &amp; Food Library:</strong> Browse verified nutritional profiles and allergen tags. Browsing general foods here is distinct from professionally approved clinical nutrition plans.
+          <strong className="text-sr-ink">General Recipe &amp; Food Library:</strong> Browse verified nutritional profiles and allergen tags. Browsing general foods here is distinct from professionally approved clinical nutrition plans.
         </span>
       </div>
 
       {/* Search & Filter Controls */}
-      <div className="ios-glass-card rounded-3xl p-4 border border-[#28525B] space-y-3">
+      <div className="ios-glass-card rounded-3xl p-4 border border-sr-line space-y-3">
         <div className="relative">
-          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A8C5CA]" />
+          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sr-muted" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search European recipes or ingredients (e.g. salmon, skyr, chickpeas)..."
-            className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#07151D] border border-[#28525B] text-xs text-[#F4F9FA] focus:border-[#28DACC] focus:outline-none"
+            className="w-full h-11 pl-10 pr-4 rounded-xl bg-sr-canvas border border-sr-line text-xs text-sr-ink focus:border-sr-accent focus:outline-none"
           />
         </div>
 
@@ -55,7 +55,7 @@ export const FoodLibraryBrowser: React.FC<FoodLibraryBrowserProps> = ({ onSelect
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value as any)}
-            className="h-9 px-3 rounded-xl bg-[#07151D] border border-[#28525B] text-[#F4F9FA]"
+            className="h-9 px-3 rounded-xl bg-sr-canvas border border-sr-line text-sr-ink"
           >
             <option value="all">All Categories</option>
             <option value="breakfast">Breakfast</option>
@@ -67,7 +67,7 @@ export const FoodLibraryBrowser: React.FC<FoodLibraryBrowserProps> = ({ onSelect
           <select
             value={dietFilter}
             onChange={(e) => setDietFilter(e.target.value as any)}
-            className="h-9 px-3 rounded-xl bg-[#07151D] border border-[#28525B] text-[#F4F9FA]"
+            className="h-9 px-3 rounded-xl bg-sr-canvas border border-sr-line text-sr-ink"
           >
             <option value="all">All Diets</option>
             <option value="flexible">Flexible</option>
@@ -79,7 +79,7 @@ export const FoodLibraryBrowser: React.FC<FoodLibraryBrowserProps> = ({ onSelect
           <select
             value={excludeAllergen}
             onChange={(e) => setExcludeAllergen(e.target.value as any)}
-            className="h-9 px-3 rounded-xl bg-[#07151D] border border-[#28525B] text-[#F4F9FA]"
+            className="h-9 px-3 rounded-xl bg-sr-canvas border border-sr-line text-sr-ink"
           >
             <option value="none">No Extra Allergen Exclusion</option>
             <option value="dairy">Dairy-Free Only</option>
@@ -93,7 +93,7 @@ export const FoodLibraryBrowser: React.FC<FoodLibraryBrowserProps> = ({ onSelect
       </div>
 
       {/* Results Grid */}
-      <div className="text-xs font-mono text-[#A8C5CA] px-1">
+      <div className="text-xs font-mono text-sr-muted px-1">
         Showing {filteredMeals.length} of {MEAL_DATABASE.length} foods &amp; recipes
       </div>
 
@@ -104,25 +104,25 @@ export const FoodLibraryBrowser: React.FC<FoodLibraryBrowserProps> = ({ onSelect
               key={meal.id}
               type="button"
               onClick={() => onSelectRecipe(meal)}
-              className="text-left ios-glass-card rounded-3xl p-4 border border-[#28525B] hover:border-[#28DACC]/70 transition-all space-y-3 flex flex-col justify-between"
+              className="text-left ios-glass-card rounded-3xl p-4 border border-sr-line hover:border-sr-accent/70 transition-all space-y-3 flex flex-col justify-between"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-[10px] font-mono">
-                  <span className="uppercase px-2 py-0.5 rounded-full bg-[#28DACC]/15 text-[#28DACC]">
+                  <span className="uppercase px-2 py-0.5 rounded-full bg-sr-accent/15 text-sr-accent">
                     {meal.category}
                   </span>
-                  <span className="text-[#A8C5CA] flex items-center gap-1">
+                  <span className="text-sr-muted flex items-center gap-1">
                     <Clock size={11} /> {meal.prepTimeMinutes} min
                   </span>
                 </div>
-                <h4 className="text-sm font-bold text-[#F4F9FA]">{meal.name}</h4>
-                <p className="text-xs text-[#A8C5CA] line-clamp-2">{meal.description}</p>
+                <h4 className="text-sm font-bold text-sr-ink">{meal.name}</h4>
+                <p className="text-xs text-sr-muted line-clamp-2">{meal.description}</p>
               </div>
 
-              <div className="space-y-2 pt-2 border-t border-[#28525B]/40 w-full">
+              <div className="space-y-2 pt-2 border-t border-sr-line/40 w-full">
                 <div className="flex items-center justify-between text-[11px] font-mono">
-                  <span className="text-[#F4F9FA] font-bold">{meal.calories} kcal / serving</span>
-                  <span className="text-[#28DACC]">
+                  <span className="text-sr-ink font-bold">{meal.calories} kcal / serving</span>
+                  <span className="text-sr-accent">
                     {meal.proteinG}g P · {meal.carbsG}g C · {meal.fatG}g F
                   </span>
                 </div>
@@ -147,8 +147,8 @@ export const FoodLibraryBrowser: React.FC<FoodLibraryBrowserProps> = ({ onSelect
           ))}
         </div>
       ) : (
-        <div className="p-8 rounded-3xl bg-[#102831] border border-[#28525B] text-center text-xs text-[#A8C5CA]">
-          <UtensilsCrossed size={24} className="mx-auto mb-2 text-[#28DACC]" />
+        <div className="p-8 rounded-3xl bg-sr-panel border border-sr-line text-center text-xs text-sr-muted">
+          <UtensilsCrossed size={24} className="mx-auto mb-2 text-sr-accent" />
           No recipes matched your search &amp; allergen filters. Try clearing one filter.
         </div>
       )}

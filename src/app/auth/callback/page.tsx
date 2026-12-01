@@ -178,15 +178,15 @@ function CallbackHandler() {
   }, [router, searchParams]);
 
   return (
-    <div className="min-h-[100dvh] bg-[#07151D] text-[#F4F9FA] flex flex-col items-center justify-center p-4">
-      <div className="max-w-md w-full p-8 rounded-3xl bg-[#102831]/80 border border-[#28525B]/40 shadow-2xl text-center">
+    <div className="min-h-[100dvh] bg-sr-canvas text-sr-ink flex flex-col items-center justify-center p-4">
+      <div className="max-w-md w-full p-8 rounded-3xl bg-sr-panel/80 border border-sr-line/40 shadow-2xl text-center">
         {status === "processing" && (
           <div className="space-y-4">
-            <div className="w-14 h-14 rounded-2xl bg-[#28DACC]/10 border border-[#28DACC]/30 flex items-center justify-center text-[#28DACC] mx-auto animate-pulse">
-              <div className="w-6 h-6 border-2 border-[#28DACC]/30 border-t-[#28DACC] rounded-full animate-spin" />
+            <div className="w-14 h-14 rounded-2xl bg-sr-accent/10 border border-sr-accent/30 flex items-center justify-center text-sr-accent mx-auto animate-pulse">
+              <div className="w-6 h-6 border-2 border-sr-accent/30 border-t-[#28DACC] rounded-full animate-spin" />
             </div>
-            <h1 className="text-xl font-bold text-[#F4F9FA]">Securing Your Session</h1>
-            <p className="text-xs text-[#A8C5CA] leading-relaxed">
+            <h1 className="text-xl font-bold text-sr-ink">Securing Your Session</h1>
+            <p className="text-xs text-sr-muted leading-relaxed">
               Verifying your credentials and preparing your ShapeRadar dashboard...
             </p>
           </div>
@@ -194,11 +194,11 @@ function CallbackHandler() {
 
         {status === "success" && (
           <div className="space-y-4">
-            <div className="w-14 h-14 rounded-2xl bg-[#28DACC]/20 border border-[#28DACC]/50 flex items-center justify-center text-[#28DACC] mx-auto">
+            <div className="w-14 h-14 rounded-2xl bg-sr-accent/20 border border-sr-accent/50 flex items-center justify-center text-sr-accent mx-auto">
               <ShieldCheck size={28} />
             </div>
-            <h1 className="text-xl font-bold text-[#F4F9FA]">Authenticated Successfully</h1>
-            <p className="text-xs text-[#A8C5CA]">
+            <h1 className="text-xl font-bold text-sr-ink">Authenticated Successfully</h1>
+            <p className="text-xs text-sr-muted">
               Redirecting you to your training program...
             </p>
           </div>
@@ -209,14 +209,14 @@ function CallbackHandler() {
             <div className="w-14 h-14 rounded-2xl bg-[#FF5C5C]/15 border border-[#FF5C5C]/40 flex items-center justify-center text-[#FF5C5C] mx-auto">
               <AlertCircle size={28} />
             </div>
-            <h1 className="text-xl font-bold text-[#F4F9FA]">Authentication Failed</h1>
+            <h1 className="text-xl font-bold text-sr-ink">Authentication Failed</h1>
             <p className="text-xs text-[#FF5C5C] leading-relaxed">
               {errorMessage || "Unable to complete sign-in."}
             </p>
             <div className="pt-2">
               <Link
                 href="/auth/login"
-                className="w-full h-11 rounded-xl bg-[#28DACC] text-[#07151D] font-bold text-xs flex items-center justify-center gap-2 hover:bg-[#41E9DC] transition-all"
+                className="w-full h-11 rounded-xl bg-sr-accent text-sr-canvas font-bold text-xs flex items-center justify-center gap-2 hover:bg-sr-accent-hover transition-all"
               >
                 <span>Return to Login</span>
                 <ArrowRight size={15} />
@@ -233,8 +233,8 @@ export default function AuthCallbackPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-[100dvh] bg-[#07151D] text-[#F4F9FA] flex items-center justify-center p-4">
-          <div className="w-8 h-8 border-2 border-[#28DACC]/30 border-t-[#28DACC] rounded-full animate-spin" />
+        <div className="min-h-[100dvh] bg-sr-canvas text-sr-ink flex items-center justify-center p-4">
+          <div className="w-8 h-8 border-2 border-sr-accent/30 border-t-[#28DACC] rounded-full animate-spin" />
         </div>
       }
     >

@@ -39,7 +39,7 @@ export const IosTabBar: React.FC = () => {
       {!isDashboard && (
         <nav
           aria-label="Mobile Navigation"
-          className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#07151D]/95 backdrop-blur-2xl border-t border-[#28525B]/50 pb-[max(env(safe-area-inset-bottom,0px),6px)] pt-1 shadow-[0_-8px_24px_rgba(0,0,0,0.6)]"
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-sr-canvas/95 backdrop-blur-2xl border-t border-sr-line/50 pb-[max(env(safe-area-inset-bottom,0px),6px)] pt-1 shadow-[0_-8px_24px_rgba(0,0,0,0.6)]"
         >
           <div className="h-[50px] flex items-center justify-around px-2 max-w-md mx-auto">
             {tabs.map((tab) => {
@@ -50,8 +50,9 @@ export const IosTabBar: React.FC = () => {
                 <Link
                   key={tab.name}
                   href={tab.href}
-                  className={`flex-1 flex flex-col items-center justify-center py-1 transition-colors select-none ${
-                    isActive ? "text-[#28DACC]" : "text-[#8E8E93] hover:text-white"
+                  aria-current={isActive ? "page" : undefined}
+                  className={`min-w-0 min-h-11 flex-1 flex flex-col items-center justify-center rounded-lg py-1 transition-colors select-none ${
+                    isActive ? "bg-sr-raised text-sr-accent" : "text-[#8E8E93] hover:text-white"
                   }`}
                 >
                   <Icon
@@ -61,7 +62,7 @@ export const IosTabBar: React.FC = () => {
                     }`}
                   />
                   <span
-                    className={`text-[10px] mt-0.5 tracking-tight ${
+                    className={`text-[11px] mt-0.5 tracking-tight ${
                       isActive ? "font-semibold" : "font-normal"
                     }`}
                   >
@@ -77,14 +78,14 @@ export const IosTabBar: React.FC = () => {
       {/* DESKTOP SIDEBAR (Large Screens) */}
       <aside className="hidden lg:flex flex-col w-64 bg-[#0A0A0A] backdrop-blur-xl border-r border-[#1F1F1F] p-6 min-h-screen shrink-0">
         <div className="flex items-center gap-2.5 mb-6">
-          <div className="w-9 h-9 rounded-xl bg-[#121212] border border-[#28DACC]/40 flex items-center justify-center text-[#28DACC] font-bold">
+          <div className="w-9 h-9 rounded-xl bg-[#121212] border border-sr-accent/40 flex items-center justify-center text-sr-accent font-bold">
             <Dumbbell size={20} />
           </div>
           <div>
             <div className="text-sm font-bold tracking-tight text-white">
               SHAPE RADAR
             </div>
-            <div className="text-[10px] font-mono text-[#28DACC] tracking-widest uppercase">
+            <div className="text-[10px] font-mono text-sr-accent tracking-widest uppercase">
               Member Platform
             </div>
           </div>
@@ -94,7 +95,7 @@ export const IosTabBar: React.FC = () => {
         {user && (
           <Link
             href="/app/profile"
-            className="mb-6 p-3 rounded-2xl bg-[#102831]/60 border border-[#28525B]/50 hover:border-[#28DACC]/50 transition-colors flex items-center gap-3"
+            className="mb-6 p-3 rounded-2xl bg-sr-panel/60 border border-sr-line/50 hover:border-sr-accent/50 transition-colors flex items-center gap-3"
           >
             <MemberAvatar
               fullName={user.fullName}
@@ -104,10 +105,10 @@ export const IosTabBar: React.FC = () => {
               textClass="text-xs"
             />
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-bold text-[#F4F9FA] truncate">
+              <div className="text-xs font-bold text-sr-ink truncate">
                 Welcome back, {firstName}
               </div>
-              <div className="text-[10px] font-mono text-[#28DACC] truncate">
+              <div className="text-[10px] font-mono text-sr-accent truncate">
                 {user.membershipStatus === "active" ? "Active Member" : "Free Member"}
               </div>
             </div>
@@ -125,11 +126,11 @@ export const IosTabBar: React.FC = () => {
                 href={tab.href}
                 className={`flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all ${
                   isActive
-                    ? "bg-[#142D35] text-[#28DACC] border border-[#28DACC]/30 shadow-[0_0_15px_rgba(40,218,204,0.12)] font-semibold"
-                    : "text-[#A8C5CA] hover:text-[#F4F9FA] hover:bg-[#142D35]/50"
+                    ? "bg-sr-raised text-sr-accent border border-sr-accent/30 shadow-[0_0_15px_rgba(40,218,204,0.12)] font-semibold"
+                    : "text-sr-muted hover:text-sr-ink hover:bg-sr-raised/50"
                 }`}
               >
-                <Icon size={18} className={isActive ? "text-[#28DACC]" : ""} />
+                <Icon size={18} className={isActive ? "bg-sr-raised text-sr-accent" : ""} />
                 <span>{tab.name}</span>
               </Link>
             );
@@ -140,8 +141,8 @@ export const IosTabBar: React.FC = () => {
               href="/app/referrals"
               className={`flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all ${
                 pathname.startsWith("/app/referrals")
-                  ? "bg-[#142D35] text-[#28DACC] border border-[#28DACC]/30 font-semibold"
-                  : "text-[#A8C5CA] hover:text-[#F4F9FA] hover:bg-[#142D35]/50"
+                  ? "bg-sr-raised text-sr-accent border border-sr-accent/30 font-semibold"
+                  : "text-sr-muted hover:text-sr-ink hover:bg-sr-raised/50"
               }`}
             >
               <Gift size={18} />
@@ -152,8 +153,8 @@ export const IosTabBar: React.FC = () => {
               href="/app/notifications"
               className={`flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all ${
                 pathname.startsWith("/app/notifications")
-                  ? "bg-[#142D35] text-[#28DACC] border border-[#28DACC]/30 font-semibold"
-                  : "text-[#A8C5CA] hover:text-[#F4F9FA] hover:bg-[#142D35]/50"
+                  ? "bg-sr-raised text-sr-accent border border-sr-accent/30 font-semibold"
+                  : "text-sr-muted hover:text-sr-ink hover:bg-sr-raised/50"
               }`}
             >
               <Bell size={18} />
@@ -165,8 +166,8 @@ export const IosTabBar: React.FC = () => {
                 href="/app/coach"
                 className={`flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all ${
                   pathname.startsWith("/app/coach")
-                    ? "bg-[#673DE6]/20 text-[#A592FF] border border-[#673DE6]/40 font-semibold"
-                    : "text-[#A8C5CA] hover:text-[#F4F9FA] hover:bg-[#142D35]/50"
+                    ? "bg-sr-brand/20 text-sr-accent border border-sr-brand/40 font-semibold"
+                    : "text-sr-muted hover:text-sr-ink hover:bg-sr-raised/50"
                 }`}
               >
                 <ShieldAlert size={18} />
@@ -176,9 +177,9 @@ export const IosTabBar: React.FC = () => {
           </div>
         </nav>
 
-        <div className="pt-4 border-t border-[#28525B]/40">
-          <div className="p-3 rounded-2xl bg-[#142D35] border border-[#28525B]/50">
-            <div className="text-[10px] font-mono uppercase text-[#A8C5CA]">Membership</div>
+        <div className="pt-4 border-t border-sr-line/40">
+          <div className="p-3 rounded-2xl bg-sr-raised border border-sr-line/50">
+            <div className="text-[10px] font-mono uppercase text-sr-muted">Membership</div>
             <Link
               href="/membership"
               className="text-xs font-semibold text-[#28DA8B] mt-0.5 flex items-center gap-1.5 hover:underline"

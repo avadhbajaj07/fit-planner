@@ -23,17 +23,17 @@ export const WeeklyRingStrip: React.FC<WeeklyRingStripProps> = ({
   selectedIndex = 0
 }) => {
   return (
-    <div className="w-full bg-[#102831] border border-[#28525B]/70 rounded-3xl p-4 md:p-5">
+    <div className="w-full bg-sr-panel border border-sr-line/70 rounded-3xl p-4 md:p-5">
       <div className="flex items-center justify-between mb-3.5 px-1">
         <div>
-          <span className="text-[11px] uppercase font-mono tracking-wider text-[#A8C5CA]">
+          <span className="text-[11px] uppercase font-mono tracking-wider text-sr-muted">
             Activity Rings
           </span>
-          <h4 className="text-sm font-bold text-[#F4F9FA]">This Week&apos;s Rings</h4>
+          <h4 className="text-sm font-bold text-sr-ink">This Week&apos;s Rings</h4>
         </div>
         <div className="text-right">
-          <span className="text-[11px] text-[#A8C5CA]">Completed</span>
-          <div className="text-xs font-bold num-mono text-[#28DACC]">
+          <span className="text-[11px] text-sr-muted">Completed</span>
+          <div className="text-xs font-bold num-mono text-sr-accent">
             {days.filter((d) => d.isCompleted).length} / {days.filter((d) => d.isScheduled).length} Sessions
           </div>
         </div>
@@ -53,15 +53,15 @@ export const WeeklyRingStrip: React.FC<WeeklyRingStripProps> = ({
               onClick={() => onSelectDay && onSelectDay(idx)}
               className={`flex flex-col items-center p-1.5 md:p-2 rounded-2xl cursor-pointer transition-all ${
                 isSelected
-                  ? "bg-[#142D35] border border-[#28DACC]/50 shadow-[0_0_12px_rgba(40,218,204,0.15)]"
-                  : "hover:bg-[#142D35]/50 border border-transparent"
+                  ? "bg-sr-raised border border-sr-accent/50 shadow-[0_0_12px_rgba(40,218,204,0.15)]"
+                  : "hover:bg-sr-raised/50 border border-transparent"
               }`}
             >
               <span
                 className={`text-[10px] uppercase font-mono mb-1.5 ${
                   day.isToday
-                    ? "text-[#28DACC] font-bold"
-                    : "text-[#A8C5CA]"
+                    ? "text-sr-accent font-bold"
+                    : "text-sr-muted"
                 }`}
               >
                 {day.shortName}
@@ -108,15 +108,15 @@ export const WeeklyRingStrip: React.FC<WeeklyRingStripProps> = ({
                 {/* Inner status icon or dot */}
                 <div className="absolute inset-0 flex items-center justify-center">
                   {day.isCompleted ? (
-                    <span className="text-xs text-[#28DACC] font-bold">✓</span>
+                    <span className="text-xs text-sr-accent font-bold">✓</span>
                   ) : day.isScheduled ? (
                     <span
                       className={`w-2 h-2 rounded-full ${
-                        day.isToday ? "bg-[#28DACC] animate-ping" : "bg-[#28525B]"
+                        day.isToday ? "bg-sr-accent animate-ping" : "bg-sr-line"
                       }`}
                     />
                   ) : (
-                    <span className="text-[10px] text-[#A8C5CA]/40 font-mono">–</span>
+                    <span className="text-[10px] text-sr-muted/40 font-mono">–</span>
                   )}
                 </div>
               </div>
@@ -124,10 +124,10 @@ export const WeeklyRingStrip: React.FC<WeeklyRingStripProps> = ({
               <span
                 className={`text-[10px] mt-1.5 num-mono font-medium ${
                   day.isCompleted
-                    ? "text-[#28DACC]"
+                    ? "text-sr-accent"
                     : day.isScheduled
-                    ? "text-[#F4F9FA]"
-                    : "text-[#A8C5CA]/40"
+                    ? "text-sr-ink"
+                    : "text-sr-muted/40"
                 }`}
               >
                 {day.isCompleted ? "Done" : day.isScheduled ? "Plan" : "Rest"}

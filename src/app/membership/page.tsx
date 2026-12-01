@@ -7,7 +7,6 @@ import {
   ShieldCheck,
   Check,
   Sparkles,
-  AlertTriangle,
   ChevronLeft,
   ArrowRight,
   Lock,
@@ -97,32 +96,33 @@ export default function MembershipPage() {
     }
   };
 
+  const selectedPlan = DEFAULT_MEMBERSHIP_PLANS.find((plan) => plan.id === selectedPlanId)!;
   const isExpiringSoon = subRecord?.status === "active" && daysRemaining !== null && daysRemaining <= 7;
 
   return (
-    <div className="min-h-screen bg-[#07151D] text-[#F4F9FA] flex flex-col justify-between p-4 md:p-8">
-      <header className="pt-safe max-w-4xl mx-auto w-full flex items-center justify-between pb-4 border-b border-[#28525B]/40">
+    <div className="min-h-screen bg-sr-canvas text-sr-ink flex flex-col justify-between p-4 md:p-8">
+      <header className="pt-safe max-w-4xl mx-auto w-full flex items-center justify-between pb-4 border-b border-sr-line/40">
         <Link
           href="/app/profile"
-          className="inline-flex items-center gap-1 text-sm font-medium text-[#28DACC] active:opacity-70"
+          className="inline-flex items-center gap-1 text-sm font-medium text-sr-accent active:opacity-70"
         >
           <ChevronLeft size={20} />
           <span>Profile</span>
         </Link>
-        <span className="text-[11px] font-mono tracking-widest uppercase text-[#A8C5CA]">
-          MEMBERSHIP &amp; LIFECYCLE
+        <span className="text-[11px] font-mono tracking-widest uppercase text-sr-muted">
+          Membership
         </span>
         <div className="w-16" />
       </header>
 
-      <main className="max-w-4xl w-full mx-auto my-auto py-6 space-y-6">
+      <main className="max-w-4xl w-full mx-auto py-6 space-y-6">
         {/* CURRENT MEMBERSHIP STATUS BANNER */}
         {user && (
-          <div className="p-4 rounded-2xl bg-[#102831] border border-[#28525B] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-4 rounded-2xl bg-sr-panel border border-sr-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <Calendar size={14} className="text-[#28DACC]" />
-                <span className="text-xs font-bold text-[#F4F9FA]">
+                <Calendar size={14} className="text-sr-accent" />
+                <span className="text-xs font-bold text-sr-ink">
                   Status:{" "}
                   {user.membershipStatus === "active"
                     ? subRecord?.is_sandbox
@@ -136,7 +136,7 @@ export default function MembershipPage() {
                 </span>
               </div>
               {subRecord && (
-                <p className="text-[11px] text-[#A8C5CA]">
+                <p className="text-[11px] text-sr-muted">
                   Term: {subRecord.tier_months}-Month · Start:{" "}
                   {subRecord.current_period_start
                     ? new Date(subRecord.current_period_start).toLocaleDateString("en-GB")
@@ -158,7 +158,7 @@ export default function MembershipPage() {
             {user.membershipStatus === "active" && subRecord?.is_sandbox && (
               <Link
                 href="/membership/sandbox-checkout?action=manage"
-                className="px-3.5 py-2 rounded-xl bg-[#07151D] border border-[#28525B] text-xs font-semibold text-[#28DACC] shrink-0"
+                className="px-3.5 py-2 rounded-xl bg-sr-canvas border border-sr-line text-xs font-semibold text-sr-accent shrink-0"
               >
                 Manage Test Plan
               </Link>
@@ -167,27 +167,27 @@ export default function MembershipPage() {
         )}
 
         <div className="text-center max-w-xl mx-auto">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#28DACC]/15 text-[#28DACC] border border-[#28DACC]/30 text-xs font-semibold mb-3">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sr-accent/15 text-sr-accent border border-sr-accent/30 text-xs font-semibold mb-3">
             <Sparkles size={14} />
             <span>Select Your Training Horizon</span>
           </div>
-          <h1 className="text-3xl md:text-4xl font-extrabold text-[#F4F9FA] tracking-tight">
+          <h1 className="text-3xl md:text-4xl font-extrabold text-sr-ink tracking-tight">
             Unlock Complete Progression
           </h1>
-          <p className="text-xs text-[#A8C5CA] mt-2 leading-relaxed">
+          <p className="text-xs text-sr-muted mt-2 leading-relaxed">
             Program progression and membership duration are tracked independently—your logged history is never deleted if a membership expires.
           </p>
 
-          <div className="mt-5 inline-flex p-1 rounded-2xl bg-[#102831] border border-[#28525B]">
+          <div className="mt-5 inline-flex p-1 rounded-2xl bg-sr-panel border border-sr-line">
             {(["EUR", "CHF", "USD"] as CurrencyCode[]).map((cur) => (
               <button
                 key={cur}
                 type="button"
                 onClick={() => setSelectedCurrency(cur)}
-                className={`px-4 py-1.5 rounded-xl text-xs font-mono font-semibold transition-all ${
+                className={`px-4 min-h-11 rounded-xl text-xs font-mono font-semibold transition-all ${
                   selectedCurrency === cur
-                    ? "bg-[#28DACC] text-[#07151D] shadow-[0_0_10px_rgba(40,218,204,0.3)]"
-                    : "text-[#A8C5CA] hover:text-[#F4F9FA]"
+                    ? "bg-sr-accent text-sr-canvas shadow-[0_0_10px_rgba(40,218,204,0.3)]"
+                    : "text-sr-muted hover:text-sr-ink"
                 }`}
               >
                 {cur}
@@ -197,12 +197,12 @@ export default function MembershipPage() {
         </div>
 
         {/* 30-Day Money Back Guarantee Banner */}
-        <div className="p-4 rounded-2xl bg-[#102831] border border-[#28DACC]/30 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+        <div className="p-4 rounded-2xl bg-sr-panel border border-sr-accent/30 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
           <div className="flex items-center gap-3">
-            <ShieldCheck size={20} className="text-[#28DACC] shrink-0" />
-            <div className="text-xs text-[#A8C5CA]">
-              <strong className="text-[#F4F9FA]">30-Day Money-Back Guarantee:</strong> Review our{" "}
-              <Link href="/terms" className="text-[#28DACC] underline">
+            <ShieldCheck size={20} className="text-sr-accent shrink-0" />
+            <div className="text-xs text-sr-muted">
+              <strong className="text-sr-ink">30-Day Money-Back Guarantee:</strong> Review our{" "}
+              <Link href="/terms" className="text-sr-accent underline">
                 Terms &amp; Refund Policy
               </Link>
               . No automatic charges without a configured billing agreement.
@@ -210,110 +210,76 @@ export default function MembershipPage() {
           </div>
         </div>
 
-        {setupNotice && (
-          <div className="p-4 rounded-2xl bg-[#102831] border border-[#FFB020]/50 flex items-start gap-3">
-            <AlertTriangle size={20} className="text-[#FFB020] shrink-0 mt-0.5" />
-            <div className="text-xs text-[#F4F9FA] leading-relaxed">
-              <div className="font-bold text-[#FFB020]">Checkout Status</div>
-              <p className="mt-1 text-[#A8C5CA]">{setupNotice}</p>
-            </div>
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
-          {DEFAULT_MEMBERSHIP_PLANS.map((plan) => {
-            const isSelected = selectedPlanId === plan.id;
-            const price = plan.prices[selectedCurrency];
-            const monthlyEquivalent = price ? (price / plan.tierMonths).toFixed(2) : "—";
-
-            return (
-              <div
-                key={plan.id}
-                onClick={() => setSelectedPlanId(plan.id)}
-                className={`p-5 rounded-3xl border flex flex-col justify-between cursor-pointer transition-all ${
-                  isSelected
-                    ? "card-selected-glow bg-[#142D35]"
-                    : "bg-[#102831] border-[#28525B] hover:border-[#28DACC]/40"
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-mono font-bold uppercase text-[#28DACC]">
-                      {plan.name}
+        <fieldset disabled={isProcessing}>
+          <legend className="mb-3 text-sm font-bold">Choose your membership</legend>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            {DEFAULT_MEMBERSHIP_PLANS.map((plan) => {
+              const price = plan.prices[selectedCurrency];
+              const monthlyPrice = price !== null ? price / plan.tierMonths : null;
+              return (
+                <label
+                  key={plan.id}
+                  className="flex cursor-pointer items-start gap-3 rounded-2xl border border-sr-line bg-sr-panel p-4 has-[:checked]:border-sr-accent has-[:checked]:bg-sr-raised"
+                >
+                  <input
+                    type="radio"
+                    name="membership-plan"
+                    className="mt-1 size-4 shrink-0 accent-sr-accent"
+                    checked={selectedPlanId === plan.id}
+                    onChange={() => setSelectedPlanId(plan.id)}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <strong className="text-sm">{plan.name}</strong>
+                      {plan.badge && <span className="text-xs text-sr-accent">{plan.badge}</span>}
                     </span>
-                    {plan.badge && (
-                      <span
-                        className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
-                          plan.featured
-                            ? "bg-[#28DACC] text-[#07151D]"
-                            : "bg-[#07151D] text-[#A8C5CA] border border-[#28525B]"
-                        }`}
-                      >
-                        {plan.badge}
-                      </span>
+                    <span className="mt-1 block text-xl font-bold">{formatPrice(price, selectedCurrency)}</span>
+                    {price !== null && plan.tierMonths > 1 && (
+                      <span className="block text-xs text-sr-muted">{formatPrice(monthlyPrice, selectedCurrency)} per month equivalent</span>
                     )}
-                  </div>
+                    <span className="mt-2 block text-sm leading-relaxed text-sr-muted">{plan.description}</span>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
 
-                  <div className="my-2">
-                    <div className="text-3xl font-extrabold num-mono text-[#F4F9FA]">
-                      {formatPrice(price, selectedCurrency)}
-                    </div>
-                    <div className="text-xs text-[#A8C5CA] font-mono mt-0.5">
-                      {selectedCurrency} {monthlyEquivalent} / month
-                    </div>
-                  </div>
+        <ul className="grid gap-2 rounded-2xl border border-sr-line bg-sr-panel p-4 text-sm sm:grid-cols-2">
+          {[
+            "Multi-week progressive overload plans",
+            "Injury-aware exercise alternatives",
+            "Personal records and training volume",
+            "Private progress photo journal",
+          ].map((feature) => (
+            <li key={feature} className="flex items-center gap-2">
+              <Check size={16} className="shrink-0 text-sr-accent" aria-hidden="true" />
+              {feature}
+            </li>
+          ))}
+        </ul>
 
-                  <p className="text-xs text-[#A8C5CA] mt-3 leading-relaxed">{plan.description}</p>
-
-                  <div className="space-y-2 mt-4 pt-4 border-t border-[#28525B]/50">
-                    {[
-                      "Multi-week progressive overload plan",
-                      "Injury-aware exercise regressions",
-                      "Real logged PR & volume analytics",
-                      "Private progress photo journal"
-                    ].map((feat, i) => (
-                      <div key={i} className="flex items-center gap-2 text-xs text-[#F4F9FA]">
-                        <Check size={14} className="text-[#28DA8B] shrink-0" />
-                        <span>{feat}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="mt-6 pt-3">
-                  <button
-                    type="button"
-                    disabled={isProcessing}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleCheckout(plan);
-                    }}
-                    className={`w-full h-12 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
-                      isSelected
-                        ? "bg-[#28DACC] text-[#07151D] shadow-[0_0_20px_rgba(40,218,204,0.3)] hover:bg-[#41E9DC]"
-                        : "bg-[#07151D] text-[#F4F9FA] border border-[#28525B] hover:border-[#28DACC]"
-                    }`}
-                  >
-                    <span>{isProcessing && isSelected ? "Processing..." : "Select & Continue"}</span>
-                    <ArrowRight size={14} />
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="text-center text-xs text-[#A8C5CA] flex items-center justify-center gap-4 pt-4">
-          <span className="flex items-center gap-1.5">
-            <Lock size={13} className="text-[#28DACC]" /> Backend-Enforced Entitlements
-          </span>
-          <span>·</span>
-          <span>Preserves Program Progress</span>
+        <div className="sticky bottom-0 z-20 -mx-4 space-y-2 border-t border-sr-line bg-sr-canvas/95 px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur sm:mx-0 sm:flex sm:items-center sm:justify-between sm:gap-4 sm:space-y-0 sm:rounded-2xl sm:border sm:p-4">
+          <div aria-live="polite" className="flex flex-wrap items-baseline gap-x-2">
+            <strong>{formatPrice(selectedPlan.prices[selectedCurrency], selectedCurrency)}</strong>
+            <span className="text-xs text-sr-muted"> · {selectedPlan.name}</span>
+          </div>
+          <button
+            type="button"
+            disabled={isProcessing || selectedPlan.prices[selectedCurrency] === null}
+            onClick={() => handleCheckout(selectedPlan)}
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-sr-brand px-5 text-sm font-bold text-white hover:brightness-110 disabled:opacity-50 sm:w-auto"
+          >
+            <Lock size={16} aria-hidden="true" />
+            {isProcessing ? "Opening checkout…" : "Continue to checkout"}
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
+          {setupNotice && <p className="text-sm text-[#FFB020] sm:max-w-xs" role="alert">{setupNotice}</p>}
         </div>
       </main>
 
-      <footer className="text-center text-[11px] text-[#A8C5CA]/60 pb-safe">
-        Shape Radar · Membership Lifecycle &amp; Access Control
+      <footer className="text-center text-[11px] text-sr-muted/60 pb-safe">
+        Shape Radar
       </footer>
     </div>
   );

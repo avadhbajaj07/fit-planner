@@ -35,14 +35,14 @@ export const IosNavBar: React.FC<IosNavBarProps> = ({
         {backHref ? (
           <Link
             href={backHref}
-            className="inline-flex items-center gap-1 text-sm font-medium text-[#28DACC] active:opacity-70 transition-opacity"
+            className="inline-flex items-center gap-1 text-sm font-medium text-sr-accent active:opacity-70 transition-opacity"
           >
             <ChevronLeft size={20} />
             <span>{backLabel}</span>
           </Link>
         ) : (
           <div className="flex items-center gap-2 min-w-0">
-            <span className="hidden sm:inline text-[11px] font-mono tracking-widest uppercase text-[#28DACC] font-bold">
+            <span className="hidden sm:inline text-[11px] font-mono tracking-widest uppercase text-sr-accent font-bold">
               SHAPE RADAR
             </span>
             {user && (
@@ -57,7 +57,7 @@ export const IosNavBar: React.FC<IosNavBarProps> = ({
                   sizeClass="w-5 h-5"
                   textClass="text-[9px]"
                 />
-                <span className="text-xs font-semibold text-[#F4F9FA] truncate">
+                <span className="text-xs font-semibold text-sr-ink truncate">
                   {firstName}
                 </span>
               </Link>
@@ -72,7 +72,7 @@ export const IosNavBar: React.FC<IosNavBarProps> = ({
             <>
               <Link
                 href="/app/notifications"
-                className="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-[#A8C5CA] hover:text-[#28DACC] transition-colors border border-white/5"
+                className="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-sr-muted hover:text-sr-accent transition-colors border border-white/5"
                 title="Notifications"
                 aria-label="Notifications"
               >
@@ -92,7 +92,7 @@ export const IosNavBar: React.FC<IosNavBarProps> = ({
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-[#8E8E93] hover:text-[#28DACC] transition-colors border border-white/5"
+                className="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-[#8E8E93] hover:text-sr-accent transition-colors border border-white/5"
                 title={resolvedTheme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
                 aria-label="Toggle theme"
               >
@@ -104,11 +104,11 @@ export const IosNavBar: React.FC<IosNavBarProps> = ({
       </div>
 
       <div className="mt-1">
-        <h1 className="text-3xl md:text-4xl font-extrabold text-[#F4F9FA] light:text-[#0F172A] tracking-tight">
+        <h1 className="text-3xl md:text-4xl font-extrabold text-sr-ink light:text-[#0F172A] tracking-tight">
           {title}
         </h1>
         {subtitle && (
-          <p className="text-sm text-[#A8C5CA] light:text-[#64748B] mt-1 font-normal">
+          <p className="text-sm text-sr-muted light:text-[#64748B] mt-1 font-normal">
             {subtitle}
           </p>
         )}

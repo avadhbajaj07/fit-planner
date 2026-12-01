@@ -150,7 +150,7 @@ function SandboxCheckoutContent() {
 
   if (loadingPage) {
     return (
-      <div className="min-h-screen bg-[#07151D] flex items-center justify-center text-[#28DACC]">
+      <div className="min-h-screen bg-sr-canvas flex items-center justify-center text-sr-accent">
         <Loader2 size={32} className="animate-spin" />
       </div>
     );
@@ -158,14 +158,14 @@ function SandboxCheckoutContent() {
 
   if (accessError) {
     return (
-      <div className="min-h-screen bg-[#07151D] text-[#F4F9FA] flex items-center justify-center p-6">
+      <div className="min-h-screen bg-sr-canvas text-sr-ink flex items-center justify-center p-6">
         <div className="max-w-md w-full p-6 rounded-2xl bg-[#0E242C] border border-[#FF5C5C]/40 text-center space-y-4">
           <Lock size={32} className="text-[#FF5C5C] mx-auto" />
           <h1 className="text-xl font-bold">Sandbox Access Restricted</h1>
-          <p className="text-xs text-[#A8C5CA] leading-relaxed">{accessError}</p>
+          <p className="text-xs text-sr-muted leading-relaxed">{accessError}</p>
           <Link
             href="/membership"
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#28DACC] text-[#07151D] text-xs font-bold"
+            className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-sr-accent text-sr-canvas text-xs font-bold"
           >
             Return to Membership
           </Link>
@@ -175,11 +175,11 @@ function SandboxCheckoutContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#07151D] text-[#F4F9FA] flex flex-col justify-between p-4 md:p-8">
-      <header className="pt-safe max-w-xl mx-auto w-full flex items-center justify-between pb-4 border-b border-[#28525B]/40">
+    <div className="min-h-screen bg-sr-canvas text-sr-ink flex flex-col justify-between p-4 md:p-8">
+      <header className="pt-safe max-w-xl mx-auto w-full flex items-center justify-between pb-4 border-b border-sr-line/40">
         <Link
           href={actionMode === "manage" ? returnUrl : "/membership"}
-          className="inline-flex items-center gap-1 text-sm font-medium text-[#28DACC] active:opacity-70"
+          className="inline-flex items-center gap-1 text-sm font-medium text-sr-accent active:opacity-70"
         >
           <ChevronLeft size={20} />
           <span>Back</span>
@@ -197,43 +197,43 @@ function SandboxCheckoutContent() {
             <Sparkles size={14} />
             <span>Isolated Preview Sandbox — Zero Real Charges</span>
           </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-[#F4F9FA] tracking-tight">
+          <h1 className="text-2xl md:text-3xl font-extrabold text-sr-ink tracking-tight">
             {actionMode === "manage" ? "Manage Sandbox Membership" : "Checkout Simulation"}
           </h1>
         </div>
 
         <div className="ios-inset-group">
           <div className="ios-inset-row">
-            <span className="text-xs text-[#A8C5CA]">Selected Plan</span>
-            <span className="text-xs font-semibold text-[#F4F9FA]">
+            <span className="text-xs text-sr-muted">Selected Plan</span>
+            <span className="text-xs font-semibold text-sr-ink">
               {getPlanTitle(session?.tierMonths || manageTier)}
             </span>
           </div>
           <div className="ios-inset-row">
-            <span className="text-xs text-[#A8C5CA]">Verified Athlete</span>
-            <span className="text-xs font-mono text-[#28DACC]">
+            <span className="text-xs text-sr-muted">Verified Athlete</span>
+            <span className="text-xs font-mono text-sr-accent">
               {session?.userEmail || manageEmail}
             </span>
           </div>
           {session && (
             <>
               <div className="ios-inset-row">
-                <span className="text-xs text-[#A8C5CA]">Simulated Total</span>
-                <span className="text-sm font-bold text-[#28DACC]">
+                <span className="text-xs text-sr-muted">Simulated Total</span>
+                <span className="text-sm font-bold text-sr-accent">
                   {session.currency === "EUR" ? "€" : session.currency === "CHF" ? "CHF " : "$"}
                   {session.amount}
                 </span>
               </div>
               <div className="ios-inset-row">
-                <span className="text-xs text-[#A8C5CA]">Session Status</span>
-                <span className="text-xs font-mono uppercase text-[#F4F9FA]">{session.status}</span>
+                <span className="text-xs text-sr-muted">Session Status</span>
+                <span className="text-xs font-mono uppercase text-sr-ink">{session.status}</span>
               </div>
             </>
           )}
         </div>
 
         {feedback && (
-          <div className="p-3.5 rounded-2xl bg-[#102831] border border-[#28DACC]/40 text-xs text-[#28DACC] flex items-center gap-2">
+          <div className="p-3.5 rounded-2xl bg-sr-panel border border-sr-accent/40 text-xs text-sr-accent flex items-center gap-2">
             <Loader2 size={16} className="animate-spin shrink-0" />
             <span>{feedback}</span>
           </div>
@@ -246,7 +246,7 @@ function SandboxCheckoutContent() {
                 type="button"
                 onClick={() => executeSandboxAction("complete")}
                 disabled={loadingAction !== null || session?.status !== "pending"}
-                className="w-full h-13 py-3 rounded-2xl bg-gradient-to-r from-[#28DACC] to-[#1FB3A6] text-[#07151D] font-bold text-sm flex items-center justify-center gap-2 hover:opacity-95 transition-all shadow-lg shadow-[#28DACC]/20 active:scale-[0.99] disabled:opacity-50"
+                className="w-full h-13 py-3 rounded-2xl bg-gradient-to-r from-sr-accent to-[#1FB3A6] text-sr-canvas font-bold text-sm flex items-center justify-center gap-2 hover:opacity-95 transition-all shadow-lg shadow-sr-accent/20 active:scale-[0.99] disabled:opacity-50"
               >
                 {loadingAction === "complete" ? <Loader2 size={18} className="animate-spin" /> : <CheckCircle2 size={18} />}
                 <span>Simulate Successful Payment (Unlock PRO)</span>
@@ -256,7 +256,7 @@ function SandboxCheckoutContent() {
                 type="button"
                 onClick={() => executeSandboxAction("cancel")}
                 disabled={loadingAction !== null}
-                className="w-full h-12 py-2.5 rounded-2xl bg-[#102831] border border-[#28525B] text-[#A8C5CA] font-semibold text-xs flex items-center justify-center gap-2 hover:bg-[#163844] hover:text-[#F4F9FA] transition-all active:scale-[0.99] disabled:opacity-50"
+                className="w-full h-12 py-2.5 rounded-2xl bg-sr-panel border border-sr-line text-sr-muted font-semibold text-xs flex items-center justify-center gap-2 hover:bg-[#163844] hover:text-sr-ink transition-all active:scale-[0.99] disabled:opacity-50"
               >
                 <XCircle size={16} />
                 <span>Simulate Declined / Cancelled Payment</span>
@@ -275,13 +275,13 @@ function SandboxCheckoutContent() {
           </button>
         </div>
 
-        <div className="p-3 rounded-xl bg-[#0B2028] border border-[#28525B]/50 text-[11px] text-[#A8C5CA] flex items-center gap-2">
-          <ShieldCheck size={16} className="text-[#28DACC] shrink-0" />
+        <div className="p-3 rounded-xl bg-[#0B2028] border border-sr-line/50 text-[11px] text-sr-muted flex items-center gap-2">
+          <ShieldCheck size={16} className="text-sr-accent shrink-0" />
           <span>Server-verified HMAC signature &amp; idempotency active. Production users cannot access sandbox mode.</span>
         </div>
       </main>
 
-      <footer className="pb-safe max-w-xl mx-auto w-full text-center pt-4 border-t border-[#28525B]/40 text-[11px] text-[#A8C5CA]">
+      <footer className="pb-safe max-w-xl mx-auto w-full text-center pt-4 border-t border-sr-line/40 text-[11px] text-sr-muted">
         Shape Radar Quality Assurance Sandbox &copy; {new Date().getFullYear()}
       </footer>
     </div>
@@ -292,7 +292,7 @@ export default function SandboxCheckoutPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#07151D] flex items-center justify-center text-[#28DACC]">
+        <div className="min-h-screen bg-sr-canvas flex items-center justify-center text-sr-accent">
           <Loader2 size={32} className="animate-spin" />
         </div>
       }

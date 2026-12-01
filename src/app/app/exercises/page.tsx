@@ -105,25 +105,16 @@ export default function ExerciseLibraryPage() {
   return (
     <div className="flex-1 flex flex-col min-h-screen bg-[var(--bg)] pb-24 text-[var(--tx)]">
       {/* Top Navigation */}
-      <IosNavBar title="Exercise Library" backHref="/app/today" />
+      <div className="mx-auto w-full max-w-6xl px-4">
+        <IosNavBar title="Exercise Library" backHref="/app/today" />
+      </div>
 
       <main className="max-w-6xl w-full mx-auto px-4 pt-4 space-y-6">
         {/* Header Strip */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--bd)]">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--prx)]">
-                Master Exercise System
-              </span>
-              <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-[var(--prt)] text-[var(--prx)]">
-                {filteredExercises.length} Movements
-              </span>
-            </div>
-            <h1 className="text-2xl md:text-3xl font-extrabold mt-1 tracking-tight">
-              Master Exercise Library
-            </h1>
-            <p className="text-xs text-[var(--mu)] mt-1">
-              Browse 708 verified movement patterns with start and peak WebP illustrations.
+            <p className="text-sm leading-relaxed text-[var(--mu)]">
+              Browse exercise instructions and illustrations by muscle group or equipment.
             </p>
           </div>
 
@@ -154,7 +145,8 @@ export default function ExerciseLibraryPage() {
               type="text"
               value={search}
               onChange={(e) => handleFilterChange(setSearch, e.target.value)}
-              placeholder="Search exercise, muscle (e.g. lats, quads), or equipment..."
+              aria-label="Search exercises"
+              placeholder="Search exercises or muscles"
               className="w-full pl-10 pr-10 py-3 rounded-2xl bg-[var(--card)] border border-[var(--bd)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--pr)] text-[var(--tx)] placeholder:text-[var(--mu)] shadow-sm"
             />
             {search && (
@@ -292,7 +284,7 @@ export default function ExerciseLibraryPage() {
                         className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300"
                       />
                     ) : (
-                      <Dumbbell size={36} className="text-[#07151D]/30" />
+                      <Dumbbell size={36} className="text-sr-canvas/30" />
                     )}
 
                     {/* Image count pill */}
@@ -308,7 +300,7 @@ export default function ExerciseLibraryPage() {
                         ex.difficulty === "beginner"
                           ? "bg-[#008361]/80 text-white"
                           : ex.difficulty === "intermediate"
-                          ? "bg-[#673DE6]/80 text-white"
+                          ? "bg-sr-brand/80 text-white"
                           : "bg-[#D63163]/80 text-white"
                       }`}
                     >
@@ -415,7 +407,7 @@ export default function ExerciseLibraryPage() {
                       activeExercise.difficulty === "beginner"
                         ? "bg-[#008361]/20 text-[#008361]"
                         : activeExercise.difficulty === "intermediate"
-                        ? "bg-[#673DE6]/20 text-[#673DE6]"
+                        ? "bg-sr-brand/20 text-sr-brand"
                         : "bg-[#D63163]/20 text-[#D63163]"
                     }`}
                   >

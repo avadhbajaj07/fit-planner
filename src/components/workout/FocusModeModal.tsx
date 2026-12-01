@@ -108,22 +108,22 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#07151D] text-[#F4F9FA] flex flex-col justify-between p-4 md:p-6 overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-sr-canvas text-sr-ink flex flex-col justify-between p-4 md:p-6 overflow-hidden">
       {/* Top Bar with Close & Progress */}
       <div className="pt-safe flex items-center justify-between">
         <button
           type="button"
           onClick={onClose}
-          className="p-2 rounded-full bg-[#102831] border border-[#28525B] text-[#A8C5CA] hover:text-[#F4F9FA]"
+          className="p-2 rounded-full bg-sr-panel border border-sr-line text-sr-muted hover:text-sr-ink"
         >
           <X size={18} />
         </button>
 
         <div className="text-center">
-          <span className="text-[10px] font-mono uppercase tracking-widest text-[#28DACC]">
+          <span className="text-[10px] font-mono uppercase tracking-widest text-sr-accent">
             FOCUS MODE
           </span>
-          <div className="text-xs font-bold num-mono text-[#F4F9FA]">
+          <div className="text-xs font-bold num-mono text-sr-ink">
             Movement {currentIdx + 1} of {exercises.length}
           </div>
         </div>
@@ -138,7 +138,7 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
             }
           }}
           disabled={currentIdx >= exercises.length - 1}
-          className="text-xs text-[#28DACC] disabled:opacity-30 font-semibold"
+          className="text-xs text-sr-accent disabled:opacity-30 font-semibold"
         >
           Skip
         </button>
@@ -149,13 +149,13 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
         {/* Rest Timer Overlay State */}
         {isResting ? (
           <div className="space-y-4 animate-fade-in">
-            <span className="text-xs font-mono uppercase tracking-widest text-[#28DACC]">
+            <span className="text-xs font-mono uppercase tracking-widest text-sr-accent">
               REST INTERVAL
             </span>
-            <div className="text-7xl font-extrabold num-mono text-[#28DACC] drop-shadow-[0_0_24px_rgba(40,218,204,0.4)]">
+            <div className="text-7xl font-extrabold num-mono text-sr-accent drop-shadow-[0_0_24px_rgba(40,218,204,0.4)]">
               {restSecondsLeft}s
             </div>
-            <p className="text-xs text-[#A8C5CA]">
+            <p className="text-xs text-sr-muted">
               Next up: Set {currentSet} of {ex.sets} on {ex.exerciseName}
             </p>
 
@@ -163,14 +163,14 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
               <button
                 type="button"
                 onClick={() => setRestSecondsLeft((s) => s + 30)}
-                className="px-4 py-2 rounded-xl bg-[#102831] border border-[#28525B] text-xs font-mono text-[#A8C5CA]"
+                className="px-4 py-2 rounded-xl bg-sr-panel border border-sr-line text-xs font-mono text-sr-muted"
               >
                 +30s
               </button>
               <button
                 type="button"
                 onClick={() => setIsResting(false)}
-                className="px-6 py-2.5 rounded-xl bg-[#28DACC] text-[#07151D] text-xs font-bold"
+                className="px-6 py-2.5 rounded-xl bg-sr-accent text-sr-canvas text-xs font-bold"
               >
                 Skip Rest & Lift
               </button>
@@ -181,7 +181,7 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
             {/* Exercise Name & Target */}
             <div>
               {ex.image && (
-                <div className="w-28 h-28 mx-auto mb-3 rounded-2xl bg-[#D8F1FD] border border-[#28525B] overflow-hidden flex items-center justify-center shadow-lg">
+                <div className="w-28 h-28 mx-auto mb-3 rounded-2xl bg-[#D8F1FD] border border-sr-line overflow-hidden flex items-center justify-center shadow-lg">
                   <img
                     src={ex.image}
                     alt={ex.exerciseName}
@@ -189,11 +189,11 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
                   />
                 </div>
               )}
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#102831] border border-[#28525B] text-xs font-mono text-[#28DACC] mb-3">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sr-panel border border-sr-line text-xs font-mono text-sr-accent mb-3">
                 <Dumbbell size={13} />
                 <span className="capitalize">{ex.primaryMuscle} Target</span>
               </div>
-              <h2 className="text-2xl md:text-3xl font-extrabold text-[#F4F9FA] leading-tight">
+              <h2 className="text-2xl md:text-3xl font-extrabold text-sr-ink leading-tight">
                 {ex.exerciseName}
               </h2>
               {ex.safetyNote && (
@@ -206,16 +206,16 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
 
             {/* Set & Rep Counter Displays */}
             <div className="grid grid-cols-2 gap-3 max-w-sm mx-auto">
-              <div className="bg-[#102831] p-4 rounded-2xl border border-[#28525B]">
-                <div className="text-[11px] uppercase font-mono text-[#A8C5CA]">Current Set</div>
-                <div className="text-3xl font-bold num-mono text-[#28DACC] mt-1">
-                  {currentSet} <span className="text-xs text-[#A8C5CA] font-normal">/ {ex.sets}</span>
+              <div className="bg-sr-panel p-4 rounded-2xl border border-sr-line">
+                <div className="text-[11px] uppercase font-mono text-sr-muted">Current Set</div>
+                <div className="text-3xl font-bold num-mono text-sr-accent mt-1">
+                  {currentSet} <span className="text-xs text-sr-muted font-normal">/ {ex.sets}</span>
                 </div>
               </div>
 
-              <div className="bg-[#102831] p-4 rounded-2xl border border-[#28525B]">
-                <div className="text-[11px] uppercase font-mono text-[#A8C5CA]">Target Reps</div>
-                <div className="text-3xl font-bold num-mono text-[#F4F9FA] mt-1">
+              <div className="bg-sr-panel p-4 rounded-2xl border border-sr-line">
+                <div className="text-[11px] uppercase font-mono text-sr-muted">Target Reps</div>
+                <div className="text-3xl font-bold num-mono text-sr-ink mt-1">
                   {ex.reps}
                 </div>
               </div>
@@ -223,23 +223,23 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
 
             {/* Quick Weight Input Field */}
             {ex.equipmentNeeded !== "bodyweight" && (
-              <div className="max-w-xs mx-auto p-3 rounded-2xl bg-[#102831] border border-[#28525B]/70 flex items-center justify-between">
-                <span className="text-xs text-[#A8C5CA] font-medium">Load (kg):</span>
+              <div className="max-w-xs mx-auto p-3 rounded-2xl bg-sr-panel border border-sr-line/70 flex items-center justify-between">
+                <span className="text-xs text-sr-muted font-medium">Load (kg):</span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setLoggedWeight((w) => String(Math.max(2, parseFloat(w) - 2.5)))}
-                    className="w-8 h-8 rounded-lg bg-[#07151D] text-sm font-bold text-[#F4F9FA]"
+                    className="w-8 h-8 rounded-lg bg-sr-canvas text-sm font-bold text-sr-ink"
                   >
                     –
                   </button>
-                  <span className="w-12 text-center font-bold num-mono text-[#28DACC]">
+                  <span className="w-12 text-center font-bold num-mono text-sr-accent">
                     {loggedWeight}
                   </span>
                   <button
                     type="button"
                     onClick={() => setLoggedWeight((w) => String(parseFloat(w) + 2.5))}
-                    className="w-8 h-8 rounded-lg bg-[#07151D] text-sm font-bold text-[#F4F9FA]"
+                    className="w-8 h-8 rounded-lg bg-sr-canvas text-sm font-bold text-sr-ink"
                   >
                     +
                   </button>
@@ -249,7 +249,7 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
 
             {/* Form Cue */}
             {fullDetails?.instructions && (
-              <p className="text-xs text-[#A8C5CA] italic max-w-sm mx-auto">
+              <p className="text-xs text-sr-muted italic max-w-sm mx-auto">
                 &quot;{fullDetails.instructions[0]}&quot;
               </p>
             )}
@@ -263,7 +263,7 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
           <button
             type="button"
             onClick={handleCompleteSet}
-            className="w-full h-14 rounded-2xl bg-[#28DACC] text-[#07151D] font-bold text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(40,218,204,0.4)] active:scale-[0.98] transition-all hover:bg-[#41E9DC]"
+            className="w-full h-14 rounded-2xl bg-sr-accent text-sr-canvas font-bold text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(40,218,204,0.4)] active:scale-[0.98] transition-all hover:bg-sr-accent-hover"
           >
             <Check size={20} className="stroke-[3]" />
             <span>

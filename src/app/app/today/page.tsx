@@ -149,7 +149,7 @@ export default function DashboardPage() {
 
   return (
     <div
-      className="min-h-screen flex flex-col justify-between selection:bg-[#673DE6] selection:text-white pb-32 sm:pb-16"
+      className="min-h-screen flex flex-col justify-between selection:bg-sr-brand selection:text-white pb-32 sm:pb-16"
       style={{ backgroundColor: "var(--bg)", color: "var(--tx)" }}
     >
       {/* 1. STICKY HEADER */}
@@ -205,7 +205,7 @@ export default function DashboardPage() {
         >
           {/* SECTION A: PERSONALIZED WELCOME */}
           <div className="pt-1 space-y-1">
-            <div className="text-[11px] font-mono uppercase tracking-widest text-[#28DACC] font-bold">
+            <div className="text-[11px] font-mono uppercase tracking-widest text-sr-accent font-bold">
               {program ? `${program.plan.goal.replace(/_/g, " ")} Journey · ${program.programStatus}` : "Member Command Center"}
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight" style={{ color: "var(--tx)" }}>
@@ -220,20 +220,20 @@ export default function DashboardPage() {
 
           {/* SECTION B: FIRST-TIME MEMBER ONBOARDING SUMMARY */}
           {showOnboardingCard && program && (
-            <div className="rounded-[24px] p-5 border border-[#28DACC]/40 bg-[#0D2129] space-y-4">
+            <div className="rounded-[24px] p-5 border border-sr-accent/40 bg-[#0D2129] space-y-4">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-[#28DACC]">
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-sr-accent">
                     Welcome to Shape Radar
                   </span>
-                  <h2 className="text-base font-bold text-[#F4F9FA] mt-0.5">
+                  <h2 className="text-base font-bold text-sr-ink mt-0.5">
                     Your Personalized Training Blueprint
                   </h2>
                 </div>
                 <button
                   type="button"
                   onClick={handleDismissOnboarding}
-                  className="text-[#A8C5CA] hover:text-white p-1"
+                  className="text-sr-muted hover:text-white p-1"
                   aria-label="Dismiss onboarding summary"
                 >
                   <X size={16} />
@@ -241,26 +241,26 @@ export default function DashboardPage() {
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
-                <div className="p-2.5 rounded-xl bg-[#07151D] border border-[#28525B]/50">
-                  <div className="text-[10px] text-[#A8C5CA]">Goal</div>
-                  <div className="font-semibold text-[#F4F9FA] capitalize mt-0.5">{String(answers.goal || program.plan.goal).replace(/_/g, " ")}</div>
+                <div className="p-2.5 rounded-xl bg-sr-canvas border border-sr-line/50">
+                  <div className="text-[10px] text-sr-muted">Goal</div>
+                  <div className="font-semibold text-sr-ink capitalize mt-0.5">{String(answers.goal || program.plan.goal).replace(/_/g, " ")}</div>
                 </div>
-                <div className="p-2.5 rounded-xl bg-[#07151D] border border-[#28525B]/50">
-                  <div className="text-[10px] text-[#A8C5CA]">Location &amp; Equipment</div>
-                  <div className="font-semibold text-[#F4F9FA] capitalize mt-0.5 truncate">
+                <div className="p-2.5 rounded-xl bg-sr-canvas border border-sr-line/50">
+                  <div className="text-[10px] text-sr-muted">Location &amp; Equipment</div>
+                  <div className="font-semibold text-sr-ink capitalize mt-0.5 truncate">
                     {answers.location || "Home"} · {(answers.equipment || ["bodyweight"]).join(", ").replace(/_/g, " ")}
                   </div>
                 </div>
-                <div className="p-2.5 rounded-xl bg-[#07151D] border border-[#28525B]/50">
-                  <div className="text-[10px] text-[#A8C5CA]">Cadence &amp; Duration</div>
-                  <div className="font-semibold text-[#F4F9FA] mt-0.5">
+                <div className="p-2.5 rounded-xl bg-sr-canvas border border-sr-line/50">
+                  <div className="text-[10px] text-sr-muted">Cadence &amp; Duration</div>
+                  <div className="font-semibold text-sr-ink mt-0.5">
                     {program.plan.daysPerWeek} days/wk · {program.plan.durationMinutes} min
                   </div>
                 </div>
               </div>
 
-              <p className="text-xs text-[#A8C5CA] leading-relaxed">
-                Complete Week 1 workouts to unlock Week 2. Progress is measured strictly by recorded sets, weights, and session completion. You can update preferences anytime in <Link href="/app/profile" className="text-[#28DACC] underline">Profile</Link>.
+              <p className="text-xs text-sr-muted leading-relaxed">
+                Complete Week 1 workouts to unlock Week 2. Progress is measured strictly by recorded sets, weights, and session completion. You can update preferences anytime in <Link href="/app/profile" className="text-sr-accent underline">Profile</Link>.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-2.5">
@@ -268,7 +268,7 @@ export default function DashboardPage() {
                   <Link
                     href={`/app/workout/${todaysSession.id}`}
                     onClick={handleDismissOnboarding}
-                    className="flex-1 py-3 px-4 rounded-xl bg-[#28DACC] text-[#07151D] font-bold text-xs flex items-center justify-center gap-2"
+                    className="flex-1 py-3 px-4 rounded-xl bg-sr-accent text-sr-canvas font-bold text-xs flex items-center justify-center gap-2"
                   >
                     <Play size={14} fill="currentColor" />
                     <span>Start My First Workout</span>
@@ -276,7 +276,7 @@ export default function DashboardPage() {
                 )}
                 <Link
                   href="/app/plan"
-                  className="flex-1 py-3 px-4 rounded-xl bg-[#102831] border border-[#28525B] text-[#F4F9FA] font-semibold text-xs flex items-center justify-center gap-2"
+                  className="flex-1 py-3 px-4 rounded-xl bg-sr-panel border border-sr-line text-sr-ink font-semibold text-xs flex items-center justify-center gap-2"
                 >
                   <span>Explore My {program.totalWeeks}-Week Journey</span>
                   <ArrowRight size={14} />
@@ -293,15 +293,15 @@ export default function DashboardPage() {
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-white shrink-0 bg-[#673DE6]">
+                  <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-white shrink-0 bg-sr-brand">
                     <Dumbbell size={22} />
                   </div>
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[10px] font-mono uppercase text-[#28DACC] font-bold">
+                      <span className="text-[10px] font-mono uppercase text-sr-accent font-bold">
                         Today&apos;s Workout · Week {program?.currentWeek}
                       </span>
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#102831] text-[#F4F9FA] border border-[#28525B] capitalize">
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-sr-panel text-sr-ink border border-sr-line capitalize">
                         {todaysStatusLabel}
                       </span>
                     </div>
@@ -319,7 +319,7 @@ export default function DashboardPage() {
               <div className="flex flex-wrap gap-2.5">
                 <Link
                   href={`/app/workout/${todaysSession.id}`}
-                  className="flex-1 py-2.5 px-4 rounded-xl bg-[#28DACC] text-[#07151D] font-bold text-xs flex items-center justify-center gap-1.5"
+                  className="flex-1 py-2.5 px-4 rounded-xl bg-sr-accent text-sr-canvas font-bold text-xs flex items-center justify-center gap-1.5"
                 >
                   <Play size={14} fill="currentColor" />
                   <span>
@@ -332,7 +332,7 @@ export default function DashboardPage() {
                 </Link>
                 <Link
                   href="/app/plan"
-                  className="py-2.5 px-4 rounded-xl bg-[#102831] border border-[#28525B] text-[#F4F9FA] font-semibold text-xs flex items-center justify-center gap-1"
+                  className="py-2.5 px-4 rounded-xl bg-sr-panel border border-sr-line text-sr-ink font-semibold text-xs flex items-center justify-center gap-1"
                 >
                   <span>View Full Workout</span>
                   <ChevronRight size={14} />
@@ -349,41 +349,41 @@ export default function DashboardPage() {
             >
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-[11px] font-mono uppercase text-[#28DACC]">
+                  <div className="text-[11px] font-mono uppercase text-sr-accent">
                     Week {program.currentWeek} Completion
                   </div>
                   <div className="text-sm font-bold mt-0.5" style={{ color: "var(--tx)" }}>
                     {weekSummary.completed} of {weekSummary.scheduled} Workouts Completed ({weekSummary.completionPct}%)
                   </div>
                 </div>
-                <div className="text-xs font-mono text-[#A8C5CA]">
+                <div className="text-xs font-mono text-sr-muted">
                   Active days: {activeWorkoutDays}
                 </div>
               </div>
 
-              <div className="w-full h-3 rounded-full bg-[#07151D] overflow-hidden border border-[#28525B]/50">
+              <div className="w-full h-3 rounded-full bg-sr-canvas overflow-hidden border border-sr-line/50">
                 <div
-                  className="h-full bg-gradient-to-r from-[#28DACC] to-[#28DA8B] transition-all duration-700"
+                  className="h-full bg-gradient-to-r from-sr-accent to-[#28DA8B] transition-all duration-700"
                   style={{ width: `${weekSummary.completionPct}%` }}
                 />
               </div>
 
               <div className="grid grid-cols-4 gap-2 pt-1 text-center text-xs">
-                <div className="p-2 rounded-xl bg-[#07151D]/60">
-                  <div className="text-[10px] text-[#A8C5CA]">Scheduled</div>
-                  <div className="font-bold num-mono text-[#F4F9FA]">{weekSummary.scheduled}</div>
+                <div className="p-2 rounded-xl bg-sr-canvas/60">
+                  <div className="text-[10px] text-sr-muted">Scheduled</div>
+                  <div className="font-bold num-mono text-sr-ink">{weekSummary.scheduled}</div>
                 </div>
-                <div className="p-2 rounded-xl bg-[#07151D]/60">
-                  <div className="text-[10px] text-[#A8C5CA]">Completed</div>
+                <div className="p-2 rounded-xl bg-sr-canvas/60">
+                  <div className="text-[10px] text-sr-muted">Completed</div>
                   <div className="font-bold num-mono text-[#28DA8B]">{weekSummary.completed}</div>
                 </div>
-                <div className="p-2 rounded-xl bg-[#07151D]/60">
-                  <div className="text-[10px] text-[#A8C5CA]">Remaining</div>
-                  <div className="font-bold num-mono text-[#28DACC]">{weekSummary.remaining}</div>
+                <div className="p-2 rounded-xl bg-sr-canvas/60">
+                  <div className="text-[10px] text-sr-muted">Remaining</div>
+                  <div className="font-bold num-mono text-sr-accent">{weekSummary.remaining}</div>
                 </div>
-                <div className="p-2 rounded-xl bg-[#07151D]/60">
-                  <div className="text-[10px] text-[#A8C5CA]">Week</div>
-                  <div className="font-bold num-mono text-[#F4F9FA]">{program.currentWeek}/{program.totalWeeks}</div>
+                <div className="p-2 rounded-xl bg-sr-canvas/60">
+                  <div className="text-[10px] text-sr-muted">Week</div>
+                  <div className="font-bold num-mono text-sr-ink">{program.currentWeek}/{program.totalWeeks}</div>
                 </div>
               </div>
             </div>
@@ -396,21 +396,21 @@ export default function DashboardPage() {
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-[11px] font-mono uppercase text-[#28DACC] flex items-center gap-1.5">
+                <div className="text-[11px] font-mono uppercase text-sr-accent flex items-center gap-1.5">
                   <Activity size={13} /> Training Consistency Chart
                 </div>
                 <div className="text-sm font-bold mt-0.5" style={{ color: "var(--tx)" }}>
                   Recorded Sessions &amp; Sets
                 </div>
               </div>
-              <div className="flex gap-1 bg-[#07151D] p-1 rounded-xl border border-[#28525B]/50">
+              <div className="flex gap-1 bg-sr-canvas p-1 rounded-xl border border-sr-line/50">
                 {(["7d", "30d", "12w"] as const).map((r) => (
                   <button
                     key={r}
                     type="button"
                     onClick={() => setChartRange(r)}
                     className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-semibold ${
-                      chartRange === r ? "bg-[#28DACC] text-[#07151D]" : "text-[#A8C5CA]"
+                      chartRange === r ? "bg-sr-accent text-sr-canvas" : "text-sr-muted"
                     }`}
                   >
                     {r === "7d" ? "7 Days" : r === "30d" ? "30 Days" : "12 Weeks"}
@@ -434,12 +434,12 @@ export default function DashboardPage() {
                 </ResponsiveContainer>
               </div>
             ) : (
-              <div className="p-6 rounded-2xl bg-[#07151D]/70 border border-[#28525B]/40 text-center space-y-2">
-                <p className="text-xs font-medium text-[#A8C5CA]">
+              <div className="p-6 rounded-2xl bg-sr-canvas/70 border border-sr-line/40 text-center space-y-2">
+                <p className="text-xs font-medium text-sr-muted">
                   Complete your first workout to start tracking progress.
                 </p>
                 {todaysSession && (
-                  <Link href={`/app/workout/${todaysSession.id}`} className="inline-flex text-xs font-bold text-[#28DACC] hover:underline">
+                  <Link href={`/app/workout/${todaysSession.id}`} className="inline-flex text-xs font-bold text-sr-accent hover:underline">
                     Log {todaysSession.title} &rarr;
                   </Link>
                 )}
@@ -454,10 +454,10 @@ export default function DashboardPage() {
               style={{ backgroundColor: "var(--card)", borderColor: "var(--bd)" }}
             >
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-mono uppercase text-[#28DACC] flex items-center gap-1.5">
+                <span className="text-[11px] font-mono uppercase text-sr-accent flex items-center gap-1.5">
                   <Target size={13} /> Upcoming Milestone
                 </span>
-                <span className="text-[11px] font-mono text-[#A8C5CA]">
+                <span className="text-[11px] font-mono text-sr-muted">
                   {user?.membershipStatus === "active"
                     ? daysRemaining !== null
                       ? `Membership active (${daysRemaining}d left)`
@@ -481,7 +481,7 @@ export default function DashboardPage() {
           <div className="space-y-2.5">
             <div className="flex items-center justify-between px-1">
               <h2 className="text-sm font-bold" style={{ color: "var(--tx)" }}>Important Notifications</h2>
-              <Link href="/app/notifications" className="text-xs text-[#28DACC] hover:underline">View all</Link>
+              <Link href="/app/notifications" className="text-xs text-sr-accent hover:underline">View all</Link>
             </div>
             {notifications.length > 0 ? (
               <div className="space-y-2">
@@ -489,15 +489,15 @@ export default function DashboardPage() {
                   <Link
                     key={n.id}
                     href={n.action_url || "/app/notifications"}
-                    className="block p-3.5 rounded-2xl bg-[#102831] border border-[#28525B]/60 hover:border-[#28DACC]/50 transition-colors"
+                    className="block p-3.5 rounded-2xl bg-sr-panel border border-sr-line/60 hover:border-sr-accent/50 transition-colors"
                   >
-                    <div className="text-xs font-bold text-[#F4F9FA]">{n.title}</div>
-                    <div className="text-[11px] text-[#A8C5CA] mt-0.5">{n.body}</div>
+                    <div className="text-xs font-bold text-sr-ink">{n.title}</div>
+                    <div className="text-[11px] text-sr-muted mt-0.5">{n.body}</div>
                   </Link>
                 ))}
               </div>
             ) : (
-              <div className="p-3.5 rounded-2xl bg-[#07151D]/50 border border-[#28525B]/40 text-xs text-[#A8C5CA]">
+              <div className="p-3.5 rounded-2xl bg-sr-canvas/50 border border-sr-line/40 text-xs text-sr-muted">
                 No pending alerts. Your training schedule is up to date.
               </div>
             )}
@@ -507,7 +507,7 @@ export default function DashboardPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Link
               href="/app/nutrition"
-              className="p-4 rounded-[22px] border flex items-center justify-between hover:border-[#28DACC]/50 transition-colors"
+              className="p-4 rounded-[22px] border flex items-center justify-between hover:border-sr-accent/50 transition-colors"
               style={{ backgroundColor: "var(--card)", borderColor: "var(--bd)" }}
             >
               <div className="flex items-center gap-3">
@@ -516,27 +516,27 @@ export default function DashboardPage() {
                 </div>
                 <div>
                   <div className="text-xs font-bold">Nutrition &amp; Food Library</div>
-                  <div className="text-[11px] text-[#A8C5CA]">Manage exclusions &amp; preferences</div>
+                  <div className="text-[11px] text-sr-muted">Manage exclusions &amp; preferences</div>
                 </div>
               </div>
-              <ChevronRight size={16} className="text-[#A8C5CA]" />
+              <ChevronRight size={16} className="text-sr-muted" />
             </Link>
 
             <Link
               href="/app/exercises"
-              className="p-4 rounded-[22px] border flex items-center justify-between hover:border-[#28DACC]/50 transition-colors"
+              className="p-4 rounded-[22px] border flex items-center justify-between hover:border-sr-accent/50 transition-colors"
               style={{ backgroundColor: "var(--card)", borderColor: "var(--bd)" }}
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#28DACC] text-[#07151D] flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-sr-accent text-sr-canvas flex items-center justify-center">
                   <BookOpen size={18} />
                 </div>
                 <div>
                   <div className="text-xs font-bold">Exercise Library</div>
-                  <div className="text-[11px] text-[#A8C5CA]">708 verified movements</div>
+                  <div className="text-[11px] text-sr-muted">708 verified movements</div>
                 </div>
               </div>
-              <ChevronRight size={16} className="text-[#A8C5CA]" />
+              <ChevronRight size={16} className="text-sr-muted" />
             </Link>
           </div>
         </div>

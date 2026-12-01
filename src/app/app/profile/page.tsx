@@ -270,7 +270,7 @@ export default function ProfilePage() {
       />
 
       {prefFeedback && (
-        <div className="p-3.5 rounded-2xl bg-[#28DACC]/15 border border-[#28DACC]/40 text-xs text-[#28DACC] flex items-center justify-between">
+        <div className="p-3.5 rounded-2xl bg-sr-accent/15 border border-sr-accent/40 text-xs text-sr-accent flex items-center justify-between">
           <span>{prefFeedback}</span>
           <button type="button" onClick={() => setPrefFeedback(null)}>
             <X size={14} />
@@ -279,7 +279,7 @@ export default function ProfilePage() {
       )}
 
       {/* SECTION A: PROFILE IDENTITY */}
-      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-[#28525B] space-y-4">
+      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-sr-line space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="relative">
@@ -291,7 +291,7 @@ export default function ProfilePage() {
                 textClass="text-xl"
               />
               <label
-                className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#28DACC] text-[#07151D] flex items-center justify-center cursor-pointer shadow-md"
+                className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-sr-accent text-sr-canvas flex items-center justify-center cursor-pointer shadow-md"
                 title="Upload profile photo"
               >
                 <Camera size={13} />
@@ -312,43 +312,43 @@ export default function ProfilePage() {
                     type="text"
                     value={nameInput}
                     onChange={(e) => setNameInput(e.target.value)}
-                    className="h-8 px-2.5 rounded-lg bg-[#07151D] border border-[#28DACC] text-sm text-[#F4F9FA] focus:outline-none"
+                    className="h-8 px-2.5 rounded-lg bg-sr-canvas border border-sr-accent text-sm text-sr-ink focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={handleSaveName}
-                    className="px-3 py-1 rounded-lg bg-[#28DACC] text-[#07151D] text-xs font-bold"
+                    className="px-3 py-1 rounded-lg bg-sr-accent text-sr-canvas text-xs font-bold"
                   >
                     Save
                   </button>
                 </div>
               ) : (
                 <div className="flex items-center gap-2">
-                  <h2 className="text-lg font-bold text-[#F4F9FA]">
+                  <h2 className="text-lg font-bold text-sr-ink">
                     {user?.fullName || "Loading..."}
                   </h2>
                   <button
                     type="button"
                     onClick={() => setEditingName(true)}
-                    className="text-[#A8C5CA] hover:text-[#28DACC]"
+                    className="text-sr-muted hover:text-sr-accent"
                     aria-label="Edit display name"
                   >
                     <Edit3 size={14} />
                   </button>
                 </div>
               )}
-              <p className="text-xs text-[#A8C5CA]">{user?.email}</p>
+              <p className="text-xs text-sr-muted">{user?.email}</p>
               <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px] font-mono">
-                <span className="px-2 py-0.5 rounded-full bg-[#28DACC]/15 text-[#28DACC] border border-[#28DACC]/30">
+                <span className="px-2 py-0.5 rounded-full bg-sr-accent/15 text-sr-accent border border-sr-accent/30">
                   {user?.membershipStatus === "active" ? "Active Membership" : user?.membershipStatus === "expired" ? "Membership Expired" : "Free Member"}
                 </span>
                 {answers.goal && (
-                  <span className="px-2 py-0.5 rounded-full bg-[#102831] text-[#F4F9FA] border border-[#28525B] capitalize">
+                  <span className="px-2 py-0.5 rounded-full bg-sr-panel text-sr-ink border border-sr-line capitalize">
                     Goal: {String(answers.goal).replace(/_/g, " ")}
                   </span>
                 )}
                 {answers.fitnessLevel && (
-                  <span className="px-2 py-0.5 rounded-full bg-[#102831] text-[#A8C5CA] border border-[#28525B] capitalize">
+                  <span className="px-2 py-0.5 rounded-full bg-sr-panel text-sr-muted border border-sr-line capitalize">
                     Level: {String(answers.fitnessLevel).replace(/_/g, " ")}
                   </span>
                 )}
@@ -361,7 +361,7 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={handleRemoveAvatar}
-                className="px-3 py-2 rounded-xl bg-[#102831] border border-[#28525B] text-xs text-[#A8C5CA] hover:text-white"
+                className="px-3 py-2 rounded-xl bg-sr-panel border border-sr-line text-xs text-sr-muted hover:text-white"
               >
                 Remove Photo
               </button>
@@ -369,7 +369,7 @@ export default function ProfilePage() {
             <button
               type="button"
               onClick={() => setShowPrefEditor(true)}
-              className="px-3.5 py-2 rounded-xl bg-[#28DACC] text-[#07151D] text-xs font-bold flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-xl bg-sr-accent text-sr-canvas text-xs font-bold flex items-center gap-1.5"
             >
               <Sliders size={14} />
               <span>Edit My Preferences</span>
@@ -379,15 +379,15 @@ export default function ProfilePage() {
 
         {/* Subscription summary strip */}
         {subDetails && (
-          <div className="p-3 rounded-2xl bg-[#07151D]/70 border border-[#28525B]/60 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-2 text-[#A8C5CA]">
-              <CreditCard size={14} className="text-[#28DACC]" />
+          <div className="p-3 rounded-2xl bg-sr-canvas/70 border border-sr-line/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 text-sr-muted">
+              <CreditCard size={14} className="text-sr-accent" />
               <span>
-                Plan: <strong className="text-[#F4F9FA]">{subDetails.tier_months}-Month</strong> ({subDetails.is_sandbox ? "TEST / Preview" : subDetails.provider})
-                {daysRemaining !== null && <> · <strong className="text-[#28DACC]">{daysRemaining} days left</strong></>}
+                Plan: <strong className="text-sr-ink">{subDetails.tier_months}-Month</strong> ({subDetails.is_sandbox ? "TEST / Preview" : subDetails.provider})
+                {daysRemaining !== null && <> · <strong className="text-sr-accent">{daysRemaining} days left</strong></>}
               </span>
             </div>
-            <Link href="/membership" className="text-[#28DACC] font-semibold hover:underline">
+            <Link href="/membership" className="text-sr-accent font-semibold hover:underline">
               Manage / Renew &rarr;
             </Link>
           </div>
@@ -398,15 +398,15 @@ export default function ProfilePage() {
       <div className="space-y-3">
         <div className="flex items-center justify-between px-1">
           <div>
-            <div className="text-[11px] font-mono uppercase tracking-wider text-[#A8C5CA]">
+            <div className="text-[11px] font-mono uppercase tracking-wider text-sr-muted">
               Initial Onboarding Blueprint
             </div>
-            <h3 className="text-base font-bold text-[#F4F9FA]">My 22 Assessment Answers</h3>
+            <h3 className="text-base font-bold text-sr-ink">My 22 Assessment Answers</h3>
           </div>
           <button
             type="button"
             onClick={() => setShowPrefEditor(true)}
-            className="text-xs font-semibold text-[#28DACC] hover:underline"
+            className="text-xs font-semibold text-sr-accent hover:underline"
           >
             Update Answers
           </button>
@@ -414,16 +414,16 @@ export default function ProfilePage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {ASSESSMENT_CATEGORIES.map((group) => (
-            <div key={group.id} className="ios-glass-card rounded-3xl p-4 border border-[#28525B] space-y-2.5">
+            <div key={group.id} className="ios-glass-card rounded-3xl p-4 border border-sr-line space-y-2.5">
               <div>
-                <div className="text-xs font-bold text-[#28DACC] uppercase font-mono">{group.title}</div>
-                <div className="text-[11px] text-[#A8C5CA]">{group.description}</div>
+                <div className="text-xs font-bold text-sr-accent uppercase font-mono">{group.title}</div>
+                <div className="text-[11px] text-sr-muted">{group.description}</div>
               </div>
-              <div className="divide-y divide-[#28525B]/40">
+              <div className="divide-y divide-sr-line/40">
                 {group.fields.map((field) => (
                   <div key={String(field.key)} className="py-2 flex items-center justify-between gap-3 text-xs">
-                    <span className="text-[#A8C5CA]">{field.label}</span>
-                    <span className="font-semibold text-[#F4F9FA] text-right capitalize">
+                    <span className="text-sr-muted">{field.label}</span>
+                    <span className="font-semibold text-sr-ink text-right capitalize">
                       {field.format(answers[field.key], answers)}
                     </span>
                   </div>
@@ -438,96 +438,96 @@ export default function ProfilePage() {
       <BodyMeasurementsAndPhotos user={user} currentWeek={program?.currentWeek || 1} />
 
       {/* SECTION F: FITNESS JOURNEY TIMELINE */}
-      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-[#28525B] space-y-3">
-        <div className="text-[11px] font-mono uppercase tracking-wider text-[#28DACC] flex items-center gap-1.5">
+      <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-sr-line space-y-3">
+        <div className="text-[11px] font-mono uppercase tracking-wider text-sr-accent flex items-center gap-1.5">
           <Clock size={14} /> Fitness Journey Timeline
         </div>
         {timelineEvents.length > 0 ? (
           <div className="space-y-3 pt-1">
             {timelineEvents.map((ev, i) => (
-              <div key={i} className="flex items-start justify-between gap-3 p-3 rounded-2xl bg-[#07151D]/60 border border-[#28525B]/40">
+              <div key={i} className="flex items-start justify-between gap-3 p-3 rounded-2xl bg-sr-canvas/60 border border-sr-line/40">
                 <div className="flex items-start gap-2.5">
                   <CheckCircle2 size={16} className="text-[#28DA8B] shrink-0 mt-0.5" />
                   <div>
-                    <div className="text-xs font-bold text-[#F4F9FA]">{ev.label}</div>
-                    <div className="text-[11px] text-[#A8C5CA] capitalize">{ev.detail}</div>
+                    <div className="text-xs font-bold text-sr-ink">{ev.label}</div>
+                    <div className="text-[11px] text-sr-muted capitalize">{ev.detail}</div>
                   </div>
                 </div>
-                <span className="text-[10px] font-mono text-[#A8C5CA] shrink-0">{ev.date}</span>
+                <span className="text-[10px] font-mono text-sr-muted shrink-0">{ev.date}</span>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-xs text-[#A8C5CA]">Complete your assessment and first workout to build your journey timeline.</p>
+          <p className="text-xs text-sr-muted">Complete your assessment and first workout to build your journey timeline.</p>
         )}
       </div>
 
       {/* SECTION G: ACCOUNT, REFERRALS, SECURITY & PRIVACY */}
       <div id="account-security" className="space-y-4">
-        <div className="text-[11px] font-mono uppercase tracking-wider text-[#A8C5CA] px-3">
+        <div className="text-[11px] font-mono uppercase tracking-wider text-sr-muted px-3">
           Account, Security &amp; Privacy
         </div>
         <div className="ios-inset-group">
-          <Link href="/membership" className="ios-inset-row hover:bg-[#102831]/50">
+          <Link href="/membership" className="ios-inset-row hover:bg-sr-panel/50">
             <div className="flex items-center gap-3">
-              <CreditCard size={18} className="text-[#28DACC]" />
+              <CreditCard size={18} className="text-sr-accent" />
               <div>
-                <div className="text-sm font-semibold text-[#F4F9FA]">Membership &amp; Billing</div>
-                <div className="text-xs text-[#A8C5CA]">Manage plan tier, expiry and renewal</div>
+                <div className="text-sm font-semibold text-sr-ink">Membership &amp; Billing</div>
+                <div className="text-xs text-sr-muted">Manage plan tier, expiry and renewal</div>
               </div>
             </div>
-            <ChevronRight size={16} className="text-[#A8C5CA]" />
+            <ChevronRight size={16} className="text-sr-muted" />
           </Link>
 
-          <Link href="/app/referrals" className="ios-inset-row hover:bg-[#102831]/50">
+          <Link href="/app/referrals" className="ios-inset-row hover:bg-sr-panel/50">
             <div className="flex items-center gap-3">
-              <Gift size={18} className="text-[#28DACC]" />
+              <Gift size={18} className="text-sr-accent" />
               <div>
-                <div className="text-sm font-semibold text-[#F4F9FA]">Invite Friends &amp; Referral Rewards</div>
-                <div className="text-xs text-[#A8C5CA]">Code: {user?.referralCode || "Generated automatically"}</div>
+                <div className="text-sm font-semibold text-sr-ink">Invite Friends &amp; Referral Rewards</div>
+                <div className="text-xs text-sr-muted">Code: {user?.referralCode || "Generated automatically"}</div>
               </div>
             </div>
-            <ChevronRight size={16} className="text-[#A8C5CA]" />
+            <ChevronRight size={16} className="text-sr-muted" />
           </Link>
 
-          <Link href="/app/notifications" className="ios-inset-row hover:bg-[#102831]/50">
+          <Link href="/app/notifications" className="ios-inset-row hover:bg-sr-panel/50">
             <div className="flex items-center gap-3">
-              <Bell size={18} className="text-[#28DACC]" />
+              <Bell size={18} className="text-sr-accent" />
               <div>
-                <div className="text-sm font-semibold text-[#F4F9FA]">Notification Preferences</div>
-                <div className="text-xs text-[#A8C5CA]">Workout reminders, expiry alerts and referral updates</div>
+                <div className="text-sm font-semibold text-sr-ink">Notification Preferences</div>
+                <div className="text-xs text-sr-muted">Workout reminders, expiry alerts and referral updates</div>
               </div>
             </div>
-            <ChevronRight size={16} className="text-[#A8C5CA]" />
+            <ChevronRight size={16} className="text-sr-muted" />
           </Link>
 
           <div className="ios-inset-row">
             <div className="flex items-center gap-3">
-              <Shield size={18} className="text-[#28DACC]" />
+              <Shield size={18} className="text-sr-accent" />
               <div>
-                <div className="text-sm font-semibold text-[#F4F9FA]">Connected Authentication</div>
-                <div className="text-xs text-[#A8C5CA] capitalize">
+                <div className="text-sm font-semibold text-sr-ink">Connected Authentication</div>
+                <div className="text-xs text-sr-muted capitalize">
                   Active providers: {(user?.providers || ["email"]).join(", ")}
                 </div>
               </div>
             </div>
-            <Link href="/auth/forgot-password" className="text-xs font-semibold text-[#28DACC] hover:underline">
+            <Link href="/auth/forgot-password" className="text-xs font-semibold text-sr-accent hover:underline">
               Reset Password
             </Link>
           </div>
 
           <div className="ios-inset-row">
             <div className="flex items-center gap-3">
-              <Download size={18} className="text-[#28DACC]" />
+              <Download size={18} className="text-sr-accent" />
               <div>
-                <div className="text-sm font-semibold text-[#F4F9FA]">Export Personal Data (GDPR)</div>
-                <div className="text-xs text-[#A8C5CA]">Download JSON copy of assessments, logs and measurements</div>
+                <div className="text-sm font-semibold text-sr-ink">Export Personal Data (GDPR)</div>
+                <div className="text-xs text-sr-muted">Download JSON copy of assessments, logs and measurements</div>
               </div>
             </div>
             <button
               type="button"
               onClick={handleExportData}
-              className="px-3 py-1.5 rounded-xl bg-[#102831] border border-[#28525B] text-xs font-semibold text-[#28DACC]"
+              className="px-3 py-1.5 rounded-xl bg-sr-panel border border-sr-line text-xs font-semibold text-sr-accent"
             >
               {dataExported ? "✓ Downloaded" : "Export"}
             </button>
@@ -538,7 +538,7 @@ export default function ProfilePage() {
               <Trash2 size={18} className="text-[#FF5C5C]" />
               <div>
                 <div className="text-sm font-semibold text-[#FF5C5C]">Delete Account &amp; Data</div>
-                <div className="text-xs text-[#A8C5CA]">Irreversibly erase all stored records and private photos</div>
+                <div className="text-xs text-sr-muted">Irreversibly erase all stored records and private photos</div>
               </div>
             </div>
             <button
@@ -572,12 +572,12 @@ export default function ProfilePage() {
             { label: "Terms and Conditions & Refund Policy", href: "/terms" },
             { label: "Medical & Exercise Disclaimer", href: "/disclaimer" }
           ].map((item) => (
-            <Link key={item.href} href={item.href} className="ios-inset-row hover:bg-[#102831]/50">
+            <Link key={item.href} href={item.href} className="ios-inset-row hover:bg-sr-panel/50">
               <div className="flex items-center gap-3">
-                <FileText size={18} className="text-[#A8C5CA]" />
-                <span className="text-sm text-[#F4F9FA]">{item.label}</span>
+                <FileText size={18} className="text-sr-muted" />
+                <span className="text-sm text-sr-ink">{item.label}</span>
               </div>
-              <ChevronRight size={16} className="text-[#A8C5CA]" />
+              <ChevronRight size={16} className="text-sr-muted" />
             </Link>
           ))}
         </div>
@@ -586,21 +586,21 @@ export default function ProfilePage() {
       {/* SECTION C: EDIT MY PREFERENCES MODAL */}
       {showPrefEditor && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="w-full max-w-lg max-h-[85vh] overflow-y-auto bg-[#0E242C] border border-[#28525B] rounded-3xl p-6 space-y-4">
+          <div className="w-full max-w-lg max-h-[85vh] overflow-y-auto bg-[#0E242C] border border-sr-line rounded-3xl p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#F4F9FA]">Edit My Fitness Preferences</h3>
-              <button type="button" onClick={() => setShowPrefEditor(false)} className="text-[#A8C5CA]">
+              <h3 className="text-base font-bold text-sr-ink">Edit My Fitness Preferences</h3>
+              <button type="button" onClick={() => setShowPrefEditor(false)} className="text-sr-muted">
                 <X size={18} />
               </button>
             </div>
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block text-[#A8C5CA] mb-1">Primary Goal</label>
+                <label className="block text-sr-muted mb-1">Primary Goal</label>
                 <select
                   value={draftAnswers.goal || "build_muscle"}
                   onChange={(e) => setDraftAnswers({ ...draftAnswers, goal: e.target.value as Goal })}
-                  className="w-full h-10 px-3 rounded-xl bg-[#07151D] border border-[#28525B] text-[#F4F9FA]"
+                  className="w-full h-10 px-3 rounded-xl bg-sr-canvas border border-sr-line text-sr-ink"
                 >
                   <option value="build_muscle">Build Muscle</option>
                   <option value="lose_weight">Lose Weight</option>
@@ -611,11 +611,11 @@ export default function ProfilePage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[#A8C5CA] mb-1">Location</label>
+                  <label className="block text-sr-muted mb-1">Location</label>
                   <select
                     value={draftAnswers.location || "home"}
                     onChange={(e) => setDraftAnswers({ ...draftAnswers, location: e.target.value as any })}
-                    className="w-full h-10 px-3 rounded-xl bg-[#07151D] border border-[#28525B] text-[#F4F9FA]"
+                    className="w-full h-10 px-3 rounded-xl bg-sr-canvas border border-sr-line text-sr-ink"
                   >
                     <option value="home">Home</option>
                     <option value="gym">Commercial Gym</option>
@@ -623,11 +623,11 @@ export default function ProfilePage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[#A8C5CA] mb-1">Days / Week</label>
+                  <label className="block text-sr-muted mb-1">Days / Week</label>
                   <select
                     value={draftAnswers.daysPerWeek || 4}
                     onChange={(e) => setDraftAnswers({ ...draftAnswers, daysPerWeek: Number(e.target.value) })}
-                    className="w-full h-10 px-3 rounded-xl bg-[#07151D] border border-[#28525B] text-[#F4F9FA]"
+                    className="w-full h-10 px-3 rounded-xl bg-sr-canvas border border-sr-line text-sr-ink"
                   >
                     {[2, 3, 4, 5, 6].map((d) => (
                       <option key={d} value={d}>{d} days / week</option>
@@ -637,7 +637,7 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <label className="block text-[#A8C5CA] mb-1">Available Equipment</label>
+                <label className="block text-sr-muted mb-1">Available Equipment</label>
                 <div className="flex flex-wrap gap-1.5">
                   {(["bodyweight", "dumbbells", "resistance_bands", "basic_home_gym", "fully_equipped_gym"] as EquipmentOption[]).map((eq) => {
                     const active = (draftAnswers.equipment || []).includes(eq);
@@ -651,7 +651,7 @@ export default function ProfilePage() {
                           setDraftAnswers({ ...draftAnswers, equipment: next.length ? next : ["bodyweight"] });
                         }}
                         className={`px-2.5 py-1 rounded-lg capitalize border ${
-                          active ? "bg-[#28DACC] text-[#07151D] border-[#28DACC] font-bold" : "bg-[#07151D] text-[#A8C5CA] border-[#28525B]"
+                          active ? "bg-sr-accent text-sr-canvas border-sr-accent font-bold" : "bg-sr-canvas text-sr-muted border-sr-line"
                         }`}
                       >
                         {eq.replace(/_/g, " ")}
@@ -662,7 +662,7 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <label className="block text-[#A8C5CA] mb-1">Physical Limitations / Injuries</label>
+                <label className="block text-sr-muted mb-1">Physical Limitations / Injuries</label>
                 <div className="flex flex-wrap gap-1.5">
                   {(["none", "back", "knee", "shoulder", "other"] as RestrictionType[]).map((r) => {
                     const active = (draftAnswers.restrictions || ["none"]).includes(r);
@@ -680,7 +680,7 @@ export default function ProfilePage() {
                           }
                         }}
                         className={`px-2.5 py-1 rounded-lg capitalize border ${
-                          active ? "bg-[#FFB020] text-[#07151D] border-[#FFB020] font-bold" : "bg-[#07151D] text-[#A8C5CA] border-[#28525B]"
+                          active ? "bg-[#FFB020] text-sr-canvas border-[#FFB020] font-bold" : "bg-sr-canvas text-sr-muted border-sr-line"
                         }`}
                       >
                         {r}
@@ -691,8 +691,8 @@ export default function ProfilePage() {
               </div>
 
               {/* Impact preview */}
-              <div className="p-3 rounded-xl bg-[#07151D] border border-[#28525B] text-[11px] text-[#A8C5CA] space-y-1">
-                <div className="font-bold text-[#28DACC] flex items-center gap-1">
+              <div className="p-3 rounded-xl bg-sr-canvas border border-sr-line text-[11px] text-sr-muted space-y-1">
+                <div className="font-bold text-sr-accent flex items-center gap-1">
                   <AlertTriangle size={12} /> Plan Impact Preview
                 </div>
                 <p>{analyzeAssessmentChangeImpact(answers, draftAnswers).summary}</p>
@@ -704,7 +704,7 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => setShowPrefEditor(false)}
-                className="flex-1 py-2.5 rounded-xl bg-[#07151D] border border-[#28525B] text-xs text-[#A8C5CA]"
+                className="flex-1 py-2.5 rounded-xl bg-sr-canvas border border-sr-line text-xs text-sr-muted"
               >
                 Cancel
               </button>
@@ -712,7 +712,7 @@ export default function ProfilePage() {
                 type="button"
                 onClick={handleSavePreferences}
                 disabled={savingPrefs}
-                className="flex-1 py-2.5 rounded-xl bg-[#28DACC] text-[#07151D] text-xs font-bold"
+                className="flex-1 py-2.5 rounded-xl bg-sr-accent text-sr-canvas text-xs font-bold"
               >
                 {savingPrefs ? "Saving Version..." : "Save & Update"}
               </button>
@@ -724,19 +724,19 @@ export default function ProfilePage() {
       {/* DELETE CONFIRMATION MODAL */}
       {showDeleteConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="w-full max-w-sm bg-[#102831] border border-[#FF5C5C]/50 rounded-3xl p-6 shadow-2xl">
+          <div className="w-full max-w-sm bg-sr-panel border border-[#FF5C5C]/50 rounded-3xl p-6 shadow-2xl">
             <div className="w-10 h-10 rounded-2xl bg-[#FF5C5C]/20 text-[#FF5C5C] flex items-center justify-center mx-auto mb-3">
               <Trash2 size={20} />
             </div>
-            <h3 className="text-base font-bold text-center text-[#F4F9FA]">Delete All Account Data?</h3>
-            <p className="text-xs text-center text-[#A8C5CA] mt-2 leading-relaxed">
+            <h3 className="text-base font-bold text-center text-sr-ink">Delete All Account Data?</h3>
+            <p className="text-xs text-center text-sr-muted mt-2 leading-relaxed">
               This irreversible action permanently removes your assessments, workout logs, measurements, and private progress photos.
             </p>
             <div className="mt-5 flex gap-2">
               <button
                 type="button"
                 onClick={() => setShowDeleteConfirm(false)}
-                className="flex-1 py-2.5 rounded-xl bg-[#07151D] border border-[#28525B] text-xs text-[#A8C5CA]"
+                className="flex-1 py-2.5 rounded-xl bg-sr-canvas border border-sr-line text-xs text-sr-muted"
               >
                 Cancel
               </button>

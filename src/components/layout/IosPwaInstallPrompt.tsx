@@ -38,46 +38,46 @@ export const IosPwaInstallPrompt: React.FC = () => {
 
   return (
     <div className="fixed bottom-20 left-4 right-4 z-50 max-w-sm mx-auto animate-fade-in">
-      <div className="ios-glass-card rounded-3xl p-4 border border-[#28DACC]/50 shadow-2xl relative">
+      <div className="ios-glass-card rounded-3xl p-4 border border-sr-accent/50 shadow-2xl relative">
         <button
           type="button"
           onClick={handleDismiss}
-          className="absolute top-3 right-3 text-[#A8C5CA] hover:text-[#F4F9FA] p-1"
+          className="absolute top-3 right-3 text-sr-muted hover:text-sr-ink p-1"
           aria-label="Dismiss install guide"
         >
           <X size={16} />
         </button>
 
         <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[#28DACC] text-[#07151D] flex items-center justify-center font-bold text-xs shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-sr-accent text-sr-canvas flex items-center justify-center font-bold text-xs shrink-0">
             FP
           </div>
           <div className="pr-4">
-            <h4 className="text-xs font-bold text-[#F4F9FA]">
+            <h4 className="text-xs font-bold text-sr-ink">
               Install FIT Planner on iPhone
             </h4>
-            <p className="text-[11px] text-[#A8C5CA] mt-0.5 leading-tight">
+            <p className="text-[11px] text-sr-muted mt-0.5 leading-tight">
               Enjoy full-screen iOS mode without browser address bars:
             </p>
 
-            <div className="mt-2.5 space-y-1.5 text-[11px] text-[#F4F9FA]">
+            <div className="mt-2.5 space-y-1.5 text-[11px] text-sr-ink">
               <div className="flex items-center gap-2">
-                <span className="w-4 h-4 rounded-full bg-[#102831] border border-[#28525B] flex items-center justify-center text-[9px] text-[#28DACC] font-mono">
+                <span className="w-4 h-4 rounded-full bg-sr-panel border border-sr-line flex items-center justify-center text-[9px] text-sr-accent font-mono">
                   1
                 </span>
                 <span>Tap the</span>
-                <span className="inline-flex items-center gap-1 font-semibold text-[#28DACC]">
+                <span className="inline-flex items-center gap-1 font-semibold text-sr-accent">
                   <Share size={12} /> Share
                 </span>
                 <span>button in Safari</span>
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="w-4 h-4 rounded-full bg-[#102831] border border-[#28525B] flex items-center justify-center text-[9px] text-[#28DACC] font-mono">
+                <span className="w-4 h-4 rounded-full bg-sr-panel border border-sr-line flex items-center justify-center text-[9px] text-sr-accent font-mono">
                   2
                 </span>
                 <span>Scroll down &amp; tap</span>
-                <span className="inline-flex items-center gap-1 font-semibold text-[#28DACC]">
+                <span className="inline-flex items-center gap-1 font-semibold text-sr-accent">
                   <PlusSquare size={12} /> Add to Home Screen
                 </span>
               </div>

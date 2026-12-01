@@ -57,7 +57,7 @@ export default function ResultsPage() {
     return (
       <div className="min-h-screen bg-[#000000] flex items-center justify-center p-4">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-2 border-[#28DACC] border-t-transparent rounded-full animate-spin" />
+          <div className="w-10 h-10 border-2 border-sr-accent border-t-transparent rounded-full animate-spin" />
           <p className="text-sm text-[#8E8E93]">Calibrating your customized plan...</p>
         </div>
       </div>
@@ -93,25 +93,25 @@ export default function ResultsPage() {
   const targetCarbsGrams = Math.round((targetCalories - targetProteinGrams * 4 - targetFatsGrams * 9) / 4);
 
   return (
-    <div className="min-h-[100dvh] bg-[#000000] text-[#F4F9FA] flex flex-col justify-between selection:bg-[#28DACC] selection:text-[#000000]">
+    <div className="min-h-[100dvh] bg-[#000000] text-sr-ink flex flex-col justify-between selection:bg-sr-accent selection:text-[#000000]">
       {/* iOS Navigation Header */}
       <header className="sticky top-0 z-40 bg-[#000000]/90 backdrop-blur-xl border-b border-[#1A1A1A] px-4 py-3">
         <div className="max-w-md md:max-w-2xl mx-auto flex items-center justify-between">
           <Link
             href="/assessment"
-            className="text-xs text-[#28DACC] font-semibold flex items-center gap-1 active:opacity-70"
+            className="text-xs text-sr-accent font-semibold flex items-center gap-1 active:opacity-70"
           >
             <span>← Edit Answers</span>
           </Link>
           <div className="text-center">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#28DACC]">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-sr-accent">
               FIT PLANNER
             </span>
             <h1 className="text-sm font-extrabold text-[#FFFFFF]">Your Blueprint</h1>
           </div>
           <Link
             href="/auth/signup"
-            className="text-xs font-bold text-[#28DACC] hover:underline"
+            className="text-xs font-bold text-sr-accent hover:underline"
           >
             Create Account
           </Link>
@@ -122,11 +122,11 @@ export default function ResultsPage() {
       <main className="flex-1 max-w-md md:max-w-2xl w-full mx-auto px-4 py-6 space-y-6">
         {/* Step 2 Header Banner */}
         <div className="rounded-3xl p-6 bg-[#0E0E0E] border border-[#1F1F1F] relative overflow-hidden shadow-[0_0_30px_rgba(40,218,204,0.08)]">
-          <div className="absolute -top-12 -right-12 w-48 h-48 bg-[#28DACC]/15 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -top-12 -right-12 w-48 h-48 bg-sr-accent/15 rounded-full blur-3xl pointer-events-none" />
 
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#28DACC]/15 text-[#28DACC] border border-[#28DACC]/30 text-xs font-semibold mb-2">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sr-accent/15 text-sr-accent border border-sr-accent/30 text-xs font-semibold mb-2">
                 <Sparkles size={13} />
                 <span>22-Point Assessment Complete</span>
               </div>
@@ -141,13 +141,13 @@ export default function ResultsPage() {
             <div className="flex items-center gap-2">
               <div className="bg-[#141414] px-3.5 py-2.5 rounded-2xl border border-[#242424] text-center">
                 <div className="text-[10px] text-[#8E8E93] uppercase font-mono">Frequency</div>
-                <div className="text-lg font-bold font-mono text-[#28DACC]">
+                <div className="text-lg font-bold font-mono text-sr-accent">
                   {plan.daysPerWeek} <span className="text-xs text-[#8E8E93]">days</span>
                 </div>
               </div>
               <div className="bg-[#141414] px-3.5 py-2.5 rounded-2xl border border-[#242424] text-center">
                 <div className="text-[10px] text-[#8E8E93] uppercase font-mono">Duration</div>
-                <div className="text-lg font-bold font-mono text-[#28DACC]">
+                <div className="text-lg font-bold font-mono text-sr-accent">
                   {plan.durationMinutes} <span className="text-xs text-[#8E8E93]">min</span>
                 </div>
               </div>
@@ -160,7 +160,7 @@ export default function ResultsPage() {
               <ShieldAlert size={18} className="text-amber-400 shrink-0 mt-0.5" />
               <div>
                 <h4 className="text-xs font-bold text-amber-400">Restricted Mode Active</h4>
-                <p className="text-xs text-[#F4F9FA] mt-0.5 leading-relaxed">
+                <p className="text-xs text-sr-ink mt-0.5 leading-relaxed">
                   {plan.safetyNotice}
                 </p>
               </div>
@@ -171,7 +171,7 @@ export default function ResultsPage() {
         {/* Biometrics & Body Composition Card */}
         <div className="rounded-3xl p-5 bg-[#0E0E0E] border border-[#1F1F1F]">
           <h3 className="text-sm font-bold text-white flex items-center gap-2 mb-3">
-            <Scale size={16} className="text-[#28DACC]" />
+            <Scale size={16} className="text-sr-accent" />
             <span>Biometric Profile &amp; Body Composition</span>
           </h3>
 
@@ -190,7 +190,7 @@ export default function ResultsPage() {
             </div>
             <div className="p-3 rounded-2xl bg-[#141414] border border-[#222222]">
               <span className="text-[10px] text-[#8E8E93] uppercase font-mono block">Target</span>
-              <span className="text-base font-bold font-mono text-[#28DACC]">
+              <span className="text-base font-bold font-mono text-sr-accent">
                 {answers.targetWeightKg ? `${answers.targetWeightKg} kg` : "Maintenance"}
               </span>
             </div>
@@ -207,7 +207,7 @@ export default function ResultsPage() {
         <div className="rounded-3xl p-5 bg-[#0E0E0E] border border-[#1F1F1F]">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Apple size={16} className="text-[#28DACC]" />
+              <Apple size={16} className="text-sr-accent" />
               <span>Calibrated Daily Nutrition &amp; Macros</span>
             </h3>
             <span className="text-[11px] font-mono text-[#8E8E93] capitalize">
@@ -225,7 +225,7 @@ export default function ResultsPage() {
             </div>
             <div className="p-3 rounded-2xl bg-[#141414] border border-[#242424]">
               <div className="text-[10px] text-[#8E8E93] uppercase font-mono">Protein</div>
-              <div className="text-lg font-bold font-mono text-[#28DACC] mt-0.5">
+              <div className="text-lg font-bold font-mono text-sr-accent mt-0.5">
                 {targetProteinGrams}g
               </div>
               <div className="text-[10px] text-[#8E8E93]">2.0g/kg</div>
@@ -251,7 +251,7 @@ export default function ResultsPage() {
         <div className="rounded-3xl p-5 bg-[#0E0E0E] border border-[#1F1F1F]">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Calendar size={16} className="text-[#28DACC]" />
+              <Calendar size={16} className="text-sr-accent" />
               <span>Proposed 7-Day Workout Cadence</span>
             </h3>
             <span className="text-xs text-[#8E8E93] font-mono">
@@ -270,7 +270,7 @@ export default function ResultsPage() {
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <span className="w-8 text-xs font-mono font-bold text-[#28DACC]">
+                  <span className="w-8 text-xs font-mono font-bold text-sr-accent">
                     {session.dayName.slice(0, 3)}
                   </span>
                   <div>
@@ -288,7 +288,7 @@ export default function ResultsPage() {
                   className={`text-[10px] px-2.5 py-1 rounded-full font-mono ${
                     session.isRestDay
                       ? "bg-[#101010] text-[#666666] border border-[#1F1F1F]"
-                      : "bg-[#28DACC]/15 text-[#28DACC] font-bold border border-[#28DACC]/30"
+                      : "bg-sr-accent/15 text-sr-accent font-bold border border-sr-accent/30"
                   }`}
                 >
                   {session.isRestDay ? "Rest" : "Training"}
@@ -301,7 +301,7 @@ export default function ResultsPage() {
         {/* "Why This Plan" (Transparent Recommendation Engine) */}
         <div className="rounded-3xl p-5 bg-[#0E0E0E] border border-[#1F1F1F]">
           <div className="flex items-center gap-2 mb-3">
-            <HelpCircle size={16} className="text-[#28DACC]" />
+            <HelpCircle size={16} className="text-sr-accent" />
             <h3 className="text-sm font-bold text-white">
               Why This Plan? (Transparent Engine Rationale)
             </h3>
@@ -316,10 +316,10 @@ export default function ResultsPage() {
                 key={index}
                 className="p-3 rounded-xl bg-[#141414] border border-[#222222] flex items-start gap-2.5"
               >
-                <div className="w-5 h-5 rounded-full bg-[#28DACC]/15 text-[#28DACC] text-[11px] font-mono font-bold flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-5 h-5 rounded-full bg-sr-accent/15 text-sr-accent text-[11px] font-mono font-bold flex items-center justify-center shrink-0 mt-0.5">
                   {index + 1}
                 </div>
-                <div className="text-xs text-[#F4F9FA] leading-relaxed">{point}</div>
+                <div className="text-xs text-sr-ink leading-relaxed">{point}</div>
               </div>
             ))}
           </div>
@@ -331,7 +331,7 @@ export default function ResultsPage() {
         <div className="max-w-md md:max-w-2xl mx-auto flex items-center gap-3">
           <Link
             href="/auth/signup"
-            className="w-full h-[52px] rounded-2xl bg-[#28DACC] text-[#000000] font-extrabold text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(40,218,204,0.35)] active:scale-[0.98] transition-all hover:bg-[#38D8CE]"
+            className="w-full h-[52px] rounded-2xl bg-sr-accent text-[#000000] font-extrabold text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(40,218,204,0.35)] active:scale-[0.98] transition-all hover:bg-[#38D8CE]"
           >
             <span>Save My Plan &amp; Create Account</span>
             <ArrowRight size={18} strokeWidth={3} />

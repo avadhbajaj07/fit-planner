@@ -1,5 +1,18 @@
 @import "tailwindcss";
 
+@theme {
+  --color-sr-canvas: #0b0d12;
+  --color-sr-panel: #14171f;
+  --color-sr-raised: #1c202b;
+  --color-sr-line: #303645;
+  --color-sr-ink: #f5f6fa;
+  --color-sr-muted: #a8afbf;
+  --color-sr-accent: #b7a4ff;
+  --color-sr-accent-hover: #c9baff;
+  --color-sr-brand: #7047e8;
+}
+
+
 :root {
   --font-sans: var(--font-dm-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
@@ -9,9 +22,9 @@
   --tx: #1D1E20;
   --mu: #6D7081;
   --bd: #E3E4E8;
-  --pr: #673DE6;
+  --pr: var(--color-sr-brand);
   --prt: #EBE4FF;
-  --prx: #673DE6;
+  --prx: var(--color-sr-brand);
   --dg: #D63163;
   --ok: #008361;
   --dk: #1D1E20;
@@ -28,18 +41,18 @@
 /* SYSTEM DARK PREFERENCE (WHEN NOT EXPLICITLY SET TO LIGHT) */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #14101C;
-    --card: #1F1A2B;
+    --bg: var(--color-sr-canvas);
+    --card: var(--color-sr-panel);
     --tx: #FFFFFF;
-    --mu: #A8A5B5;
-    --bd: #352E45;
-    --pr: #673DE6;
+    --mu: var(--color-sr-muted);
+    --bd: var(--color-sr-line);
+    --pr: var(--color-sr-brand);
     --prt: #2C2260;
-    --prx: #A592FF;
+    --prx: var(--color-sr-accent);
     --dg: #D63163;
     --ok: #00A862;
     --dk: #0C0912;
-    --pill: #2A2338;
+    --pill: var(--color-sr-raised);
     --grad: linear-gradient(90deg, #3B2A78, #6B2F8F 60%, #A0366B);
     --shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
   }
@@ -48,18 +61,18 @@
 /* EXPLICIT DARK THEME */
 :root[data-theme="dark"],
 html.dark {
-  --bg: #14101C;
-  --card: #1F1A2B;
+  --bg: var(--color-sr-canvas);
+  --card: var(--color-sr-panel);
   --tx: #FFFFFF;
-  --mu: #A8A5B5;
-  --bd: #352E45;
-  --pr: #673DE6;
+  --mu: var(--color-sr-muted);
+  --bd: var(--color-sr-line);
+  --pr: var(--color-sr-brand);
   --prt: #2C2260;
-  --prx: #A592FF;
+  --prx: var(--color-sr-accent);
   --dg: #D63163;
   --ok: #00A862;
   --dk: #0C0912;
-  --pill: #2A2338;
+  --pill: var(--color-sr-raised);
   --grad: linear-gradient(90deg, #3B2A78, #6B2F8F 60%, #A0366B);
   --shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
 }
@@ -72,9 +85,9 @@ html.light {
   --tx: #1D1E20;
   --mu: #6D7081;
   --bd: #E3E4E8;
-  --pr: #673DE6;
+  --pr: var(--color-sr-brand);
   --prt: #EBE4FF;
-  --prx: #673DE6;
+  --prx: var(--color-sr-brand);
   --dg: #D63163;
   --ok: #008361;
   --dk: #1D1E20;
@@ -109,10 +122,10 @@ h1, .h1-title {
 }
 
 .hero-headline {
-  font-size: clamp(44px, 11vw, 84px);
+  font-size: clamp(36px, 9vw, 76px);
   font-weight: 700;
   letter-spacing: -0.02em;
-  line-height: 1.02;
+  line-height: 1.05;
 }
 
 .page-title {
@@ -236,4 +249,16 @@ h1, .h1-title {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--color-sr-accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1023px) {
+  .member-content {
+    padding-bottom: calc(76px + var(--safe-bottom));
+  }
 }
