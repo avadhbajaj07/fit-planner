@@ -73,6 +73,11 @@ export default function MembershipPage() {
   }, [user]);
 
   const handleCheckout = async (plan: MembershipPlan) => {
+    if (user?.isDemoAccount) {
+      router.push("/auth/login?next=/membership");
+      return;
+    }
+
     setIsProcessing(true);
     setSetupNotice(null);
 
@@ -297,9 +302,12 @@ export default function MembershipPage() {
             className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-sr-brand px-5 text-sm font-bold text-white hover:bg-sr-brand-hover disabled:opacity-50 sm:w-auto"
           >
             <Lock size={16} aria-hidden="true" />
-            {isProcessing ? "Opening checkout…" : "Continue to checkout"}
+            {isProcessing ? "Opening checkout…" : user?.isDemoAccount ? "Sign in to continue" : "Continue to checkout"}
             <ArrowRight size={16} aria-hidden="true" />
           </button>
+          {user?.isDemoAccount && (
+            <p className="text-xs text-sr-muted sm:col-span-2">You’re using the demo. Sign in with a real account to purchase a membership.</p>
+          )}
           {setupNotice && <p className="text-sm text-[#FFB020] sm:col-span-2" role="alert">{setupNotice}</p>}
         </div>
       </main>

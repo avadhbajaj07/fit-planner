@@ -56,8 +56,10 @@ export default function LoginPage() {
   };
 
   const handleDemo = () => {
+    const nextTarget = getNextTarget();
+    const isMemberPage = nextTarget === "/app" || nextTarget.startsWith("/app/");
     loginAsDemo();
-    router.push(getNextTarget());
+    window.location.replace(isMemberPage ? nextTarget : "/app/today");
   };
 
   const handleGoogleLogin = async () => {
