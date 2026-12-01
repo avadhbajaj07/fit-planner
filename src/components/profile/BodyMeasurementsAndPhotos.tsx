@@ -271,7 +271,7 @@ export const BodyMeasurementsAndPhotos: React.FC<{
                 onClick={() => setSelectedMetric(m)}
                 className={`px-2.5 py-1 rounded-xl text-[11px] font-mono capitalize transition-colors ${
                   selectedMetric === m
-                    ? "bg-sr-accent text-sr-canvas font-bold"
+                    ? "bg-sr-brand text-white font-bold"
                     : "bg-sr-panel text-sr-muted border border-sr-line"
                 }`}
               >
@@ -301,7 +301,7 @@ export const BodyMeasurementsAndPhotos: React.FC<{
           <button
             type="submit"
             disabled={savingMeasurement}
-            className="h-10 px-4 rounded-xl bg-sr-accent text-sr-canvas font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-sr-accent-hover"
+            className="h-10 px-4 rounded-xl bg-sr-brand text-white font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-sr-brand-hover"
           >
             <Plus size={14} />
             <span>{savingMeasurement ? "Saving..." : `Log ${selectedMetric}`}</span>
@@ -312,11 +312,11 @@ export const BodyMeasurementsAndPhotos: React.FC<{
           <div className="h-44 w-full pt-2">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={filteredSeries}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#303037" />
-                <XAxis dataKey="date" stroke="#bfc2ca" fontSize={11} />
-                <YAxis stroke="#bfc2ca" fontSize={11} domain={["auto", "auto"]} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#464646" />
+                <XAxis dataKey="date" stroke="#c5c5c5" fontSize={11} />
+                <YAxis stroke="#c5c5c5" fontSize={11} domain={["auto", "auto"]} />
                 <Tooltip
-                  contentStyle={{ backgroundColor: "#101014", borderColor: "#303037", fontSize: 12 }}
+                  contentStyle={{ backgroundColor: "#222222", borderColor: "#464646", fontSize: 12 }}
                 />
                 <Line
                   type="monotone"

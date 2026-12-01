@@ -55,7 +55,7 @@ export default function ResultsPage() {
 
   if (!plan || !answers) {
     return (
-      <div className="min-h-screen bg-[#000000] flex items-center justify-center p-4">
+      <div className="min-h-screen bg-sr-canvas flex items-center justify-center p-4">
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 border-2 border-sr-accent border-t-transparent rounded-full animate-spin" />
           <p className="text-sm text-[#8E8E93]">Calibrating your customized plan...</p>
@@ -93,7 +93,7 @@ export default function ResultsPage() {
   const targetCarbsGrams = Math.round((targetCalories - targetProteinGrams * 4 - targetFatsGrams * 9) / 4);
 
   return (
-    <div className="min-h-[100dvh] bg-[#000000] text-sr-ink flex flex-col justify-between selection:bg-sr-accent selection:text-[#000000]">
+    <div className="min-h-[100dvh] bg-sr-canvas text-sr-ink flex flex-col justify-between selection:bg-sr-accent selection:text-[#000000]">
       {/* iOS Navigation Header */}
       <header className="sticky top-0 z-40 bg-[#000000]/90 backdrop-blur-xl border-b border-[#1A1A1A] px-4 py-3">
         <div className="max-w-md md:max-w-2xl mx-auto flex items-center justify-between">
@@ -331,7 +331,7 @@ export default function ResultsPage() {
         <div className="max-w-md md:max-w-2xl mx-auto flex items-center gap-3">
           <Link
             href="/auth/signup"
-            className="w-full h-[52px] rounded-2xl bg-sr-accent text-[#000000] font-extrabold text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(255,48,56,0.35)] active:scale-[0.98] transition-all hover:bg-[#ff858a]"
+            className="w-full h-[52px] rounded-2xl bg-sr-brand text-white font-extrabold text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(255,48,56,0.35)] active:scale-[0.98] transition-all hover:bg-sr-brand-hover"
           >
             <span>Save My Plan &amp; Create Account</span>
             <ArrowRight size={18} strokeWidth={3} />

@@ -208,9 +208,9 @@ export default function LandingPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#000000] text-white flex flex-col justify-between selection:bg-sr-brand selection:text-white relative">
+    <div className="min-h-screen bg-sr-canvas text-white flex flex-col justify-between selection:bg-sr-brand selection:text-white relative">
       {/* 2. TOP NAVIGATION */}
-      <header className="sticky top-0 z-40 bg-black/90 backdrop-blur-xl border-b border-white/10 px-4 md:px-8 py-3.5">
+      <header className="sticky top-0 z-40 bg-sr-canvas/95 backdrop-blur-xl border-b border-white/10 px-4 md:px-8 py-3.5">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             {/* Logo Square (Purple with SR) + Brand Name */}
@@ -309,7 +309,7 @@ export default function LandingPage() {
           <div className="flex flex-col items-stretch gap-3 pt-1 sm:flex-row sm:justify-center">
             <Link
               href="/assessment?mode=express"
-              className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-sr-brand px-6 py-3 text-sm font-bold text-white hover:brightness-110"
+              className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-sr-brand px-6 py-3 text-sm font-bold text-white hover:bg-sr-brand-hover"
             >
               <Zap size={17} aria-hidden="true" /> Quick plan · 1 min
             </Link>
@@ -336,15 +336,15 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 4. THREE FEATURE CARDS (dark #101014, 1px #303037 border, 16px radius) */}
+      {/* 4. THREE FEATURE CARDS (dark #222222, 1px #464646 border, 16px radius) */}
       <section className="py-8 px-4 md:px-8 max-w-6xl mx-auto w-full -mt-8 relative z-20">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Card 1: Plan every workout */}
           <div
             className="p-6 rounded-[16px] border space-y-2 transition-transform hover:-translate-y-1"
             style={{
-              backgroundColor: "#101014",
-              borderColor: "#303037"
+              backgroundColor: "#222222",
+              borderColor: "#464646"
             }}
           >
             <div
@@ -363,8 +363,8 @@ export default function LandingPage() {
           <div
             className="p-6 rounded-[16px] border space-y-2 transition-transform hover:-translate-y-1"
             style={{
-              backgroundColor: "#101014",
-              borderColor: "#303037"
+              backgroundColor: "#222222",
+              borderColor: "#464646"
             }}
           >
             <div
@@ -383,8 +383,8 @@ export default function LandingPage() {
           <div
             className="p-6 rounded-[16px] border space-y-2 transition-transform hover:-translate-y-1"
             style={{
-              backgroundColor: "#101014",
-              borderColor: "#303037"
+              backgroundColor: "#222222",
+              borderColor: "#464646"
             }}
           >
             <div
@@ -402,7 +402,7 @@ export default function LandingPage() {
       </section>
 
       {/* 4.5. INTERACTIVE FEATURE SLIDESHOW CAROUSEL */}
-      <section id="workout-plan" className="py-16 md:py-24 px-4 md:px-8 border-t border-white/5 relative overflow-hidden" style={{ backgroundColor: "#08080a" }}>
+      <section id="workout-plan" className="py-16 md:py-24 px-4 md:px-8 border-t border-white/5 relative overflow-hidden" style={{ backgroundColor: "#171717" }}>
         <div className="max-w-6xl mx-auto space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2">
@@ -424,7 +424,7 @@ export default function LandingPage() {
             <div className="flex items-center gap-3">
               <div
                 className="px-3 py-1.5 rounded-full font-mono text-xs font-bold border"
-                style={{ backgroundColor: "#101014", borderColor: "#303037", color: "#ff858a" }}
+                style={{ backgroundColor: "#222222", borderColor: "#464646", color: "#ff858a" }}
               >
                 {String(activeHomeSlide + 1).padStart(2, "0")} / {String(homeSlides.length).padStart(2, "0")}
               </div>
@@ -432,7 +432,7 @@ export default function LandingPage() {
                 type="button"
                 onClick={handlePrevHomeSlide}
                 className="w-10 h-10 rounded-full border flex items-center justify-center text-white hover:bg-white/10 transition-colors active:scale-95 cursor-pointer"
-                style={{ backgroundColor: "#101014", borderColor: "#303037" }}
+                style={{ backgroundColor: "#222222", borderColor: "#464646" }}
                 aria-label="Previous slide"
               >
                 <ChevronLeft size={18} />
@@ -441,7 +441,7 @@ export default function LandingPage() {
                 type="button"
                 onClick={handleNextHomeSlide}
                 className="w-10 h-10 rounded-full border flex items-center justify-center text-white hover:bg-white/10 transition-colors active:scale-95 cursor-pointer"
-                style={{ backgroundColor: "#101014", borderColor: "#303037" }}
+                style={{ backgroundColor: "#222222", borderColor: "#464646" }}
                 aria-label="Next slide"
               >
                 <ChevronRight size={18} />
@@ -456,8 +456,8 @@ export default function LandingPage() {
             onTouchEnd={handleTouchEnd}
             className="rounded-[28px] border overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-2xl transition-all duration-500 select-none"
             style={{
-              backgroundColor: "#101014",
-              borderColor: "#303037"
+              backgroundColor: "#222222",
+              borderColor: "#464646"
             }}
           >
             {/* Left: Text & Key Specs */}
@@ -501,7 +501,7 @@ export default function LandingPage() {
             </div>
 
             {/* Right: Rich Image Showcase */}
-            <div className="lg:col-span-7 relative bg-gradient-to-br from-sr-panel to-[#08080a] flex items-center justify-center p-6 md:p-10 border-t lg:border-t-0 lg:border-l border-white/10">
+            <div className="lg:col-span-7 relative bg-gradient-to-br from-sr-panel to-[#171717] flex items-center justify-center p-6 md:p-10 border-t lg:border-t-0 lg:border-l border-white/10">
               <div className="relative w-full max-w-lg overflow-hidden rounded-2xl shadow-xl">
                 <Image
                   src={currentHomeSlide.image}
@@ -524,7 +524,7 @@ export default function LandingPage() {
                 className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                   activeHomeSlide === idx
                     ? "border-sr-brand bg-[#48121a]/40 text-white shadow-lg"
-                    : "border-white/5 bg-[#101014] text-sr-muted hover:border-white/10"
+                    : "border-white/5 bg-[#222222] text-sr-muted hover:border-white/10"
                 }`}
               >
                 <div className="text-[10px] font-mono text-sr-accent">0{idx + 1}</div>
@@ -594,7 +594,7 @@ export default function LandingPage() {
             </div>
             <div
               className="w-full max-w-sm rounded-[24px] border p-5 shadow-2xl"
-              style={{ backgroundColor: "#101014", borderColor: "#303037" }}
+              style={{ backgroundColor: "#222222", borderColor: "#464646" }}
             >
               <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
                 <div>
@@ -621,7 +621,7 @@ export default function LandingPage() {
                 </div>
                 <div
                   className="grid grid-cols-4 items-center p-2 rounded-xl border text-white font-mono"
-                  style={{ backgroundColor: "#19191e", borderColor: "#cf2234" }}
+                  style={{ backgroundColor: "#2b2b2b", borderColor: "#cf2234" }}
                 >
                   <span className="font-bold" style={{ color: "#ff858a" }}>Set 1</span>
                   <span>80 kg</span>
@@ -630,7 +630,7 @@ export default function LandingPage() {
                 </div>
                 <div
                   className="grid grid-cols-4 items-center p-2 rounded-xl border text-white font-mono"
-                  style={{ backgroundColor: "#19191e", borderColor: "rgba(255,255,255,0.08)" }}
+                  style={{ backgroundColor: "#2b2b2b", borderColor: "rgba(255,255,255,0.08)" }}
                 >
                   <span className="font-bold text-white">Set 2</span>
                   <span>80 kg</span>
@@ -653,7 +653,7 @@ export default function LandingPage() {
       </section>
 
       {/* 6. FEATURE SECTION 3: ANIMATED STRENGTH PROGRESS CHART */}
-      <section className="py-16 md:py-24 px-4 md:px-8 border-y border-white/5" style={{ backgroundColor: "#08080a" }}>
+      <section className="py-16 md:py-24 px-4 md:px-8 border-y border-white/5" style={{ backgroundColor: "#171717" }}>
         <div className="max-w-6xl mx-auto space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-3">
             <span
@@ -716,7 +716,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div
               className="p-5 rounded-[20px] border space-y-2"
-              style={{ backgroundColor: "#101014", borderColor: "#303037" }}
+              style={{ backgroundColor: "#222222", borderColor: "#464646" }}
             >
               <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white" style={{ backgroundColor: "var(--color-sr-brand)" }}>
                 <Dumbbell size={16} />
@@ -729,7 +729,7 @@ export default function LandingPage() {
 
             <div
               className="p-5 rounded-[20px] border space-y-2"
-              style={{ backgroundColor: "#101014", borderColor: "#303037" }}
+              style={{ backgroundColor: "#222222", borderColor: "#464646" }}
             >
               <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white" style={{ backgroundColor: "var(--color-sr-brand)" }}>
                 <Apple size={16} />
@@ -742,7 +742,7 @@ export default function LandingPage() {
 
             <div
               className="p-5 rounded-[20px] border space-y-2"
-              style={{ backgroundColor: "#101014", borderColor: "#303037" }}
+              style={{ backgroundColor: "#222222", borderColor: "#464646" }}
             >
               <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white" style={{ backgroundColor: "var(--color-sr-brand)" }}>
                 <TrendingUp size={16} />
@@ -755,7 +755,7 @@ export default function LandingPage() {
 
             <div
               className="p-5 rounded-[20px] border space-y-2"
-              style={{ backgroundColor: "#101014", borderColor: "#303037" }}
+              style={{ backgroundColor: "#222222", borderColor: "#464646" }}
             >
               <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white" style={{ backgroundColor: "var(--color-sr-brand)" }}>
                 <Heart size={16} />
@@ -792,7 +792,7 @@ export default function LandingPage() {
               <div
                 key={obj.id}
                 className="rounded-[24px] border overflow-hidden flex flex-col justify-between transition-all hover:-translate-y-1.5 shadow-xl group"
-                style={{ backgroundColor: "#101014", borderColor: "#303037" }}
+                style={{ backgroundColor: "#222222", borderColor: "#464646" }}
               >
                 <div className="relative h-44 w-full overflow-hidden bg-black/40">
                   <Image
@@ -801,7 +801,7 @@ export default function LandingPage() {
                     fill
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#101014] via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#222222] via-transparent to-transparent" />
                   <span
                     className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase text-white shadow-md backdrop-blur-md"
                     style={{ backgroundColor: "rgba(255,48,56, 0.85)" }}
@@ -839,7 +839,7 @@ export default function LandingPage() {
       </section>
 
       {/* 8. ATHLETE EXPERIENCES */}
-      <section id="pros" className="py-16 md:py-24 px-4 md:px-8 border-t border-white/5" style={{ backgroundColor: "#08080a" }}>
+      <section id="pros" className="py-16 md:py-24 px-4 md:px-8 border-t border-white/5" style={{ backgroundColor: "#171717" }}>
         <div className="max-w-6xl mx-auto space-y-10 text-center">
           <div className="space-y-3">
             <span
@@ -859,7 +859,7 @@ export default function LandingPage() {
           {/* Featured Athlete Transformation Banner */}
           <div
             className="rounded-[28px] border overflow-hidden grid grid-cols-1 md:grid-cols-12 shadow-2xl items-center text-left"
-            style={{ backgroundColor: "#101014", borderColor: "#303037" }}
+            style={{ backgroundColor: "#222222", borderColor: "#464646" }}
           >
             <div className="md:col-span-5 relative h-64 md:h-full min-h-[260px]">
               <Image
@@ -868,7 +868,7 @@ export default function LandingPage() {
                 fill
                 className="object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-transparent to-[#101014]/90 md:to-[#101014]" />
+              <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-transparent to-[#222222]/90 md:to-[#222222]" />
             </div>
             <div className="md:col-span-7 p-6 sm:p-8 space-y-4">
               <div className="flex flex-wrap items-center gap-2">
@@ -903,7 +903,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
             <div
               className="p-6 rounded-[24px] border space-y-4"
-              style={{ backgroundColor: "#101014", borderColor: "#303037" }}
+              style={{ backgroundColor: "#222222", borderColor: "#464646" }}
             >
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-sr-brand flex items-center justify-center font-bold text-white text-sm">
@@ -921,7 +921,7 @@ export default function LandingPage() {
 
             <div
               className="p-6 rounded-[24px] border space-y-4"
-              style={{ backgroundColor: "#101014", borderColor: "#303037" }}
+              style={{ backgroundColor: "#222222", borderColor: "#464646" }}
             >
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-sr-brand flex items-center justify-center font-bold text-white text-sm">
@@ -939,7 +939,7 @@ export default function LandingPage() {
 
             <div
               className="p-6 rounded-[24px] border space-y-4"
-              style={{ backgroundColor: "#101014", borderColor: "#303037" }}
+              style={{ backgroundColor: "#222222", borderColor: "#464646" }}
             >
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-sr-brand flex items-center justify-center font-bold text-white text-sm">
@@ -985,7 +985,7 @@ export default function LandingPage() {
               <div
                 key={i}
                 className="rounded-[16px] border overflow-hidden transition-all"
-                style={{ backgroundColor: "#101014", borderColor: "#303037" }}
+                style={{ backgroundColor: "#222222", borderColor: "#464646" }}
               >
                 <button
                   type="button"
@@ -1012,7 +1012,7 @@ export default function LandingPage() {
       </section>
 
       {/* 10. FINAL CALL TO ACTION */}
-      <section className="py-20 px-4 md:px-8 text-center border-t border-white/5 relative" style={{ backgroundColor: "#08080a" }}>
+      <section className="py-20 px-4 md:px-8 text-center border-t border-white/5 relative" style={{ backgroundColor: "#171717" }}>
         <div className="max-w-2xl mx-auto space-y-6">
           <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
             YOUR TRANSFORMATION STARTS TODAY
@@ -1037,8 +1037,8 @@ export default function LandingPage() {
       <footer
         className="w-full border-t px-4 md:px-8 pt-8 pb-36 lg:pb-12 text-xs text-[#6D7081] relative z-10"
         style={{
-          backgroundColor: "#08080a",
-          borderColor: "#303037"
+          backgroundColor: "#171717",
+          borderColor: "#464646"
         }}
       >
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">

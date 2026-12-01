@@ -47,7 +47,7 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({
             <div
               className={`w-5 h-5 rounded-lg border flex items-center justify-center transition-colors mt-0.5 ${
                 agreedMedical
-                  ? "bg-sr-accent border-sr-accent text-sr-canvas"
+                  ? "bg-sr-brand border-sr-accent text-white"
                   : "border-sr-line bg-sr-canvas"
               }`}
             >
@@ -69,7 +69,7 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({
             <div
               className={`w-5 h-5 rounded-lg border flex items-center justify-center transition-colors mt-0.5 ${
                 agreedDataProcessing
-                  ? "bg-sr-accent border-sr-accent text-sr-canvas"
+                  ? "bg-sr-brand border-sr-accent text-white"
                   : "border-sr-line bg-sr-canvas"
               }`}
             >
@@ -102,7 +102,7 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({
             onClick={onConsent}
             className={`flex-1 py-3 rounded-2xl text-sm font-semibold transition-all ${
               canProceed
-                ? "bg-sr-accent text-sr-canvas shadow-[0_0_20px_rgba(255,48,56,0.3)] active:scale-[0.98]"
+                ? "bg-sr-brand text-white shadow-[0_0_20px_rgba(255,48,56,0.3)] active:scale-[0.98]"
                 : "bg-sr-line/40 text-sr-muted/40 cursor-not-allowed"
             }`}
           >

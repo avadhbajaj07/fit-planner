@@ -217,7 +217,7 @@ export default function ProgressPage() {
                 type="button"
                 onClick={() => setRange(r)}
                 className={`px-3 py-1 rounded-lg text-xs font-mono font-semibold ${
-                  range === r ? "bg-sr-accent text-sr-canvas" : "text-sr-muted"
+                  range === r ? "bg-sr-brand text-white" : "text-sr-muted"
                 }`}
               >
                 {r === "7d" ? "7 Days" : r === "30d" ? "30 Days" : "12 Weeks"}
@@ -232,10 +232,10 @@ export default function ProgressPage() {
               <div className="text-[11px] font-mono text-sr-muted mb-2">Total Sets &amp; Sessions</div>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartSeries}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#303037" />
-                  <XAxis dataKey="label" stroke="#bfc2ca" fontSize={11} />
-                  <YAxis stroke="#bfc2ca" fontSize={11} />
-                  <Tooltip contentStyle={{ backgroundColor: "#101014", borderColor: "#303037", fontSize: 12 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#464646" />
+                  <XAxis dataKey="label" stroke="#c5c5c5" fontSize={11} />
+                  <YAxis stroke="#c5c5c5" fontSize={11} />
+                  <Tooltip contentStyle={{ backgroundColor: "#222222", borderColor: "#464646", fontSize: 12 }} />
                   <Bar dataKey="totalSets" name="Completed Sets" fill="#ff858a" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -244,10 +244,10 @@ export default function ProgressPage() {
               <div className="text-[11px] font-mono text-sr-muted mb-2">Training Volume (kg)</div>
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartSeries}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#303037" />
-                  <XAxis dataKey="label" stroke="#bfc2ca" fontSize={11} />
-                  <YAxis stroke="#bfc2ca" fontSize={11} />
-                  <Tooltip contentStyle={{ backgroundColor: "#101014", borderColor: "#303037", fontSize: 12 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#464646" />
+                  <XAxis dataKey="label" stroke="#c5c5c5" fontSize={11} />
+                  <YAxis stroke="#c5c5c5" fontSize={11} />
+                  <Tooltip contentStyle={{ backgroundColor: "#222222", borderColor: "#464646", fontSize: 12 }} />
                   <Line type="monotone" dataKey="volumeKg" name="Volume (kg)" stroke="#cf2234" strokeWidth={2.5} dot={{ r: 4 }} />
                 </LineChart>
               </ResponsiveContainer>
@@ -318,10 +318,10 @@ export default function ProgressPage() {
               <div className="h-44">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={activeRecord.history}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#303037" />
-                    <XAxis dataKey="date" stroke="#bfc2ca" fontSize={11} />
-                    <YAxis stroke="#bfc2ca" fontSize={11} />
-                    <Tooltip contentStyle={{ backgroundColor: "#101014", borderColor: "#303037", fontSize: 12 }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#464646" />
+                    <XAxis dataKey="date" stroke="#c5c5c5" fontSize={11} />
+                    <YAxis stroke="#c5c5c5" fontSize={11} />
+                    <Tooltip contentStyle={{ backgroundColor: "#222222", borderColor: "#464646", fontSize: 12 }} />
                     <Line
                       type="monotone"
                       dataKey={activeRecord.metricType === "weight_reps" ? "weightKg" : "reps"}
@@ -359,10 +359,10 @@ export default function ProgressPage() {
           <div className="h-44">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={measurements}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#303037" />
-                <XAxis dataKey="date" stroke="#bfc2ca" fontSize={11} />
-                <YAxis stroke="#bfc2ca" fontSize={11} domain={["auto", "auto"]} />
-                <Tooltip contentStyle={{ backgroundColor: "#101014", borderColor: "#303037", fontSize: 12 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#464646" />
+                <XAxis dataKey="date" stroke="#c5c5c5" fontSize={11} />
+                <YAxis stroke="#c5c5c5" fontSize={11} domain={["auto", "auto"]} />
+                <Tooltip contentStyle={{ backgroundColor: "#222222", borderColor: "#464646", fontSize: 12 }} />
                 <Line type="monotone" dataKey="weight" stroke="#ff858a" strokeWidth={2.5} dot={{ r: 4 }} />
               </LineChart>
             </ResponsiveContainer>

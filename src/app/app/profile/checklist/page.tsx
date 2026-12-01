@@ -217,7 +217,7 @@ export default function ProfileChecklistPage() {
                         type="button"
                         onClick={() => setHeightUnit("cm")}
                         className={`px-2 py-0.5 rounded text-[11px] font-mono ${
-                          heightUnit === "cm" ? "bg-sr-accent text-sr-canvas font-bold" : "text-sr-muted"
+                          heightUnit === "cm" ? "bg-sr-brand text-white font-bold" : "text-sr-muted"
                         }`}
                       >
                         cm
@@ -226,7 +226,7 @@ export default function ProfileChecklistPage() {
                         type="button"
                         onClick={() => setHeightUnit("ft")}
                         className={`px-2 py-0.5 rounded text-[11px] font-mono ${
-                          heightUnit === "ft" ? "bg-sr-accent text-sr-canvas font-bold" : "text-sr-muted"
+                          heightUnit === "ft" ? "bg-sr-brand text-white font-bold" : "text-sr-muted"
                         }`}
                       >
                         ft/in
@@ -285,7 +285,7 @@ export default function ProfileChecklistPage() {
                         type="button"
                         onClick={() => setWeightUnit("kg")}
                         className={`px-2 py-0.5 rounded text-[11px] font-mono ${
-                          weightUnit === "kg" ? "bg-sr-accent text-sr-canvas font-bold" : "text-sr-muted"
+                          weightUnit === "kg" ? "bg-sr-brand text-white font-bold" : "text-sr-muted"
                         }`}
                       >
                         kg
@@ -294,7 +294,7 @@ export default function ProfileChecklistPage() {
                         type="button"
                         onClick={() => setWeightUnit("lb")}
                         className={`px-2 py-0.5 rounded text-[11px] font-mono ${
-                          weightUnit === "lb" ? "bg-sr-accent text-sr-canvas font-bold" : "text-sr-muted"
+                          weightUnit === "lb" ? "bg-sr-brand text-white font-bold" : "text-sr-muted"
                         }`}
                       >
                         lb
@@ -576,7 +576,7 @@ export default function ProfileChecklistPage() {
         <button
           type="button"
           onClick={next}
-          className="w-full h-13 rounded-2xl bg-sr-accent text-sr-canvas font-bold text-sm flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(255,48,56,0.3)] active:scale-98 transition-all hover:bg-sr-accent-hover"
+          className="w-full h-13 rounded-2xl bg-sr-brand text-white font-bold text-sm flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(255,48,56,0.3)] active:scale-98 transition-all hover:bg-sr-brand-hover"
         >
           <span>{step === totalChecklistSteps ? "Complete Profile & Update Plan" : "Continue"}</span>
           <ChevronRight size={17} />

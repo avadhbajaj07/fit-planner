@@ -268,7 +268,7 @@ export default function DashboardPage() {
                   <Link
                     href={`/app/workout/${todaysSession.id}`}
                     onClick={handleDismissOnboarding}
-                    className="flex-1 py-3 px-4 rounded-xl bg-sr-accent text-sr-canvas font-bold text-xs flex items-center justify-center gap-2"
+                    className="flex-1 py-3 px-4 rounded-xl bg-sr-brand text-white font-bold text-xs flex items-center justify-center gap-2"
                   >
                     <Play size={14} fill="currentColor" />
                     <span>Start My First Workout</span>
@@ -319,7 +319,7 @@ export default function DashboardPage() {
               <div className="flex flex-wrap gap-2.5">
                 <Link
                   href={`/app/workout/${todaysSession.id}`}
-                  className="flex-1 py-2.5 px-4 rounded-xl bg-sr-accent text-sr-canvas font-bold text-xs flex items-center justify-center gap-1.5"
+                  className="flex-1 py-2.5 px-4 rounded-xl bg-sr-brand text-white font-bold text-xs flex items-center justify-center gap-1.5"
                 >
                   <Play size={14} fill="currentColor" />
                   <span>
@@ -410,7 +410,7 @@ export default function DashboardPage() {
                     type="button"
                     onClick={() => setChartRange(r)}
                     className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-semibold ${
-                      chartRange === r ? "bg-sr-accent text-sr-canvas" : "text-sr-muted"
+                      chartRange === r ? "bg-sr-brand text-white" : "text-sr-muted"
                     }`}
                   >
                     {r === "7d" ? "7 Days" : r === "30d" ? "30 Days" : "12 Weeks"}
@@ -423,11 +423,11 @@ export default function DashboardPage() {
               <div className="h-44 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartSeries}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#303037" />
-                    <XAxis dataKey="label" stroke="#bfc2ca" fontSize={11} />
-                    <YAxis stroke="#bfc2ca" fontSize={11} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#464646" />
+                    <XAxis dataKey="label" stroke="#c5c5c5" fontSize={11} />
+                    <YAxis stroke="#c5c5c5" fontSize={11} />
                     <Tooltip
-                      contentStyle={{ backgroundColor: "#101014", borderColor: "#303037", fontSize: 12 }}
+                      contentStyle={{ backgroundColor: "#222222", borderColor: "#464646", fontSize: 12 }}
                     />
                     <Bar dataKey="totalSets" name="Sets Logged" fill="#ff858a" radius={[6, 6, 0, 0]} />
                   </BarChart>
@@ -528,7 +528,7 @@ export default function DashboardPage() {
               style={{ backgroundColor: "var(--card)", borderColor: "var(--bd)" }}
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-sr-accent text-sr-canvas flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-sr-brand text-white flex items-center justify-center">
                   <BookOpen size={18} />
                 </div>
                 <div>

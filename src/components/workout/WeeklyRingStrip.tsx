@@ -75,7 +75,7 @@ export const WeeklyRingStrip: React.FC<WeeklyRingStripProps> = ({
                     cx="22"
                     cy="22"
                     r={radius}
-                    stroke="#08080a"
+                    stroke="#171717"
                     strokeWidth="4"
                     fill="none"
                   />

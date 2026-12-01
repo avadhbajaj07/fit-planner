@@ -291,7 +291,7 @@ export default function ProfilePage() {
                 textClass="text-xl"
               />
               <label
-                className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-sr-accent text-sr-canvas flex items-center justify-center cursor-pointer shadow-md"
+                className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-sr-brand text-white flex items-center justify-center cursor-pointer shadow-md"
                 title="Upload profile photo"
               >
                 <Camera size={13} />
@@ -317,7 +317,7 @@ export default function ProfilePage() {
                   <button
                     type="button"
                     onClick={handleSaveName}
-                    className="px-3 py-1 rounded-lg bg-sr-accent text-sr-canvas text-xs font-bold"
+                    className="px-3 py-1 rounded-lg bg-sr-brand text-white text-xs font-bold"
                   >
                     Save
                   </button>
@@ -369,7 +369,7 @@ export default function ProfilePage() {
             <button
               type="button"
               onClick={() => setShowPrefEditor(true)}
-              className="px-3.5 py-2 rounded-xl bg-sr-accent text-sr-canvas text-xs font-bold flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-xl bg-sr-brand text-white text-xs font-bold flex items-center gap-1.5"
             >
               <Sliders size={14} />
               <span>Edit My Preferences</span>
@@ -586,7 +586,7 @@ export default function ProfilePage() {
       {/* SECTION C: EDIT MY PREFERENCES MODAL */}
       {showPrefEditor && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="w-full max-w-lg max-h-[85vh] overflow-y-auto bg-[#19191e] border border-sr-line rounded-3xl p-6 space-y-4">
+          <div className="w-full max-w-lg max-h-[85vh] overflow-y-auto bg-[#2b2b2b] border border-sr-line rounded-3xl p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-sr-ink">Edit My Fitness Preferences</h3>
               <button type="button" onClick={() => setShowPrefEditor(false)} className="text-sr-muted">
@@ -651,7 +651,7 @@ export default function ProfilePage() {
                           setDraftAnswers({ ...draftAnswers, equipment: next.length ? next : ["bodyweight"] });
                         }}
                         className={`px-2.5 py-1 rounded-lg capitalize border ${
-                          active ? "bg-sr-accent text-sr-canvas border-sr-accent font-bold" : "bg-sr-canvas text-sr-muted border-sr-line"
+                          active ? "bg-sr-brand text-white border-sr-accent font-bold" : "bg-sr-canvas text-sr-muted border-sr-line"
                         }`}
                       >
                         {eq.replace(/_/g, " ")}
@@ -712,7 +712,7 @@ export default function ProfilePage() {
                 type="button"
                 onClick={handleSavePreferences}
                 disabled={savingPrefs}
-                className="flex-1 py-2.5 rounded-xl bg-sr-accent text-sr-canvas text-xs font-bold"
+                className="flex-1 py-2.5 rounded-xl bg-sr-brand text-white text-xs font-bold"
               >
                 {savingPrefs ? "Saving Version..." : "Save & Update"}
               </button>

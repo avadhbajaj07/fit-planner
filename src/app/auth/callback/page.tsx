@@ -216,7 +216,7 @@ function CallbackHandler() {
             <div className="pt-2">
               <Link
                 href="/auth/login"
-                className="w-full h-11 rounded-xl bg-sr-accent text-sr-canvas font-bold text-xs flex items-center justify-center gap-2 hover:bg-sr-accent-hover transition-all"
+                className="w-full h-11 rounded-xl bg-sr-brand text-white font-bold text-xs flex items-center justify-center gap-2 hover:bg-sr-brand-hover transition-all"
               >
                 <span>Return to Login</span>
                 <ArrowRight size={15} />

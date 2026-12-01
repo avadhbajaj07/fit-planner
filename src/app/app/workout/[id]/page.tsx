@@ -227,7 +227,7 @@ function WorkoutSessionContent() {
           <div className="space-y-2.5">
             <Link
               href="/app/plan"
-              className="w-full h-12 rounded-xl bg-sr-accent text-sr-canvas text-xs font-bold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,48,56,0.3)]"
+              className="w-full h-12 rounded-xl bg-sr-brand text-white text-xs font-bold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,48,56,0.3)]"
             >
               <span>Check Week {program.currentWeek} Progression</span>
               <ArrowRight size={15} />
@@ -265,7 +265,7 @@ function WorkoutSessionContent() {
               <button
                 type="button"
                 onClick={() => setIsFocusModeOpen(true)}
-                className="w-full sm:w-auto px-6 h-12 rounded-xl bg-sr-accent text-sr-canvas text-xs font-bold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,48,56,0.3)] active:scale-95 transition-all"
+                className="w-full sm:w-auto px-6 h-12 rounded-xl bg-sr-brand text-white text-xs font-bold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,48,56,0.3)] active:scale-95 transition-all"
               >
                 <Play size={16} fill="currentColor" />
                 <span>Enter Focus Mode</span>
@@ -334,7 +334,7 @@ function WorkoutSessionContent() {
                           <div
                             className={`w-5 h-5 rounded-md border flex items-center justify-center ${
                               isDone
-                                ? "bg-sr-accent border-sr-accent text-sr-canvas"
+                                ? "bg-sr-brand border-sr-accent text-white"
                                 : "border-sr-line bg-sr-canvas"
                             }`}
                           >
@@ -400,7 +400,7 @@ function WorkoutSessionContent() {
               type="button"
               onClick={handleFinishWorkout}
               disabled={isSubmitting || isAlreadyCompleted || isBlockedReview}
-              className="w-full h-14 rounded-2xl bg-sr-accent text-sr-canvas font-bold text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(255,48,56,0.35)] active:scale-[0.98] transition-all hover:bg-sr-accent-hover disabled:opacity-50"
+              className="w-full h-14 rounded-2xl bg-sr-brand text-white font-bold text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(255,48,56,0.35)] active:scale-[0.98] transition-all hover:bg-sr-brand-hover disabled:opacity-50"
             >
               <CheckCircle2 size={20} className="stroke-[2.5]" />
               <span>

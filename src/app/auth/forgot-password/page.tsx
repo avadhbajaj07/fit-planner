@@ -92,7 +92,7 @@ export default function ForgotPasswordPage() {
             )}
             <Link
               href="/auth/login"
-              className="mt-5 inline-block px-5 py-2.5 rounded-xl bg-sr-accent text-sr-canvas text-xs font-bold"
+              className="mt-5 inline-block px-5 py-2.5 rounded-xl bg-sr-brand text-white text-xs font-bold"
             >
               Return to Login
             </Link>
@@ -120,7 +120,7 @@ export default function ForgotPasswordPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full h-[50px] rounded-[14px] bg-sr-accent text-sr-canvas font-bold text-sm flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,48,56,0.3)] active:scale-[0.98] transition-all hover:bg-sr-accent-hover disabled:opacity-50"
+              className="w-full h-[50px] rounded-[14px] bg-sr-brand text-white font-bold text-sm flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,48,56,0.3)] active:scale-[0.98] transition-all hover:bg-sr-brand-hover disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

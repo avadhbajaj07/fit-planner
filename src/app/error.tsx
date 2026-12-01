@@ -34,14 +34,14 @@ export default function ErrorBoundary({
         <button
           type="button"
           onClick={() => reset()}
-          className="w-full sm:w-auto px-6 py-3 rounded-xl bg-sr-accent text-sr-canvas text-xs font-bold flex items-center justify-center gap-2 hover:bg-sr-accent-hover transition-colors shadow-lg active:scale-95"
+          className="w-full sm:w-auto px-6 py-3 rounded-xl bg-sr-brand text-white text-xs font-bold flex items-center justify-center gap-2 hover:bg-sr-brand-hover transition-colors shadow-lg active:scale-95"
         >
           <RefreshCw size={15} />
           <span>Retry Operation</span>
         </button>
         <Link
           href="/"
-          className="w-full sm:w-auto px-6 py-3 rounded-xl bg-sr-panel border border-sr-line text-xs font-semibold text-sr-ink flex items-center justify-center gap-2 hover:bg-[#25252c] transition-colors"
+          className="w-full sm:w-auto px-6 py-3 rounded-xl bg-sr-panel border border-sr-line text-xs font-semibold text-sr-ink flex items-center justify-center gap-2 hover:bg-[#343434] transition-colors"
         >
           <Home size={15} />
           <span>Return Home</span>

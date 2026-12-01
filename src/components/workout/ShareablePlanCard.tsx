@@ -109,7 +109,7 @@ export const ShareablePlanCard: React.FC<ShareablePlanCardProps> = ({ plan }) =>
                 className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-mono font-bold ${
                   s.isRestDay
                     ? "bg-sr-panel text-sr-muted/40"
-                    : "bg-sr-accent text-sr-canvas"
+                    : "bg-sr-brand text-white"
                 }`}
               >
                 {s.dayName.slice(0, 1)}

@@ -328,7 +328,7 @@ export default function PlanPage() {
                 onClick={() => setSelectedWeekNum(wk.weekNumber)}
                 className={`px-3 py-2 rounded-2xl shrink-0 border text-xs font-mono flex items-center gap-1.5 transition-all ${
                   isSelected
-                    ? "bg-sr-accent text-sr-canvas border-sr-accent font-bold"
+                    ? "bg-sr-brand text-white border-sr-accent font-bold"
                     : isDone
                     ? "bg-[#28DA8B]/15 text-[#28DA8B] border-[#28DA8B]/40"
                     : isCur
@@ -414,7 +414,7 @@ export default function PlanPage() {
           <div className="pt-2 flex flex-wrap gap-2">
             <Link
               href="/app/profile"
-              className="px-4 py-2.5 rounded-xl bg-sr-accent text-sr-canvas text-xs font-bold"
+              className="px-4 py-2.5 rounded-xl bg-sr-brand text-white text-xs font-bold"
             >
               Update Preferences for Next Phase &rarr;
             </Link>
@@ -443,7 +443,7 @@ export default function PlanPage() {
           <button
             type="button"
             onClick={() => setSelectedWeekNum(program.currentWeek)}
-            className="px-5 py-2.5 rounded-xl bg-sr-accent text-sr-canvas text-xs font-bold"
+            className="px-5 py-2.5 rounded-xl bg-sr-brand text-white text-xs font-bold"
           >
             Jump to Current Week (Week {program.currentWeek})
           </button>
@@ -494,7 +494,7 @@ export default function PlanPage() {
                       className={`w-[78px] sm:w-[90px] shrink-0 snap-start py-3 px-2 rounded-2xl flex flex-col items-center justify-between transition-all select-none ${
                         isSelected
                           ? "bg-gradient-to-b from-[#163842] to-sr-panel border-2 border-sr-accent shadow-[0_0_18px_rgba(255,48,56,0.35)] scale-[1.03] text-sr-accent"
-                          : "bg-[#101014]/80 border border-sr-line/50 hover:border-sr-accent/40 text-sr-ink"
+                          : "bg-[#222222]/80 border border-sr-line/50 hover:border-sr-accent/40 text-sr-ink"
                       }`}
                     >
                       <span className={`text-[10px] uppercase font-mono tracking-wider ${isSelected ? "text-sr-accent font-bold" : "text-sr-muted"}`}>
@@ -512,7 +512,7 @@ export default function PlanPage() {
                             : isSkipped
                             ? "bg-[#FFB020]/20 text-[#FFB020]"
                             : isSelected
-                            ? "bg-sr-accent text-sr-canvas"
+                            ? "bg-sr-brand text-white"
                             : "bg-sr-accent/15 text-sr-accent"
                         }`}
                       >
@@ -553,7 +553,7 @@ export default function PlanPage() {
                 <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                   <Link
                     href={`/app/workout/${activeSession.id}`}
-                    className="flex-1 sm:flex-none h-11 px-5 rounded-2xl bg-sr-accent text-sr-canvas text-xs font-extrabold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,48,56,0.3)]"
+                    className="flex-1 sm:flex-none h-11 px-5 rounded-2xl bg-sr-brand text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,48,56,0.3)]"
                   >
                     <Play size={15} fill="currentColor" />
                     <span>
@@ -641,7 +641,7 @@ export default function PlanPage() {
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#101014]/90 border border-sr-line/50">
+                    <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#222222]/90 border border-sr-line/50">
                       <div className="flex items-center gap-1.5 text-xs font-mono text-sr-accent">
                         <span className="text-[10px] uppercase text-sr-muted">TARGET:</span>
                         <span className="font-bold">{item.sets} sets × {item.reps}</span>
@@ -729,7 +729,7 @@ export default function PlanPage() {
               <button type="button" onClick={() => setShowMonthlyReview(false)} className="flex-1 py-2.5 rounded-xl bg-sr-canvas border border-sr-line text-sr-muted">
                 Cancel
               </button>
-              <button type="submit" className="flex-1 py-2.5 rounded-xl bg-sr-accent text-sr-canvas font-bold">
+              <button type="submit" className="flex-1 py-2.5 rounded-xl bg-sr-brand text-white font-bold">
                 Save Check-In
               </button>
             </div>
@@ -790,8 +790,8 @@ export default function PlanPage() {
             <div className="overflow-y-auto p-5 space-y-4">
               {selectedExerciseModal.startImage && selectedExerciseModal.peakImage && (
                 <div className="flex items-center justify-center gap-2">
-                  <button type="button" onClick={() => setModalImageTab("start")} className={`px-3 py-1 rounded-full text-xs font-semibold ${modalImageTab === "start" ? "bg-sr-accent text-sr-canvas" : "bg-sr-canvas text-sr-muted"}`}>1. Start Position</button>
-                  <button type="button" onClick={() => setModalImageTab("peak")} className={`px-3 py-1 rounded-full text-xs font-semibold ${modalImageTab === "peak" ? "bg-sr-accent text-sr-canvas" : "bg-sr-canvas text-sr-muted"}`}>2. Peak Contraction</button>
+                  <button type="button" onClick={() => setModalImageTab("start")} className={`px-3 py-1 rounded-full text-xs font-semibold ${modalImageTab === "start" ? "bg-sr-brand text-white" : "bg-sr-canvas text-sr-muted"}`}>1. Start Position</button>
+                  <button type="button" onClick={() => setModalImageTab("peak")} className={`px-3 py-1 rounded-full text-xs font-semibold ${modalImageTab === "peak" ? "bg-sr-brand text-white" : "bg-sr-canvas text-sr-muted"}`}>2. Peak Contraction</button>
                 </div>
               )}
               <div className="aspect-square max-w-[300px] mx-auto w-full bg-[#D8F1FD] rounded-2xl border border-sr-line flex items-center justify-center overflow-hidden">

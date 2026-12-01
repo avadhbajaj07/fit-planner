@@ -136,7 +136,7 @@ export default function NotificationsPage() {
                 onClick={() => togglePref(item.key)}
                 className={`px-3 py-1 rounded-full font-mono text-[11px] font-bold transition-colors ${
                   prefs[item.key]
-                    ? "bg-sr-accent text-sr-canvas"
+                    ? "bg-sr-brand text-white"
                     : "bg-sr-canvas text-sr-muted border border-sr-line"
                 }`}
               >

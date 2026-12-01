@@ -166,7 +166,7 @@ export default function ReferralsPage() {
           <button
             type="button"
             onClick={handleCopyLink}
-            className="h-11 px-5 rounded-xl bg-sr-accent text-sr-canvas text-xs font-bold flex items-center justify-center gap-1.5 shrink-0"
+            className="h-11 px-5 rounded-xl bg-sr-brand text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0"
           >
             {copied ? <Check size={14} /> : <Copy size={14} />}
             <span>{copied ? "Copied Link" : "Copy Link"}</span>

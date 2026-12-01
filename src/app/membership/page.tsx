@@ -186,7 +186,7 @@ export default function MembershipPage() {
                 onClick={() => setSelectedCurrency(cur)}
                 className={`px-4 min-h-11 rounded-xl text-xs font-mono font-semibold transition-all ${
                   selectedCurrency === cur
-                    ? "bg-sr-accent text-sr-canvas shadow-[0_0_10px_rgba(255,48,56,0.3)]"
+                    ? "bg-sr-brand text-white shadow-[0_0_10px_rgba(255,48,56,0.3)]"
                     : "text-sr-muted hover:text-sr-ink"
                 }`}
               >
@@ -268,7 +268,7 @@ export default function MembershipPage() {
             type="button"
             disabled={isProcessing || selectedPlan.prices[selectedCurrency] === null}
             onClick={() => handleCheckout(selectedPlan)}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-sr-brand px-5 text-sm font-bold text-white hover:brightness-110 disabled:opacity-50 sm:w-auto"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-sr-brand px-5 text-sm font-bold text-white hover:bg-sr-brand-hover disabled:opacity-50 sm:w-auto"
           >
             <Lock size={16} aria-hidden="true" />
             {isProcessing ? "Opening checkout…" : "Continue to checkout"}

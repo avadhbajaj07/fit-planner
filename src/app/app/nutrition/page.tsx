@@ -252,7 +252,7 @@ export default function NutritionPage() {
           type="button"
           onClick={() => setActiveTab("plan")}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            activeTab === "plan" ? "bg-sr-accent text-sr-canvas" : "text-sr-muted hover:text-white"
+            activeTab === "plan" ? "bg-sr-brand text-white" : "text-sr-muted hover:text-white"
           }`}
         >
           My Daily Meals
@@ -261,7 +261,7 @@ export default function NutritionPage() {
           type="button"
           onClick={() => setActiveTab("library")}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            activeTab === "library" ? "bg-sr-accent text-sr-canvas" : "text-sr-muted hover:text-white"
+            activeTab === "library" ? "bg-sr-brand text-white" : "text-sr-muted hover:text-white"
           }`}
         >
           Food &amp; Recipe Library
@@ -458,7 +458,7 @@ export default function NutritionPage() {
           />
           <button
             type="submit"
-            className="h-9 px-4 rounded-xl bg-sr-accent text-sr-canvas text-xs font-bold shrink-0"
+            className="h-9 px-4 rounded-xl bg-sr-brand text-white text-xs font-bold shrink-0"
           >
             Exclude
           </button>
@@ -494,7 +494,7 @@ export default function NutritionPage() {
                     onClick={() => toggleMealComplete(meal.id)}
                     className={`w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
                       isDone
-                        ? "bg-sr-accent border-sr-accent text-sr-canvas"
+                        ? "bg-sr-brand border-sr-accent text-white"
                         : "border-sr-line bg-sr-canvas text-transparent hover:border-sr-accent"
                     }`}
                   >
@@ -732,7 +732,7 @@ export default function NutritionPage() {
                         className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${
                           isSelected
                             ? item.key === "none"
-                              ? "bg-sr-accent text-sr-canvas border-sr-accent font-bold"
+                              ? "bg-sr-brand text-white border-sr-accent font-bold"
                               : "bg-[#FF5C5C]/20 text-[#FF5C5C] border-[#FF5C5C]/40 font-bold"
                             : "bg-sr-canvas border-sr-line text-sr-muted"
                         }`}
@@ -903,7 +903,7 @@ export default function NutritionPage() {
               <button
                 type="button"
                 onClick={() => saveProfile(profile)}
-                className="w-full h-12 rounded-xl bg-sr-accent text-sr-canvas text-xs font-bold shadow-[0_0_15px_rgba(255,48,56,0.3)] active:scale-95 transition-all hover:bg-sr-accent-hover"
+                className="w-full h-12 rounded-xl bg-sr-brand text-white text-xs font-bold shadow-[0_0_15px_rgba(255,48,56,0.3)] active:scale-95 transition-all hover:bg-sr-brand-hover"
               >
                 Save &amp; Generate Meal Plan
               </button>

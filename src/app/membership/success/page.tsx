@@ -54,7 +54,7 @@ export default function MembershipSuccessPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#000000] text-sr-ink flex flex-col justify-between p-4 md:p-8 selection:bg-sr-accent selection:text-[#000000]">
+    <div className="min-h-screen bg-sr-canvas text-sr-ink flex flex-col justify-between p-4 md:p-8 selection:bg-sr-accent selection:text-[#000000]">
       <div className="max-w-md w-full mx-auto my-auto text-center space-y-6">
         {/* Status Header */}
         <div className="w-16 h-16 rounded-3xl bg-sr-accent/15 text-sr-accent flex items-center justify-center mx-auto border border-sr-accent/30 shadow-[0_0_24px_rgba(255,48,56,0.25)]">
@@ -106,7 +106,7 @@ export default function MembershipSuccessPage() {
                 <div
                   className={`w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold ${
                     item.done
-                      ? "bg-sr-accent text-[#000000]"
+                      ? "bg-sr-brand text-white"
                       : "bg-[#1A1A1A] text-[#444444]"
                   }`}
                 >
@@ -122,7 +122,7 @@ export default function MembershipSuccessPage() {
         <div className="pt-2">
           <Link
             href="/app/today"
-            className="w-full h-14 rounded-2xl bg-sr-accent text-[#000000] font-extrabold text-sm flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(255,48,56,0.35)] active:scale-95 transition-all hover:bg-[#ff858a]"
+            className="w-full h-14 rounded-2xl bg-sr-brand text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(255,48,56,0.35)] active:scale-95 transition-all hover:bg-sr-brand-hover"
           >
             <span>Step 7: Open Customer Dashboard</span>
             <ArrowRight size={18} strokeWidth={3} />

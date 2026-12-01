@@ -60,7 +60,7 @@ export function LanguageModal() {
                   </div>
                 </div>
                 {isSelected && (
-                  <div className="w-5 h-5 rounded-full bg-sr-accent text-black flex items-center justify-center font-bold">
+                  <div className="w-5 h-5 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
                     <Check size={12} strokeWidth={3} />
                   </div>
                 )}

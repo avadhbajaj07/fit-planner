@@ -170,7 +170,7 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
               <button
                 type="button"
                 onClick={() => setIsResting(false)}
-                className="px-6 py-2.5 rounded-xl bg-sr-accent text-sr-canvas text-xs font-bold"
+                className="px-6 py-2.5 rounded-xl bg-sr-brand text-white text-xs font-bold"
               >
                 Skip Rest & Lift
               </button>
@@ -263,7 +263,7 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
           <button
             type="button"
             onClick={handleCompleteSet}
-            className="w-full h-14 rounded-2xl bg-sr-accent text-sr-canvas font-bold text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(255,48,56,0.4)] active:scale-[0.98] transition-all hover:bg-sr-accent-hover"
+            className="w-full h-14 rounded-2xl bg-sr-brand text-white font-bold text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(255,48,56,0.4)] active:scale-[0.98] transition-all hover:bg-sr-brand-hover"
           >
             <Check size={20} className="stroke-[3]" />
             <span>

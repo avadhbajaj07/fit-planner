@@ -381,7 +381,7 @@ export default function AssessmentPage() {
     : Math.min(100, Math.round((step / TOTAL_STEPS) * 100));
 
   return (
-    <div className="min-h-[100dvh] bg-[#000000] text-sr-ink flex flex-col justify-between selection:bg-sr-accent selection:text-[#000000]">
+    <div className="min-h-[100dvh] bg-sr-canvas text-sr-ink flex flex-col justify-between selection:bg-sr-accent selection:text-[#000000]">
       {/* iOS MyFitCoach Clean Header */}
       <header className="sticky top-0 z-40 bg-[#000000]/90 backdrop-blur-xl border-b border-[#1A1A1A] px-4 pt-3 pb-2.5">
         <div className="max-w-md mx-auto flex items-center justify-between">
@@ -442,7 +442,7 @@ export default function AssessmentPage() {
               }}
               className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all flex items-center gap-1.5 ${
                 isExpressMode
-                  ? "bg-sr-accent text-[#000000] shadow-[0_0_12px_rgba(255,48,56,0.35)]"
+                  ? "bg-sr-brand text-white shadow-[0_0_12px_rgba(255,48,56,0.35)]"
                   : "bg-[#141414] text-[#8E8E93] hover:text-[#FFFFFF]"
               }`}
             >
@@ -454,7 +454,7 @@ export default function AssessmentPage() {
               onClick={() => setIsExpressMode(false)}
               className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all flex items-center gap-1.5 ${
                 !isExpressMode
-                  ? "bg-sr-accent text-[#000000] shadow-[0_0_12px_rgba(255,48,56,0.35)]"
+                  ? "bg-sr-brand text-white shadow-[0_0_12px_rgba(255,48,56,0.35)]"
                   : "bg-[#141414] text-[#8E8E93] hover:text-[#FFFFFF]"
               }`}
             >
@@ -510,7 +510,7 @@ export default function AssessmentPage() {
                   <div className="relative z-10 w-full flex items-center justify-between">
                     <span className="font-bold text-lg text-white">Male</span>
                     {answers.gender === "male" && (
-                      <div className="w-6 h-6 rounded-full bg-sr-accent text-[#000000] flex items-center justify-center font-bold">
+                      <div className="w-6 h-6 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
                         <Check size={14} strokeWidth={3} />
                       </div>
                     )}
@@ -538,7 +538,7 @@ export default function AssessmentPage() {
                   <div className="relative z-10 w-full flex items-center justify-between">
                     <span className="font-bold text-lg text-white">Female</span>
                     {answers.gender === "female" && (
-                      <div className="w-6 h-6 rounded-full bg-sr-accent text-[#000000] flex items-center justify-center font-bold">
+                      <div className="w-6 h-6 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
                         <Check size={14} strokeWidth={3} />
                       </div>
                     )}
@@ -567,7 +567,7 @@ export default function AssessmentPage() {
                   <span className="text-xs font-bold text-white">Prefer not to say</span>
                 </div>
                 {answers.gender === "prefer_not_to_say" && (
-                  <div className="w-5 h-5 rounded-full bg-sr-accent text-[#000000] flex items-center justify-center font-bold">
+                  <div className="w-5 h-5 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
                     <Check size={12} strokeWidth={3} />
                   </div>
                 )}
@@ -644,7 +644,7 @@ export default function AssessmentPage() {
                             {item.label}
                           </span>
                           {isSelected && (
-                            <div className="w-5 h-5 rounded-full bg-sr-accent text-[#000000] flex items-center justify-center font-bold">
+                            <div className="w-5 h-5 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
                               <Check size={12} strokeWidth={3} />
                             </div>
                           )}
@@ -808,7 +808,7 @@ export default function AssessmentPage() {
                       </div>
                     </div>
                     {answers.goal === item.id && (
-                      <div className="w-6 h-6 rounded-full bg-sr-accent text-[#000000] flex items-center justify-center font-bold shrink-0 ml-3">
+                      <div className="w-6 h-6 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold shrink-0 ml-3">
                         <Check size={14} strokeWidth={3} />
                       </div>
                     )}
@@ -894,7 +894,7 @@ export default function AssessmentPage() {
                       </div>
                     </div>
                     {answers.fitnessLevel === item.id && (
-                      <div className="w-6 h-6 rounded-full bg-sr-accent text-[#000000] flex items-center justify-center font-bold shrink-0 ml-3">
+                      <div className="w-6 h-6 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold shrink-0 ml-3">
                         <Check size={14} strokeWidth={3} />
                       </div>
                     )}
@@ -982,7 +982,7 @@ export default function AssessmentPage() {
                     onClick={() => updateAnswers({ isHeightImperial: false })}
                     className={`px-5 py-2 rounded-lg text-xs font-bold transition-all ${
                       !answers.isHeightImperial
-                        ? "bg-sr-accent text-[#000000]"
+                        ? "bg-sr-brand text-white"
                         : "text-[#8E8E93] hover:text-white"
                     }`}
                   >
@@ -993,7 +993,7 @@ export default function AssessmentPage() {
                     onClick={() => updateAnswers({ isHeightImperial: true })}
                     className={`px-5 py-2 rounded-lg text-xs font-bold transition-all ${
                       answers.isHeightImperial
-                        ? "bg-sr-accent text-[#000000]"
+                        ? "bg-sr-brand text-white"
                         : "text-[#8E8E93] hover:text-white"
                     }`}
                   >
@@ -1110,7 +1110,7 @@ export default function AssessmentPage() {
                     onClick={() => updateAnswers({ isWeightImperial: false })}
                     className={`px-5 py-2 rounded-lg text-xs font-bold transition-all ${
                       !answers.isWeightImperial
-                        ? "bg-sr-accent text-[#000000]"
+                        ? "bg-sr-brand text-white"
                         : "text-[#8E8E93] hover:text-white"
                     }`}
                   >
@@ -1121,7 +1121,7 @@ export default function AssessmentPage() {
                     onClick={() => updateAnswers({ isWeightImperial: true })}
                     className={`px-5 py-2 rounded-lg text-xs font-bold transition-all ${
                       answers.isWeightImperial
-                        ? "bg-sr-accent text-[#000000]"
+                        ? "bg-sr-brand text-white"
                         : "text-[#8E8E93] hover:text-white"
                     }`}
                   >
@@ -1297,7 +1297,7 @@ export default function AssessmentPage() {
                             {item.label}
                           </span>
                           {isSelected && (
-                            <div className="w-5 h-5 rounded-full bg-sr-accent text-[#000000] flex items-center justify-center font-bold">
+                            <div className="w-5 h-5 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
                               <Check size={12} strokeWidth={3} />
                             </div>
                           )}
@@ -1454,7 +1454,7 @@ export default function AssessmentPage() {
                       <div
                         className={`w-6 h-6 rounded-lg border flex items-center justify-center transition-colors ${
                           isSelected
-                            ? "bg-sr-accent border-sr-accent text-[#000000]"
+                            ? "bg-sr-brand border-sr-accent text-white"
                             : "border-[#333333] bg-[#1A1A1A]"
                         }`}
                       >
@@ -1515,7 +1515,7 @@ export default function AssessmentPage() {
                       </span>
                     </div>
                     {answers.daysPerWeek === item.days && (
-                      <div className="w-6 h-6 rounded-full bg-sr-accent text-[#000000] flex items-center justify-center font-bold">
+                      <div className="w-6 h-6 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
                         <Check size={14} strokeWidth={3} />
                       </div>
                     )}
@@ -1572,7 +1572,7 @@ export default function AssessmentPage() {
                       </span>
                     </div>
                     {answers.durationMinutes === item.min && (
-                      <div className="w-6 h-6 rounded-full bg-sr-accent text-[#000000] flex items-center justify-center font-bold">
+                      <div className="w-6 h-6 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
                         <Check size={14} strokeWidth={3} />
                       </div>
                     )}
@@ -1652,7 +1652,7 @@ export default function AssessmentPage() {
                       </p>
                     </div>
                     {answers.dailyActivity === item.id && (
-                      <div className="w-6 h-6 rounded-full bg-sr-accent text-[#000000] flex items-center justify-center font-bold shrink-0 ml-3">
+                      <div className="w-6 h-6 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold shrink-0 ml-3">
                         <Check size={14} strokeWidth={3} />
                       </div>
                     )}
@@ -1712,7 +1712,7 @@ export default function AssessmentPage() {
                       </div>
                     </div>
                     {answers.sleepHours === item.id && (
-                      <div className="w-6 h-6 rounded-full bg-sr-accent text-[#000000] flex items-center justify-center font-bold">
+                      <div className="w-6 h-6 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
                         <Check size={14} strokeWidth={3} />
                       </div>
                     )}
@@ -1761,7 +1761,7 @@ export default function AssessmentPage() {
                     <span className="font-bold text-sm text-white">No issues</span>
                   </div>
                   {answers.restrictions?.includes("none") && (
-                    <div className="w-5 h-5 rounded-full bg-sr-accent text-[#000000] flex items-center justify-center font-bold">
+                    <div className="w-5 h-5 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
                       <Check size={12} strokeWidth={3} />
                     </div>
                   )}
@@ -1836,7 +1836,7 @@ export default function AssessmentPage() {
                         </div>
                       </div>
                       {isSelected && (
-                        <div className="w-5 h-5 rounded-full bg-sr-accent text-[#000000] flex items-center justify-center font-bold shrink-0 ml-2">
+                        <div className="w-5 h-5 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold shrink-0 ml-2">
                           <Check size={12} strokeWidth={3} />
                         </div>
                       )}
@@ -1929,7 +1929,7 @@ export default function AssessmentPage() {
                       </div>
                     </div>
                     {answers.dietType === item.id && (
-                      <div className="w-6 h-6 rounded-full bg-sr-accent text-[#000000] flex items-center justify-center font-bold shrink-0 ml-2">
+                      <div className="w-6 h-6 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold shrink-0 ml-2">
                         <Check size={14} strokeWidth={3} />
                       </div>
                     )}
@@ -2010,7 +2010,7 @@ export default function AssessmentPage() {
                         </span>
                       </div>
                       {isSelected && (
-                        <div className="w-6 h-6 rounded-full bg-sr-accent text-[#000000] flex items-center justify-center font-bold">
+                        <div className="w-6 h-6 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
                           <Check size={14} strokeWidth={3} />
                         </div>
                       )}
@@ -2069,7 +2069,7 @@ export default function AssessmentPage() {
                       </span>
                     </div>
                     {answers.fitnessChallenge === item.id && (
-                      <div className="w-6 h-6 rounded-full bg-sr-accent text-[#000000] flex items-center justify-center font-bold shrink-0 ml-3">
+                      <div className="w-6 h-6 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold shrink-0 ml-3">
                         <Check size={14} strokeWidth={3} />
                       </div>
                     )}
@@ -2122,7 +2122,7 @@ export default function AssessmentPage() {
                       {item.label}
                     </span>
                     {answers.currentFrequency === item.id && (
-                      <div className="w-6 h-6 rounded-full bg-sr-accent text-[#000000] flex items-center justify-center font-bold">
+                      <div className="w-6 h-6 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
                         <Check size={14} strokeWidth={3} />
                       </div>
                     )}
@@ -2194,7 +2194,7 @@ export default function AssessmentPage() {
                       <div
                         className={`w-6 h-6 rounded-lg border flex items-center justify-center transition-colors ${
                           isSelected
-                            ? "bg-sr-accent border-sr-accent text-[#000000]"
+                            ? "bg-sr-brand border-sr-accent text-white"
                             : "border-[#333333] bg-[#1A1A1A]"
                         }`}
                       >
@@ -2324,7 +2324,7 @@ export default function AssessmentPage() {
                       </span>
                     </div>
                     {answers.mealsPerDay === item.id && (
-                      <div className="w-6 h-6 rounded-full bg-sr-accent text-[#000000] flex items-center justify-center font-bold">
+                      <div className="w-6 h-6 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
                         <Check size={14} strokeWidth={3} />
                       </div>
                     )}
@@ -2387,7 +2387,7 @@ export default function AssessmentPage() {
                     <div
                       className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
                         item.isDone
-                          ? "bg-sr-accent text-[#000000]"
+                          ? "bg-sr-brand text-white"
                           : "bg-[#1A1A1A] text-[#444444]"
                       }`}
                     >
@@ -2407,7 +2407,7 @@ export default function AssessmentPage() {
             <button
               type="button"
               onClick={nextStep}
-              className="w-full py-4 rounded-2xl bg-sr-accent hover:bg-[#ff858a] active:scale-[0.98] text-[#000000] font-extrabold text-base tracking-wide shadow-[0_0_24px_rgba(255,48,56,0.35)] transition-all flex items-center justify-center gap-2"
+              className="w-full py-4 rounded-2xl bg-sr-brand hover:bg-sr-brand-hover active:scale-[0.98] text-white font-extrabold text-base tracking-wide shadow-[0_0_24px_rgba(255,48,56,0.35)] transition-all flex items-center justify-center gap-2"
             >
               <span>
                 {step === 5

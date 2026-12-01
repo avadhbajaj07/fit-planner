@@ -28,7 +28,7 @@ export default function NotFound() {
         </Link>
         <Link
           href="/assessment"
-          className="w-full sm:w-auto px-6 py-3 rounded-xl bg-sr-panel border border-sr-line text-xs font-semibold text-sr-accent flex items-center justify-center gap-2 hover:bg-[#25252c] transition-colors"
+          className="w-full sm:w-auto px-6 py-3 rounded-xl bg-sr-panel border border-sr-line text-xs font-semibold text-sr-accent flex items-center justify-center gap-2 hover:bg-[#343434] transition-colors"
         >
           <ArrowLeft size={15} />
           <span>Start Assessment</span>
