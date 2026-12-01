@@ -54,6 +54,17 @@ export interface MealRecipe {
   description: string;
 }
 
+export interface LibraryRecipe extends MealRecipe {
+  focus?: {
+    cuisine: string;
+    categories: MealRecipe["category"][];
+    servings: number;
+    cookMinutes: number;
+    image: string;
+    recipeUrl: string;
+  };
+}
+
 export interface NutritionProfile {
   dietType: DietType;
   allergens: AllergenType[];

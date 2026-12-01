@@ -1,13 +1,14 @@
 "use client";
 
 import { MealPhoto } from "./MealPhoto";
-import React, { useState, useMemo } from "react";
-import { Search, Clock, ShieldCheck, Info, UtensilsCrossed } from "lucide-react";
+import React, { useEffect, useState, useMemo } from "react";
+import { FocusCredit } from "./FocusCredit";
+import { Search, Clock, Info, UtensilsCrossed } from "lucide-react";
 import { MEAL_DATABASE } from "@/lib/nutrition/database";
-import { DietType, AllergenType, MealRecipe } from "@/lib/nutrition/types";
+import { DietType, AllergenType, MealRecipe, LibraryRecipe } from "@/lib/nutrition/types";
 
 interface FoodLibraryBrowserProps {
-  onSelectRecipe: (meal: MealRecipe) => void;
+  onSelectRecipe: (meal: LibraryRecipe) => void;
 }
 
 export const FoodLibraryBrowser: React.FC<FoodLibraryBrowserProps> = ({ onSelectRecipe }) => {
@@ -16,24 +17,54 @@ export const FoodLibraryBrowser: React.FC<FoodLibraryBrowserProps> = ({ onSelect
   const [dietFilter, setDietFilter] = useState<"all" | DietType>("all");
   const [excludeAllergen, setExcludeAllergen] = useState<AllergenType | "none">("none");
 
+  const [focusRecipes, setFocusRecipes] = useState<LibraryRecipe[]>([]);
+  const [importStatus, setImportStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [retry, setRetry] = useState(0);
+  const [cuisine, setCuisine] = useState("");
+  const [source, setSource] = useState<"all" | "focus" | "local">("all");
+  const [limit, setLimit] = useState(24);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/data/focus-recipes-v1.json", { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Recipe catalog unavailable");
+        const data = await response.json() as { recipes: LibraryRecipe[] };
+        setFocusRecipes(data.recipes);
+        setImportStatus("ready");
+      })
+      .catch(() => { if (!controller.signal.aborted) setImportStatus("error"); });
+    return () => controller.abort();
+  }, [retry]);
+
+  const allMeals = useMemo<LibraryRecipe[]>(() => [
+    ...MEAL_DATABASE.slice(0, 6), ...focusRecipes, ...MEAL_DATABASE.slice(6),
+  ], [focusRecipes]);
+  const cuisines = useMemo(
+    () => [...new Set(focusRecipes.flatMap((meal) => meal.focus ? [meal.focus.cuisine] : []))].sort(),
+    [focusRecipes]
+  );
+
   const filteredMeals = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return MEAL_DATABASE.filter((m) => {
-      if (category !== "all" && m.category !== category) return false;
+    return allMeals.filter((m) => {
+      if (source !== "all" && (source === "focus") !== Boolean(m.focus)) return false;
+      if (cuisine && m.focus?.cuisine !== cuisine) return false;
+      if (category !== "all" && !(m.focus?.categories ?? [m.category]).includes(category)) return false;
       if (dietFilter === "non_vegetarian") {
         if (m.dietaryTags.includes("vegetarian") || m.dietaryTags.includes("vegan")) return false;
         if (!m.dietaryTags.includes("non_vegetarian") && !m.dietaryTags.includes("pescatarian")) return false;
       } else if (dietFilter !== "all" && !m.dietaryTags.includes(dietFilter)) {
         return false;
       }
-      if (excludeAllergen !== "none" && m.allergens.includes(excludeAllergen)) return false;
+      if (excludeAllergen !== "none" && (m.focus || m.allergens.includes(excludeAllergen))) return false;
       if (q) {
         const text = `${m.name} ${m.description} ${m.ingredients.map((i) => i.name).join(" ")}`.toLowerCase();
         if (!text.includes(q)) return false;
       }
       return true;
     });
-  }, [search, category, dietFilter, excludeAllergen]);
+  }, [allMeals, search, category, dietFilter, excludeAllergen, cuisine, source]);
 
   return (
     <div className="space-y-4">
@@ -51,8 +82,9 @@ export const FoodLibraryBrowser: React.FC<FoodLibraryBrowserProps> = ({ onSelect
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search European recipes or ingredients (e.g. salmon, skyr, chickpeas)..."
+            onChange={(e) => { setSearch(e.target.value); setLimit(24); }}
+            aria-label="Search recipes"
+            placeholder="Search recipes or ingredients…"
             className="w-full h-11 pl-10 pr-4 rounded-xl bg-sr-canvas border border-sr-line text-xs text-sr-ink focus:border-sr-accent focus:outline-none"
           />
         </div>
@@ -60,7 +92,8 @@ export const FoodLibraryBrowser: React.FC<FoodLibraryBrowserProps> = ({ onSelect
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
           <select
             value={category}
-            onChange={(e) => setCategory(e.target.value as any)}
+            onChange={(e) => { setCategory(e.target.value as typeof category); setLimit(24); }}
+            aria-label="Meal type"
             className="h-9 px-3 rounded-xl bg-sr-canvas border border-sr-line text-sr-ink"
           >
             <option value="all">All Categories</option>
@@ -72,7 +105,8 @@ export const FoodLibraryBrowser: React.FC<FoodLibraryBrowserProps> = ({ onSelect
 
           <select
             value={dietFilter}
-            onChange={(e) => setDietFilter(e.target.value as any)}
+            onChange={(e) => { setDietFilter(e.target.value as typeof dietFilter); setLimit(24); }}
+            aria-label="Diet"
             className="h-9 px-3 rounded-xl bg-sr-canvas border border-sr-line text-sr-ink"
           >
             <option value="all">All Diets</option>
@@ -85,7 +119,8 @@ export const FoodLibraryBrowser: React.FC<FoodLibraryBrowserProps> = ({ onSelect
 
           <select
             value={excludeAllergen}
-            onChange={(e) => setExcludeAllergen(e.target.value as any)}
+            onChange={(e) => { setExcludeAllergen(e.target.value as AllergenType); setLimit(24); }}
+            aria-label="Allergen exclusion"
             className="h-9 px-3 rounded-xl bg-sr-canvas border border-sr-line text-sr-ink"
           >
             <option value="none">No Extra Allergen Exclusion</option>
@@ -97,16 +132,36 @@ export const FoodLibraryBrowser: React.FC<FoodLibraryBrowserProps> = ({ onSelect
             <option value="fish">Fish-Free Only</option>
           </select>
         </div>
+        <div className="grid grid-cols-2 gap-2 text-xs">
+          <select aria-label="Cuisine" value={cuisine} onChange={(e) => { setCuisine(e.target.value); setLimit(24); }} className="min-h-10 min-w-0 rounded-xl border border-sr-line bg-sr-canvas px-3 text-sr-ink">
+            <option value="">All cuisines</option>
+            {cuisines.map((name) => <option key={name} value={name}>{name.replace(/_/g, " ").replace(/^./, (letter) => letter.toUpperCase())}</option>)}
+          </select>
+          <select aria-label="Recipe source" value={source} onChange={(e) => { setSource(e.target.value as typeof source); setLimit(24); if (e.target.value === "local") setCuisine(""); }} className="min-h-10 min-w-0 rounded-xl border border-sr-line bg-sr-canvas px-3 text-sr-ink">
+            <option value="all">All sources</option>
+            <option value="local">Shape Radar</option>
+            <option value="focus">Focus Recipes</option>
+          </select>
+        </div>
+        {excludeAllergen !== "none" && <p className="text-xs text-sr-muted">Focus recipes are hidden while an allergen exclusion is selected because their allergen data is unreviewed.</p>}
       </div>
 
-      {/* Results Grid */}
+      {importStatus === "loading" && <p role="status" className="text-xs text-sr-muted">Loading Focus recipes…</p>}
+      {importStatus === "error" && (
+        <p role="status" className="text-xs text-sr-muted">
+          Focus recipes couldn’t load.{" "}
+          <button type="button" className="text-sr-accent underline" onClick={() => { setImportStatus("loading"); setRetry(retry + 1); }}>Try again</button>
+        </p>
+      )}
+      {importStatus === "ready" && <FocusCredit />}
+
       <div className="text-xs font-mono text-sr-muted px-1">
-        Showing {filteredMeals.length} of {MEAL_DATABASE.length} foods &amp; recipes
+        Showing {Math.min(limit, filteredMeals.length)} of {filteredMeals.length} matches · {allMeals.length} recipes in the library
       </div>
 
       {filteredMeals.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filteredMeals.map((meal) => (
+          {filteredMeals.slice(0, limit).map((meal) => (
             <button
               key={meal.id}
               type="button"
@@ -119,10 +174,10 @@ export const FoodLibraryBrowser: React.FC<FoodLibraryBrowserProps> = ({ onSelect
                     {meal.category}
                   </span>
                   <span className="text-sr-muted flex items-center gap-1">
-                    <Clock size={11} /> {meal.prepTimeMinutes} min
+                    <Clock size={11} /> {meal.prepTimeMinutes + (meal.focus?.cookMinutes ?? 0)} min
                   </span>
                 </div>
-                <div className="flex items-center gap-2"><MealPhoto recipeId={meal.id} /><h4 className="text-sm font-bold text-sr-ink">{meal.name}</h4></div>
+                <div className="flex items-center gap-2"><MealPhoto recipeId={meal.id} focusImage={meal.focus?.image} /><h4 className="text-sm font-bold text-sr-ink">{meal.name}</h4></div>
                 <p className="text-xs text-sr-muted line-clamp-2">{meal.description}</p>
               </div>
 
@@ -134,7 +189,9 @@ export const FoodLibraryBrowser: React.FC<FoodLibraryBrowserProps> = ({ onSelect
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-1">
-                  {meal.allergens.length > 0 ? (
+                  {meal.focus ? (
+                    <span className="text-[10px] text-sr-muted">Focus Recipes · Allergen data unreviewed</span>
+                  ) : meal.allergens.length > 0 ? (
                     meal.allergens.map((a) => (
                       <span
                         key={a}
@@ -145,7 +202,7 @@ export const FoodLibraryBrowser: React.FC<FoodLibraryBrowserProps> = ({ onSelect
                     ))
                   ) : (
                     <span className="px-2 py-0.5 rounded-md text-[10px] bg-[#28DA8B]/15 text-[#28DA8B] flex items-center gap-1">
-                      <ShieldCheck size={10} /> Top-8 Allergen Free
+                      No allergens listed
                     </span>
                   )}
                 </div>
@@ -158,6 +215,11 @@ export const FoodLibraryBrowser: React.FC<FoodLibraryBrowserProps> = ({ onSelect
           <UtensilsCrossed size={24} className="mx-auto mb-2 text-sr-accent" />
           No recipes matched your search &amp; allergen filters. Try clearing one filter.
         </div>
+      )}
+      {limit < filteredMeals.length && (
+        <button type="button" onClick={() => setLimit((visible) => visible + 24)} className="min-h-11 w-full rounded-xl border border-sr-line bg-sr-panel text-sm font-bold text-sr-ink">
+          Show more recipes
+        </button>
       )}
     </div>
   );

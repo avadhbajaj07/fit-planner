@@ -16,6 +16,7 @@ import {
   UtensilsCrossed,
   RotateCcw
 } from "lucide-react";
+import { FocusCredit } from "@/components/nutrition/FocusCredit";
 import { MealPhoto } from "@/components/nutrition/MealPhoto";
 import { IosNavBar } from "@/components/layout/IosNavBar";
 import {
@@ -23,6 +24,7 @@ import {
   AllergenType,
   NutritionProfile,
   MealRecipe,
+  LibraryRecipe,
   PlannedDailyNutrition
 } from "@/lib/nutrition/types";
 import { MEAL_DATABASE } from "@/lib/nutrition/database";
@@ -84,7 +86,7 @@ export default function NutritionPage() {
   const [likedInput, setLikedInput] = useState("");
   const [cuisineInput, setCuisineInput] = useState("");
   const [dailyPlan, setDailyPlan] = useState<PlannedDailyNutrition | null>(null);
-  const [selectedMeal, setSelectedMeal] = useState<MealRecipe | null>(null);
+  const [selectedMeal, setSelectedMeal] = useState<LibraryRecipe | null>(null);
   const [completedMeals, setCompletedMeals] = useState<Record<string, boolean>>({});
 
   const storageKey = user ? `${NUTRITION_STORAGE_KEY}_${user.id}` : NUTRITION_STORAGE_KEY;
@@ -652,11 +654,20 @@ export default function NutritionPage() {
               <button
                 type="button"
                 onClick={() => setSelectedMeal(null)}
+                aria-label="Close recipe"
                 className="p-1 rounded-full bg-sr-canvas text-sr-muted hover:text-sr-ink"
               >
                 <X size={18} />
               </button>
             </div>
+
+            {selectedMeal.focus && (
+              <div className="space-y-2">
+                <FocusCredit recipeUrl={selectedMeal.focus.recipeUrl} />
+                <p className="text-xs text-[#FFB020]">Allergens haven’t been reviewed. Check the original ingredient list and product labels before preparing this recipe.</p>
+                <p className="text-xs text-sr-muted">Estimated nutrition per serving</p>
+              </div>
+            )}
 
             {/* Macros Tile */}
             <div className="grid grid-cols-4 gap-2 bg-sr-canvas p-3 rounded-2xl border border-sr-line/60 text-center my-4">
@@ -678,12 +689,16 @@ export default function NutritionPage() {
               </div>
             </div>
 
-            <MealPhoto recipeId={selectedMeal.id} large />
-            <p className="mb-2 text-xs text-sr-muted">One serving as listed · {selectedMeal.prepTimeMinutes} min</p>
+            <MealPhoto recipeId={selectedMeal.id} focusImage={selectedMeal.focus?.image} large />
+            <p className="mb-2 text-xs text-sr-muted">
+              {selectedMeal.focus
+                ? `Makes ${selectedMeal.focus.servings} ${selectedMeal.focus.servings === 1 ? "serving" : "servings"} · ${selectedMeal.prepTimeMinutes} min prep · ${selectedMeal.focus.cookMinutes} min cook`
+                : `One serving as listed · ${selectedMeal.prepTimeMinutes} min`}
+            </p>
             {/* Ingredients */}
             <div className="mt-4">
               <h4 className="text-xs font-mono uppercase text-sr-muted tracking-wider mb-2">
-                Ingredients
+                Ingredients{selectedMeal.focus ? ` for ${selectedMeal.focus.servings} ${selectedMeal.focus.servings === 1 ? "serving" : "servings"}` : ""}
               </h4>
               <div className="space-y-1.5">
                 {selectedMeal.ingredients.map((ing, i) => (
@@ -701,7 +716,7 @@ export default function NutritionPage() {
             {/* Preparation Steps */}
             <div className="mt-5">
               <h4 className="text-xs font-mono uppercase text-sr-muted tracking-wider mb-2">
-                Preparation Method ({selectedMeal.prepTimeMinutes} min)
+                Preparation Method
               </h4>
               <div className="space-y-2">
                 {selectedMeal.instructions.map((step, idx) => (

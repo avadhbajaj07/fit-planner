@@ -8,6 +8,12 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
+        hostname: "ylushaayhmufwdmuqafv.supabase.co",
+        pathname: "/storage/v1/object/public/focus-recipes/**",
+        search: "",
+      },
+      {
+        protocol: "https",
         hostname: "tnhmsfnpwhgoisenhatp.supabase.co",
         pathname: "/**",
       },
