@@ -493,17 +493,19 @@ export default function AssessmentPage() {
                 <button
                   type="button"
                   onClick={() => selectAndAutoAdvance({ gender: "male" })}
-                  className={`group relative overflow-hidden rounded-2xl border transition-all text-left flex flex-col items-center justify-end p-4 h-64 ${
+                  className={`relative overflow-hidden rounded-2xl border transition-all text-left flex flex-col items-center justify-end p-4 h-64 ${
                     answers.gender === "male"
                       ? "border-sr-accent bg-[#121212] shadow-[0_0_20px_rgba(255,48,56,0.25)] ring-1 ring-sr-accent"
                       : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
                   }`}
                 >
-                  <div className="absolute inset-0 z-0">
-                    <img
-                      src="/images/fit-planner/gender_male.png"
-                      alt="Male physique"
-                      className="w-full h-full object-cover object-top opacity-85 group-hover:scale-105 transition-transform duration-500"
+                  <div className="absolute inset-x-0 bottom-0 top-2 z-0">
+                    <Image
+                      src="/images/fit-planner/at_the_gym_workout.png"
+                      alt=""
+                      fill
+                      sizes="(max-width: 448px) 50vw, 200px"
+                      className="object-cover object-top opacity-85"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#000000] via-[#000000]/40 to-transparent" />
                   </div>
@@ -521,17 +523,19 @@ export default function AssessmentPage() {
                 <button
                   type="button"
                   onClick={() => selectAndAutoAdvance({ gender: "female" })}
-                  className={`group relative overflow-hidden rounded-2xl border transition-all text-left flex flex-col items-center justify-end p-4 h-64 ${
+                  className={`relative overflow-hidden rounded-2xl border transition-all text-left flex flex-col items-center justify-end p-4 h-64 ${
                     answers.gender === "female"
                       ? "border-sr-accent bg-[#121212] shadow-[0_0_20px_rgba(255,48,56,0.25)] ring-1 ring-sr-accent"
                       : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
                   }`}
                 >
-                  <div className="absolute inset-0 z-0">
-                    <img
-                      src="/images/fit-planner/gender_female.png"
-                      alt="Female physique"
-                      className="w-full h-full object-cover object-top opacity-85 group-hover:scale-105 transition-transform duration-500"
+                  <div className="absolute inset-x-0 bottom-0 top-2 z-0">
+                    <Image
+                      src="/images/fit-planner/confident_athlete_with_rolled_yoga_mat.png"
+                      alt=""
+                      fill
+                      sizes="(max-width: 448px) 50vw, 200px"
+                      className="object-cover object-top opacity-85"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#000000] via-[#000000]/40 to-transparent" />
                   </div>
