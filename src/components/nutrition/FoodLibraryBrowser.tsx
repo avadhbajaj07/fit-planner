@@ -20,7 +20,12 @@ export const FoodLibraryBrowser: React.FC<FoodLibraryBrowserProps> = ({ onSelect
     const q = search.trim().toLowerCase();
     return MEAL_DATABASE.filter((m) => {
       if (category !== "all" && m.category !== category) return false;
-      if (dietFilter !== "all" && !m.dietaryTags.includes(dietFilter)) return false;
+      if (dietFilter === "non_vegetarian") {
+        if (m.dietaryTags.includes("vegetarian") || m.dietaryTags.includes("vegan")) return false;
+        if (!m.dietaryTags.includes("non_vegetarian") && !m.dietaryTags.includes("pescatarian")) return false;
+      } else if (dietFilter !== "all" && !m.dietaryTags.includes(dietFilter)) {
+        return false;
+      }
       if (excludeAllergen !== "none" && m.allergens.includes(excludeAllergen)) return false;
       if (q) {
         const text = `${m.name} ${m.description} ${m.ingredients.map((i) => i.name).join(" ")}`.toLowerCase();
@@ -35,7 +40,7 @@ export const FoodLibraryBrowser: React.FC<FoodLibraryBrowserProps> = ({ onSelect
       <div className="p-3.5 rounded-2xl bg-sr-panel border border-sr-line flex items-start gap-2.5 text-xs text-sr-muted">
         <Info size={16} className="text-sr-accent shrink-0 mt-0.5" />
         <span>
-          <strong className="text-sr-ink">General Recipe &amp; Food Library:</strong> Browse verified nutritional profiles and allergen tags. Browsing general foods here is distinct from professionally approved clinical nutrition plans.
+          <strong className="text-sr-ink">General Recipe &amp; Food Library:</strong> Browse estimated nutrition per serving and check the ingredient and allergen details. Browsing general foods here is distinct from professionally approved clinical nutrition plans.
         </span>
       </div>
 
@@ -73,6 +78,7 @@ export const FoodLibraryBrowser: React.FC<FoodLibraryBrowserProps> = ({ onSelect
             <option value="all">All Diets</option>
             <option value="flexible">Flexible</option>
             <option value="vegetarian">Vegetarian</option>
+            <option value="non_vegetarian">Non-vegetarian</option>
             <option value="vegan">Vegan</option>
             <option value="pescatarian">Pescatarian</option>
           </select>

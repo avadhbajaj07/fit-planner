@@ -1,4 +1,5 @@
 import { MealRecipe } from "./types";
+import { EXPANDED_RECIPES } from "./expandedRecipes";
 
 export const MEAL_DATABASE: MealRecipe[] = [
   // --- BREAKFASTS ---
@@ -563,7 +564,8 @@ export const MEAL_DATABASE: MealRecipe[] = [
       }
     ],
     description: "Casein-dense Central European athlete snack providing sustained amino acid delivery and healthy lignans for recovery."
-  }
+  },
+  ...EXPANDED_RECIPES
 ];
 
 export function getMealById(id: string): MealRecipe | undefined {
