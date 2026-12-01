@@ -88,7 +88,8 @@ export default function LandingPage() {
       title: "Log Every Lift & Set With Zero Friction",
       description: "Live Focus Mode timers, automated rest alerts, and instant plate math so you never have to guess your weights.",
       stat: "+18% Average strength increase in 12 weeks",
-      image: "/images/home/imgi_29_Smart-tracking-hero-1024x686.png"
+      image: "/images/home/showcase-workout.png",
+      imageAlt: "Concept preview showing equipment choices and an incline dumbbell press"
     },
     {
       id: 2,
@@ -97,7 +98,8 @@ export default function LandingPage() {
       title: "Hyper-Personalized Muscle Split Architecture",
       description: "Target priority muscle groups like chest, shoulders, or lats with science-calibrated volume and fatigue management.",
       stat: "300+ Exercises calibrated for gym or home",
-      image: "/images/home/imgi_34_hyper-personalized-hero-801x1024.png"
+      image: "/images/home/showcase-training.png",
+      imageAlt: "Concept preview showing a weekly training dashboard and a strength session"
     },
     {
       id: 3,
@@ -106,7 +108,8 @@ export default function LandingPage() {
       title: "Train Hard Without CNS Fatigue or Burnout",
       description: "Dynamic muscle fatigue tracking monitors recovery status across Chest, Lats, Quads, and Core before re-training.",
       stat: "48h–72h Calibrated muscle rebuilding windows",
-      image: "/images/home/imgi_39_Recovery-hero-850x1024.png"
+      image: "/images/home/showcase-recovery.png",
+      imageAlt: "Concept preview showing an athlete with example muscle recovery indicators"
     },
     {
       id: 4,
@@ -115,7 +118,8 @@ export default function LandingPage() {
       title: "Hit Your Exact Calorie & Protein Targets Daily",
       description: "Synchronized nutrition plans with automatic macro protein distribution and allergen-safe whole-food recipes.",
       stat: "2.0g/kg Precision protein recommendations",
-      image: "/images/home/imgi_17_nutrition_updated.png"
+      image: "/images/home/showcase-nutrition.png",
+      imageAlt: "Concept preview showing a nutrition log and meal capture screen"
     },
     {
       id: 5,
@@ -124,7 +128,8 @@ export default function LandingPage() {
       title: "Celebrate Strength PRs With Mathematical Proof",
       description: "Automatic 1RM calculations, volume load progression, and visual badges celebrate every lift milestone you conquer.",
       stat: "100% Deterministic sports-science algorithms",
-      image: "/images/home/imgi_16_records_v1.png"
+      image: "/images/home/showcase-records.png",
+      imageAlt: "Concept preview showing example strength records, charts, and workout totals"
     }
   ];
 
@@ -321,18 +326,18 @@ export default function LandingPage() {
             </Link>
           </div>
 
-          <picture className="relative mx-auto mt-5 block aspect-[4/3] w-full overflow-hidden rounded-2xl border border-sr-line bg-sr-panel sm:mt-8 sm:aspect-[21/9]">
-            <source media="(min-width: 640px)" srcSet="/images/home/shaperadar-hero-desktop.webp" />
+          <figure className="mx-auto mt-5 max-w-3xl sm:mt-8">
             <Image
-              src="/images/home/shaperadar-hero-mobile.webp"
-              alt="Two ShapeRadar athletes in a red-lit training studio"
-              width={941}
-              height={1672}
-              unoptimized
+              src="/images/home/showcase-strength.png"
+              alt="An athlete holding a barbell beside an example strength chart"
+              width={1536}
+              height={1024}
+              sizes="(max-width: 640px) calc(100vw - 40px), 768px"
               fetchPriority="high"
-              className="h-full w-full object-cover object-[center_49%] sm:object-center"
+              className="h-auto w-full rounded-2xl border border-sr-line"
             />
-          </picture>
+            <figcaption className="mt-2 text-xs text-sr-muted">Illustrative strength preview</figcaption>
+          </figure>
         </div>
       </section>
 
@@ -502,15 +507,18 @@ export default function LandingPage() {
 
             {/* Right: Rich Image Showcase */}
             <div className="lg:col-span-7 relative bg-gradient-to-br from-sr-panel to-[#171717] flex items-center justify-center p-6 md:p-10 border-t lg:border-t-0 lg:border-l border-white/10">
-              <div className="relative w-full max-w-lg overflow-hidden rounded-2xl shadow-xl">
-                <Image
-                  src={currentHomeSlide.image}
-                  alt={currentHomeSlide.title}
-                  width={900}
-                  height={650}
-                  className="w-full h-auto object-cover rounded-2xl transition-all duration-700 hover:scale-105"
-                />
-              </div>
+              <figure className="flex w-full max-w-lg flex-col items-center">
+                <div className="relative h-[clamp(290px,90vw,470px)] w-full">
+                  <Image
+                    src={currentHomeSlide.image}
+                    alt={currentHomeSlide.imageAlt}
+                    fill
+                    sizes="(max-width: 640px) 78vw, (max-width: 1024px) 512px, 40vw"
+                    className="object-contain"
+                  />
+                </div>
+                <figcaption className="mt-2 text-xs text-sr-muted">Illustrative app preview</figcaption>
+              </figure>
             </div>
           </div>
 
@@ -583,15 +591,7 @@ export default function LandingPage() {
           </div>
 
           <div className="lg:col-span-6 order-1 lg:order-2 flex flex-col sm:flex-row items-center justify-center gap-6">
-            <div className="w-full max-w-[220px] shrink-0 hidden sm:block">
-              <Image
-                src="/images/home/imgi_68_phone-define.webp"
-                alt="Shape Radar Mobile App Workout View"
-                width={300}
-                height={550}
-                className="w-full h-auto drop-shadow-2xl rounded-2xl transition-transform hover:scale-105"
-              />
-            </div>
+
             <div
               className="w-full max-w-sm rounded-[24px] border p-5 shadow-2xl"
               style={{ backgroundColor: "#222222", borderColor: "#464646" }}
@@ -794,16 +794,17 @@ export default function LandingPage() {
                 className="rounded-[24px] border overflow-hidden flex flex-col justify-between transition-all hover:-translate-y-1.5 shadow-xl group"
                 style={{ backgroundColor: "#222222", borderColor: "#464646" }}
               >
-                <div className="relative h-44 w-full overflow-hidden bg-black/40">
+                <div className="relative aspect-[5/4] w-full overflow-hidden bg-sr-panel">
                   <Image
                     src={obj.image}
                     alt={obj.title}
                     fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                    sizes="(max-width: 639px) 92vw, (max-width: 1023px) 46vw, 24vw"
+                    className="object-cover object-top"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#222222] via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#222222] from-0% to-transparent to-30%" />
                   <span
-                    className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase text-white shadow-md backdrop-blur-md"
+                    className="absolute bottom-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase text-white shadow-md backdrop-blur-md"
                     style={{ backgroundColor: "rgba(255,48,56, 0.85)" }}
                   >
                     {obj.badge}
@@ -866,7 +867,8 @@ export default function LandingPage() {
                 src="/images/home/imgi_2_hilary-hero-desktop-v6.jpg"
                 alt="Featured Athlete Hilary Transformation"
                 fill
-                className="object-cover"
+                sizes="(max-width: 767px) 92vw, 42vw"
+                className="object-cover object-[center_24%]"
               />
               <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-transparent to-[#222222]/90 md:to-[#222222]" />
             </div>
