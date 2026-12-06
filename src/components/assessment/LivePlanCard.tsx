@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -29,6 +30,7 @@ export const LivePlanCard: React.FC<LivePlanCardProps> = ({
   step,
   totalSteps
 }) => {
+  const { t } = useLanguage();
   const [isExpandedMobile, setIsExpandedMobile] = useState(false);
 
   const days = answers.daysPerWeek || 3;
@@ -84,10 +86,10 @@ export const LivePlanCard: React.FC<LivePlanCardProps> = ({
               <div>
                 <div className="flex items-center gap-1.5">
                   <span className="text-[11px] uppercase tracking-wider text-sr-accent font-semibold">
-                    Live Plan Card
+                    {t("Live Plan Card")}
                   </span>
                   <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-sr-accent/10 text-sr-accent border border-sr-accent/20">
-                    Step {step}/{totalSteps}
+                    {t("Step") + " "} {step}/{totalSteps}
                   </span>
                 </div>
                 <h4 className="text-[14px] font-semibold text-sr-ink leading-tight flex items-center gap-1">
@@ -98,7 +100,7 @@ export const LivePlanCard: React.FC<LivePlanCardProps> = ({
 
             <div className="flex items-center gap-3">
               <div className="text-right">
-                <div className="text-[10px] text-sr-muted">Schedule</div>
+                <div className="text-[10px] text-sr-muted">{t("Schedule")}</div>
                 <div className="text-[13px] font-bold num-mono text-sr-accent">
                   {days}d · {duration}m
                 </div>
@@ -106,7 +108,7 @@ export const LivePlanCard: React.FC<LivePlanCardProps> = ({
               <button
                 type="button"
                 className="w-7 h-7 rounded-full bg-sr-panel flex items-center justify-center text-sr-muted"
-                aria-label={isExpandedMobile ? "Collapse plan summary" : "Expand plan summary"}
+                aria-label={isExpandedMobile ? t("Collapse plan summary") : t("Expand plan summary")}
               >
                 {isExpandedMobile ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
               </button>
@@ -115,7 +117,7 @@ export const LivePlanCard: React.FC<LivePlanCardProps> = ({
 
           {/* Quick 7-Day Dots Bar on Mobile Peek */}
           <div className="mt-2.5 pt-2.5 border-t border-sr-line/40 flex items-center justify-between px-1">
-            <span className="text-[11px] text-sr-muted">Week schedule:</span>
+            <span className="text-[11px] text-sr-muted">{t("Week schedule:")}</span>
             <div className="flex items-center gap-1.5">
               {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => {
                 const isActive =
@@ -151,23 +153,23 @@ export const LivePlanCard: React.FC<LivePlanCardProps> = ({
               className="mt-2 overflow-hidden ios-glass-card rounded-2xl p-4 border border-sr-accent/30"
             >
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs uppercase font-mono text-sr-muted">Plan Architecture</span>
+                <span className="text-xs uppercase font-mono text-sr-muted">{t("Plan Architecture")}</span>
                 {hasRestrictions && (
                   <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-[#FFB020]/20 text-[#FFB020] border border-[#FFB020]/40">
-                    <ShieldAlert size={12} /> Restricted Mode
+                    <ShieldAlert size={12} /> {" " + t("Restricted Mode") + " "}
                   </span>
                 )}
               </div>
 
               <div className="grid grid-cols-2 gap-3 mb-3">
                 <div className="bg-sr-panel p-2.5 rounded-xl border border-sr-line/40">
-                  <div className="text-[10px] text-sr-muted">Primary Focus</div>
+                  <div className="text-[10px] text-sr-muted">{t("Primary Focus")}</div>
                   <div className="text-xs font-semibold text-sr-ink mt-0.5">{goalName}</div>
                 </div>
                 <div className="bg-sr-panel p-2.5 rounded-xl border border-sr-line/40">
-                  <div className="text-[10px] text-sr-muted">Exercises / Session</div>
+                  <div className="text-[10px] text-sr-muted">{t("Exercises / Session")}</div>
                   <div className="text-xs font-semibold num-mono text-sr-accent mt-0.5">
-                    {exerciseCount} Movements
+                    {exerciseCount} {" " + t("Movements") + " "}
                   </div>
                 </div>
               </div>
@@ -195,7 +197,7 @@ export const LivePlanCard: React.FC<LivePlanCardProps> = ({
               <div className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-sr-accent animate-pulse" />
                 <span className="text-[11px] uppercase tracking-wider text-sr-accent font-semibold">
-                  Live Plan Construction
+                  {t("Live Plan Construction")}
                 </span>
               </div>
               <h3 className="text-xl font-bold text-sr-ink mt-1">{splitFormatted}</h3>
@@ -212,11 +214,11 @@ export const LivePlanCard: React.FC<LivePlanCardProps> = ({
             </span>
             {hasRestrictions ? (
               <span className="text-xs px-2.5 py-1 rounded-lg bg-[#FFB020]/20 text-[#FFB020] border border-[#FFB020]/40 flex items-center gap-1">
-                <ShieldAlert size={12} /> Restricted Mode
+                <ShieldAlert size={12} /> {" " + t("Restricted Mode") + " "}
               </span>
             ) : (
               <span className="text-xs px-2.5 py-1 rounded-lg bg-[#28DA8B]/20 text-[#28DA8B] border border-[#28DA8B]/30 flex items-center gap-1">
-                Full Progressive Mode
+                {t("Full Progressive Mode")}
               </span>
             )}
           </div>
@@ -225,19 +227,19 @@ export const LivePlanCard: React.FC<LivePlanCardProps> = ({
           <div className="grid grid-cols-2 gap-3 mt-4">
             <div className="bg-sr-panel p-3 rounded-2xl border border-sr-line/60">
               <div className="flex items-center gap-1.5 text-[11px] text-sr-muted">
-                <Calendar size={13} className="text-sr-accent" /> Days / Week
+                <Calendar size={13} className="text-sr-accent" /> {" " + t("Days / Week") + " "}
               </div>
               <div className="text-2xl font-bold num-mono text-sr-ink mt-1">
-                {days} <span className="text-xs text-sr-muted font-normal">days</span>
+                {days} <span className="text-xs text-sr-muted font-normal">{t("days")}</span>
               </div>
             </div>
 
             <div className="bg-sr-panel p-3 rounded-2xl border border-sr-line/60">
               <div className="flex items-center gap-1.5 text-[11px] text-sr-muted">
-                <Clock size={13} className="text-sr-accent" /> Duration
+                <Clock size={13} className="text-sr-accent" /> {" " + t("Duration") + " "}
               </div>
               <div className="text-2xl font-bold num-mono text-sr-ink mt-1">
-                {duration} <span className="text-xs text-sr-muted font-normal">min</span>
+                {duration} <span className="text-xs text-sr-muted font-normal">{t("min")}</span>
               </div>
             </div>
           </div>
@@ -245,8 +247,8 @@ export const LivePlanCard: React.FC<LivePlanCardProps> = ({
           {/* 7-Day Ring Strip */}
           <div className="mt-4 p-3.5 bg-sr-panel rounded-2xl border border-sr-line/60">
             <div className="text-[11px] text-sr-muted mb-2 flex justify-between">
-              <span>Weekly Cadence</span>
-              <span className="num-mono text-sr-accent font-semibold">{days} Active Sessions</span>
+              <span>{t("Weekly Cadence")}</span>
+              <span className="num-mono text-sr-accent font-semibold">{days} {" " + t("Active Sessions")}</span>
             </div>
             <div className="grid grid-cols-7 gap-1.5 text-center">
               {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d, i) => {
@@ -279,20 +281,20 @@ export const LivePlanCard: React.FC<LivePlanCardProps> = ({
           <div className="mt-4 p-4 bg-sr-panel rounded-2xl border border-sr-line/60 flex items-center gap-4">
             <div className="flex-1">
               <div className="text-[11px] uppercase tracking-wider text-sr-muted mb-1 font-mono">
-                Anatomy Engagement
+                {t("Anatomy Engagement")}
               </div>
               <div className="text-sm font-semibold text-sr-ink leading-snug">
                 {activeMuscles.join(", ").toUpperCase()}
               </div>
               <div className="mt-2 text-xs text-sr-muted">
-                Exercises: <span className="num-mono font-bold text-sr-accent">{exerciseCount} per session</span>
+                {t("Exercises:") + " "} <span className="num-mono font-bold text-sr-accent">{exerciseCount} {" " + t("per session")}</span>
               </div>
               <div className="mt-2 flex items-center gap-1.5 text-xs text-sr-muted">
                 <Dumbbell size={13} className="text-sr-accent" />
                 <span className="capitalize">
                   {answers.equipment && answers.equipment.length > 0
                     ? answers.equipment.join(", ").replace(/_/g, " ")
-                    : "Bodyweight Only"}
+                    : t("Bodyweight Only")}
                 </span>
               </div>
             </div>
@@ -304,7 +306,7 @@ export const LivePlanCard: React.FC<LivePlanCardProps> = ({
           {/* Progress bar in Assessment */}
           <div className="mt-5 pt-3 border-t border-sr-line/60">
             <div className="flex justify-between text-xs text-sr-muted mb-1.5">
-              <span>Assessment Stage A</span>
+              <span>{t("Assessment Stage A")}</span>
               <span className="num-mono font-semibold text-sr-accent">{Math.round((step / totalSteps) * 100)}%</span>
             </div>
             <div className="w-full h-1.5 bg-sr-panel rounded-full overflow-hidden border border-sr-line/50">

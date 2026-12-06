@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { LanguageButton } from "@/components/navigation/LanguageButton";
 import { BrandMark } from "@/components/brand/BrandMark";
 import React, { useState } from "react";
 import Link from "next/link";
@@ -8,6 +10,7 @@ import { useAuth } from "@/lib/auth/authContext";
 import { supabase } from "@/lib/supabase/client";
 
 export default function ForgotPasswordPage() {
+  const { t } = useLanguage();
   const { isSupabaseConfigured } = useAuth();
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
@@ -25,7 +28,7 @@ export default function ForgotPasswordPage() {
       if (supabase && isSupabaseConfigured) {
         const redirectUrl =
           typeof window !== "undefined"
-            ? `${window.location.origin}/auth/login`
+            ? `${window.location.origin}/auth/reset-password`
             : undefined;
 
         const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
@@ -39,7 +42,11 @@ export default function ForgotPasswordPage() {
         }
       }
 
-      // If live Supabase succeeded or running in local dev demo mode
+      else {
+        setErrorMessage("Password recovery is unavailable in demo mode.");
+        return;
+      }
+
       setSubmitted(true);
     } catch (err: any) {
       setErrorMessage(err?.message || "Failed to initiate password reset.");
@@ -52,9 +59,12 @@ export default function ForgotPasswordPage() {
     <div className="min-h-[100dvh] bg-sr-canvas text-sr-ink flex flex-col justify-between p-4 md:p-6">
       <header className="pt-safe flex items-center justify-between max-w-md mx-auto w-full">
         <Link href="/auth/login" className="text-xs text-sr-accent font-medium active:opacity-70">
-          ← Back to Login
+          {t("← Back to Login")}
         </Link>
-        <BrandMark />
+        <div className="flex items-center gap-2">
+          <LanguageButton compact />
+          <BrandMark />
+        </div>
       </header>
 
       <main className="max-w-md w-full mx-auto my-auto py-6">
@@ -62,16 +72,16 @@ export default function ForgotPasswordPage() {
           <div className="w-12 h-12 rounded-2xl bg-sr-panel border border-sr-accent/30 flex items-center justify-center text-sr-accent mx-auto mb-3">
             <KeyRound size={24} />
           </div>
-          <h1 className="text-2xl font-bold text-sr-ink">Reset Password</h1>
+          <h1 className="text-2xl font-bold text-sr-ink">{t("Reset Password")}</h1>
           <p className="text-xs text-sr-muted mt-1.5">
-            Enter your email to receive a secure recovery link.
+            {t("Enter your email to receive a secure recovery link.")}
           </p>
         </div>
 
         {errorMessage && (
           <div className="mb-4 p-3 rounded-xl bg-[#FF5C5C]/15 border border-[#FF5C5C]/40 text-xs text-[#FF5C5C] flex items-center gap-2">
             <AlertCircle size={15} />
-            <span>{errorMessage}</span>
+            <span>{t(errorMessage)}</span>
           </div>
         )}
 
@@ -80,20 +90,15 @@ export default function ForgotPasswordPage() {
             <div className="w-10 h-10 rounded-full bg-[#28DA8B]/20 text-[#28DA8B] flex items-center justify-center mx-auto mb-3">
               <CheckCircle2 size={20} />
             </div>
-            <h3 className="text-base font-bold text-sr-ink">Recovery Link Sent</h3>
+            <h3 className="text-base font-bold text-sr-ink">{t("Recovery Link Sent")}</h3>
             <p className="text-xs text-sr-muted mt-1.5 leading-relaxed">
-              If an account matches <span className="text-sr-ink font-medium">{email}</span>, password reset instructions have been dispatched.
+              {t("If an account matches") + " "} <span className="text-sr-ink font-medium">{email}</span>{t(", password reset instructions have been dispatched.") + " "}
             </p>
-            {!isSupabaseConfigured && (
-              <p className="text-[11px] text-[#FFB020] mt-3">
-                (Note: Live SMTP/Resend email service is currently in setup mode.)
-              </p>
-            )}
             <Link
               href="/auth/login"
               className="mt-5 inline-block px-5 py-2.5 rounded-xl bg-sr-brand text-white text-xs font-bold"
             >
-              Return to Login
+              {t("Return to Login")}
             </Link>
           </div>
         ) : (
@@ -104,7 +109,7 @@ export default function ForgotPasswordPage() {
                   <Mail size={18} className="text-sr-muted" />
                   <input
                     type="email"
-                    placeholder="Enter your registered email"
+                    placeholder={t("Enter your registered email")}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
@@ -124,11 +129,11 @@ export default function ForgotPasswordPage() {
               {isSubmitting ? (
                 <>
                   <Loader2 size={17} className="animate-spin" />
-                  <span>Sending Link...</span>
+                  <span>{t("Sending Link...")}</span>
                 </>
               ) : (
                 <>
-                  <span>Send Recovery Link</span>
+                  <span>{t("Send Recovery Link")}</span>
                   <ArrowRight size={17} />
                 </>
               )}
@@ -138,7 +143,7 @@ export default function ForgotPasswordPage() {
       </main>
 
       <footer className="text-center text-[11px] text-sr-muted/60 pb-safe">
-        Shape Radar · Secure Encrypted Access
+        {t("Shape Radar · Secure Encrypted Access")}
       </footer>
     </div>
   );

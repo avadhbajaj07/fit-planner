@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import React, { useState } from "react";
 import { Shield, Check, AlertCircle } from "lucide-react";
 
@@ -14,6 +15,7 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({
   onConsent,
   onCancel
 }) => {
+  const { t } = useLanguage();
   const [agreedMedical, setAgreedMedical] = useState(false);
   const [agreedDataProcessing, setAgreedDataProcessing] = useState(false);
 
@@ -29,10 +31,10 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({
         </div>
 
         <h3 className="text-xl font-bold text-sr-ink">
-          Health Data & Medical Consent
+          {t("Health Data & Medical Consent")}
         </h3>
         <p className="text-sm text-sr-muted mt-2 leading-relaxed">
-          In order to adapt your workout program to any previous injuries, physical restrictions, or dietary needs, FIT Planner processes sensitive health data under GDPR & Swiss FADP standards.
+          {t("To adapt your workout programme to your injuries, physical restrictions or dietary needs, Shape Radar processes sensitive health data under the GDPR and the Swiss FADP.")}
         </p>
 
         <div className="mt-5 space-y-3.5">
@@ -54,7 +56,7 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({
               {agreedMedical && <Check size={14} className="stroke-[3]" />}
             </div>
             <div className="text-xs text-sr-ink leading-snug">
-              <span className="font-semibold text-white">Medical Disclaimer:</span> I understand FIT Planner provides personalized fitness guidance and is <span className="text-[#FFB020]">not medical advice</span>. I will consult a doctor prior to beginning any new exercise routine.
+              <span className="font-semibold text-sr-ink">{t("Medical Disclaimer:")}</span>{" "}{t("I understand that Shape Radar provides personalised fitness guidance and does not provide medical advice. I will consult a doctor before starting a new exercise routine.")}
             </div>
           </label>
 
@@ -76,7 +78,7 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({
               {agreedDataProcessing && <Check size={14} className="stroke-[3]" />}
             </div>
             <div className="text-xs text-sr-ink leading-snug">
-              <span className="font-semibold text-white">Sensitive Health Data Consent (v1.2):</span> I explicitly consent to the encrypted storage of my injury and restriction history solely to calibrate safe workout recommendations. I can withdraw this at any time in Profile settings.
+              <span className="font-semibold text-sr-ink">{t("Sensitive Health Data Consent (v1.2):")}</span> {" " + t("I explicitly consent to the encrypted storage of my injury and restriction history solely to tailor workout recommendations. I can withdraw my consent at any time in my profile settings.") + " "}
             </div>
           </label>
         </div>
@@ -84,7 +86,7 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({
         {/* Legal & version note */}
         <div className="mt-4 flex items-center gap-1.5 text-[11px] text-sr-muted">
           <AlertCircle size={13} className="text-sr-accent" />
-          <span>Recorded under Consent Protocol v1.2 with client timestamp.</span>
+          <span>{t("Recorded under Consent Protocol v1.2 with client timestamp.")}</span>
         </div>
 
         {/* Action Buttons */}
@@ -94,7 +96,7 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({
             onClick={onCancel}
             className="flex-1 py-3 rounded-2xl bg-sr-canvas border border-sr-line text-sm text-sr-muted font-medium hover:text-sr-ink transition-colors"
           >
-            Decline
+            {t("Decline")}
           </button>
           <button
             type="button"
@@ -106,7 +108,7 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({
                 : "bg-sr-line/40 text-sr-muted/40 cursor-not-allowed"
             }`}
           >
-            Accept & Continue
+            {t("Accept & Continue")}
           </button>
         </div>
       </div>

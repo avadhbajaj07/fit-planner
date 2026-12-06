@@ -12,6 +12,7 @@ export interface UserProfile {
   isDemoAccount: boolean;
   membershipStatus: "unconfigured" | "free" | "active" | "expired";
   membershipTier?: string;
+  membershipExpiresAt?: string;
   referralCode?: string;
   onboardingDismissedAt?: string;
   timezone?: string;
@@ -30,7 +31,11 @@ interface AuthContextType {
   isLoading: boolean;
   isSupabaseConfigured: boolean;
   login: (email: string, pass: string) => Promise<{ success: boolean; error?: string }>;
-  signup: (email: string, pass: string, name: string) => Promise<{ success: boolean; error?: string }>;
+  signup: (
+    email: string,
+    pass: string,
+    name: string
+  ) => Promise<{ success: boolean; requiresEmailVerification?: boolean; error?: string }>;
   loginAsDemo: () => void;
   loginAsAdminDemo: () => void;
   loginWithGoogle: (nextTarget?: string) => Promise<{ success: boolean; error?: string }>;
@@ -77,7 +82,7 @@ function normalizeMembershipStatus(raw?: string | null): UserProfile["membership
   return "free";
 }
 
-function buildLiveUserProfile(authUser: any, profile: any): UserProfile {
+function buildLiveUserProfile(authUser: any, profile: any, subscription?: any): UserProfile {
   const email = authUser.email || profile?.email || "";
   const metadataName = authUser.user_metadata?.full_name || authUser.user_metadata?.name;
   const resolvedName =
@@ -99,7 +104,11 @@ function buildLiveUserProfile(authUser: any, profile: any): UserProfile {
     avatarUrl: profile?.avatar_url || authUser.user_metadata?.avatar_url || undefined,
     role: profile?.role || "customer",
     isDemoAccount: false,
-    membershipStatus: normalizeMembershipStatus(profile?.membership_status),
+    membershipStatus: subscription?.provider === "eupago" && subscription.current_period_end
+      ? new Date(subscription.current_period_end).getTime() > Date.now() && subscription.status === "active"
+        ? "active" : "expired"
+      : normalizeMembershipStatus(profile?.membership_status),
+    membershipExpiresAt: subscription?.provider === "eupago" ? subscription.current_period_end : undefined,
     membershipTier: profile?.membership_tier || undefined,
     referralCode: profile?.referral_code || undefined,
     onboardingDismissedAt: profile?.onboarding_dismissed_at || undefined,
@@ -142,20 +151,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
+  const loadLiveUserProfile = useCallback(async (authUser: any): Promise<UserProfile> => {
+    if (!supabase) throw new Error("Supabase is not configured");
+    const [{ data: profile }, { data: subscription }] = await Promise.all([
+      supabase.from("profiles").select("*").eq("id", authUser.id).maybeSingle(),
+      supabase.from("subscriptions").select("provider, status, current_period_end")
+        .eq("user_id", authUser.id).maybeSingle()
+    ]);
+    return buildLiveUserProfile(authUser, profile, subscription);
+  }, []);
+
   const fetchAndSyncSupabaseUser = useCallback(async () => {
     if (!supabase) return;
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.user) return;
 
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", session.user.id)
-      .maybeSingle();
-
-    const liveUser = buildLiveUserProfile(session.user, profile);
+    const liveUser = await loadLiveUserProfile(session.user);
     setAndSyncUser(liveUser);
-  }, [setAndSyncUser]);
+  }, [loadLiveUserProfile, setAndSyncUser]);
 
   // Capture ?ref= referral code on mount if present
   useEffect(() => {
@@ -177,20 +190,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const stored = localStorage.getItem(USER_STORAGE_KEY);
         if (stored && mounted) {
           const parsed = JSON.parse(stored);
-          setUser(parsed);
-          syncAuthCookies(parsed);
+          const currentUser = parsed.membershipExpiresAt && new Date(parsed.membershipExpiresAt).getTime() <= Date.now()
+            ? { ...parsed, membershipStatus: "expired" } : parsed;
+          setUser(currentUser);
+          syncAuthCookies(currentUser);
         }
 
         if (supabase) {
           const { data: { session } } = await supabase.auth.getSession();
           if (session?.user && mounted) {
-            const { data: profile } = await supabase
-              .from("profiles")
-              .select("*")
-              .eq("id", session.user.id)
-              .maybeSingle();
-
-            const liveUser = buildLiveUserProfile(session.user, profile);
+            const liveUser = await loadLiveUserProfile(session.user);
             setAndSyncUser(liveUser);
 
             // Process pending referral attribution once authenticated
@@ -207,6 +216,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 .then(() => localStorage.removeItem("sr_pending_referral_code"))
                 .catch(() => {});
             }
+          } else if (!session && mounted) {
+            // Clear any expired live session cached in localStorage so middleware doesn't loop
+            const curStored = localStorage.getItem(USER_STORAGE_KEY);
+            if (curStored) {
+              const parsedCur = JSON.parse(curStored);
+              if (!parsedCur?.isDemoAccount) {
+                setAndSyncUser(null);
+              }
+            }
           }
         }
       } catch (e) {
@@ -220,7 +238,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     if (supabase) {
       const client = supabase;
-      const { data: { subscription } } = client.auth.onAuthStateChange(async (event, session) => {
+      let authEventVersion = 0;
+      const { data: { subscription } } = client.auth.onAuthStateChange((event, session) => {
+        const eventVersion = ++authEventVersion;
         if (event === "SIGNED_OUT") {
           setAndSyncUser(null);
         } else if (!session) {
@@ -234,14 +254,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             setAndSyncUser(null);
           }
         } else if (session?.user) {
-          const { data: profile } = await client
-            .from("profiles")
-            .select("*")
-            .eq("id", session.user.id)
-            .maybeSingle();
-
-          const liveUser = buildLiveUserProfile(session.user, profile);
-          setAndSyncUser(liveUser);
+          // Wait until the auth callback releases the session lock before querying PostgREST.
+          setTimeout(() => {
+            if (!mounted || eventVersion !== authEventVersion) return;
+            void loadLiveUserProfile(session.user)
+              .then((liveUser) => {
+                if (mounted && eventVersion === authEventVersion) {
+                  setAndSyncUser(liveUser);
+                }
+              }, (error) => console.warn("Unable to refresh the member profile", error));
+          }, 0);
         }
       });
 
@@ -254,7 +276,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => {
       mounted = false;
     };
-  }, [setAndSyncUser]);
+  }, [loadLiveUserProfile, setAndSyncUser]);
 
   const login = async (email: string, pass: string): Promise<{ success: boolean; error?: string }> => {
     if (supabase) {
@@ -269,13 +291,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
 
         if (data.user) {
-          const { data: profile } = await supabase
-            .from("profiles")
-            .select("*")
-            .eq("id", data.user.id)
-            .maybeSingle();
-
-          const loggedUser = buildLiveUserProfile(data.user, profile);
+          const loggedUser = await loadLiveUserProfile(data.user);
           setAndSyncUser(loggedUser);
           return { success: true };
         }
@@ -288,7 +304,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       id: `user_${Date.now().toString(36)}`,
       email,
       fullName: email.split("@")[0],
-      role: email.toLowerCase().includes("admin") ? "admin" : "customer",
+      role: "customer",
       isDemoAccount: true,
       membershipStatus: "free",
       createdAt: new Date().toISOString()
@@ -301,13 +317,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     email: string,
     pass: string,
     name: string
-  ): Promise<{ success: boolean; error?: string }> => {
+  ): Promise<{ success: boolean; requiresEmailVerification?: boolean; error?: string }> => {
     if (supabase) {
       try {
+        const origin = typeof window !== "undefined" ? window.location.origin : "";
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password: pass,
           options: {
+            emailRedirectTo: origin ? `${origin}/auth/callback?next=/membership` : undefined,
             data: {
               full_name: name.trim() || email.split("@")[0]
             }
@@ -316,6 +334,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         if (error) {
           return { success: false, error: error.message };
+        }
+
+        if (data.user && !data.session) {
+          return { success: true, requiresEmailVerification: true };
         }
 
         if (data.user) {

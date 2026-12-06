@@ -25,7 +25,7 @@ export const IosNavBar: React.FC<IosNavBarProps> = ({
   action
 }) => {
   const { resolvedTheme, toggleTheme } = useTheme();
-  const { currentLanguage, setIsLanguageModalOpen } = useLanguage();
+  const { t, currentLanguage, setIsLanguageModalOpen } = useLanguage();
   const { user } = useAuth();
   const firstName = user ? getMemberFirstName(user.fullName, user.email) : "";
 
@@ -39,7 +39,7 @@ export const IosNavBar: React.FC<IosNavBarProps> = ({
             className="inline-flex items-center gap-1 text-sm font-medium text-sr-accent active:opacity-70 transition-opacity"
           >
             <ChevronLeft size={20} />
-            <span>{backLabel}</span>
+            <span>{t(backLabel)}</span>
             <BrandMark size={26} />
           </Link>
         ) : (
@@ -73,8 +73,8 @@ export const IosNavBar: React.FC<IosNavBarProps> = ({
               <Link
                 href="/app/notifications"
                 className="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-sr-muted hover:text-sr-accent transition-colors border border-white/5"
-                title="Notifications"
-                aria-label="Notifications"
+                title={t("Notifications")}
+                aria-label={t("Notifications")}
               >
                 <Bell size={15} />
               </Link>
@@ -83,7 +83,7 @@ export const IosNavBar: React.FC<IosNavBarProps> = ({
                 type="button"
                 onClick={() => setIsLanguageModalOpen(true)}
                 className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-[#E0E0E0] border border-white/5 transition-colors"
-                title="Select Language"
+                title={t("Select Language")}
               >
                 <span>{currentLanguage.flag}</span>
                 <span className="font-mono text-[10px] font-semibold">{currentLanguage.code.toUpperCase()}</span>
@@ -93,8 +93,8 @@ export const IosNavBar: React.FC<IosNavBarProps> = ({
                 type="button"
                 onClick={toggleTheme}
                 className="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-[#8E8E93] hover:text-sr-accent transition-colors border border-white/5"
-                title={resolvedTheme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
-                aria-label="Toggle theme"
+                title={resolvedTheme === "dark" ? t("Switch to Light Mode") : t("Switch to Dark Mode")}
+                aria-label={t("Toggle theme")}
               >
                 {resolvedTheme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
               </button>

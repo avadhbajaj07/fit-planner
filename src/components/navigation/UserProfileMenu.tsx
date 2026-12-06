@@ -8,6 +8,7 @@ import {
   Users,
   Shield,
   Activity,
+  LayoutDashboard,
   Bell,
   Globe,
   Sun,
@@ -24,11 +25,12 @@ import { MemberAvatar } from "@/components/navigation/MemberAvatar";
 interface UserProfileMenuProps {
   isOpen: boolean;
   onClose: () => void;
+  showDashboardLink?: boolean;
 }
 
-export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
+export function UserProfileMenu({ isOpen, onClose, showDashboardLink = false }: UserProfileMenuProps) {
   const { theme, setTheme, resolvedTheme } = useTheme();
-  const { currentLanguage, setIsLanguageModalOpen } = useLanguage();
+  const { t, currentLanguage, setIsLanguageModalOpen } = useLanguage();
   const { user, logout, loginWithGoogle, loginWithFacebook } = useAuth();
 
   if (!isOpen) return null;
@@ -61,28 +63,38 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
             />
             <div className="truncate">
               <div className="font-bold text-sm truncate" style={{ color: "var(--tx)" }}>
-                {user ? user.fullName : "Guest Visitor"}
+                {user ? user.fullName : t("Guest Visitor")}
               </div>
               <div className="text-[11px] truncate" style={{ color: "var(--mu)" }}>
-                {user ? user.email : "Sign in to sync your plan"}
+                {user ? user.email : t("Sign in to sync your plan")}
               </div>
             </div>
           </div>
         </div>
 
         {/* Navigation Links (every item is a real route) */}
-        <div className="py-2 space-y-0.5">
+        <nav aria-label={t("Account navigation")} className="py-2 space-y-0.5">
+          {showDashboardLink && (
+            <Link
+              href="/app/today"
+              onClick={onClose}
+              className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+            >
+              <LayoutDashboard size={16} />
+              <span>{t("My dashboard")}</span>
+            </Link>
+          )}
           <Link
-            href="/membership"
+            href={user && !user.isDemoAccount ? "/app/billing" : "/membership"}
             onClick={onClose}
             className="flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
           >
             <div className="flex items-center gap-2.5">
               <CreditCard size={16} />
-              <span>Billing &amp; Membership</span>
+              <span>{t("Billing & Membership")}</span>
             </div>
             <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-sr-accent/15 text-sr-accent">
-              {user?.membershipStatus === "active" ? "Active" : "Free"}
+              {user?.membershipStatus === "active" ? t("Active") : t("Free")}
             </span>
           </Link>
 
@@ -92,7 +104,7 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
             className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
           >
             <User size={16} />
-            <span>Fitness Profile &amp; Preferences</span>
+            <span>{t("Fitness Profile & Preferences")}</span>
           </Link>
 
           <Link
@@ -101,7 +113,7 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
             className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
           >
             <Users size={16} />
-            <span>Invite Friends &amp; Rewards</span>
+            <span>{t("Invite Friends & Rewards")}</span>
           </Link>
 
           <Link
@@ -111,7 +123,7 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
           >
             <div className="flex items-center gap-2.5">
               <Shield size={16} />
-              <span>Account &amp; Security</span>
+              <span>{t("Account & Security")}</span>
             </div>
             <span className="w-2 h-2 rounded-full" style={{ backgroundColor: "var(--ok)" }} />
           </Link>
@@ -122,7 +134,7 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
             className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
           >
             <Activity size={16} />
-            <span>Workout Activity Log</span>
+            <span>{t("Workout Activity Log")}</span>
           </Link>
 
           <Link
@@ -131,7 +143,7 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
             className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
           >
             <Bell size={16} />
-            <span>Notifications</span>
+            <span>{t("Notifications")}</span>
           </Link>
 
           {(user?.role === "admin" || user?.role === "coach") && (
@@ -141,10 +153,20 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
               className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sr-accent hover:bg-sr-brand/10 transition-colors"
             >
               <ShieldAlert size={16} />
-              <span>Coach &amp; Admin Controls</span>
+              <span>{t("Coach & Admin Controls")}</span>
             </Link>
           )}
-        </div>
+          {user?.role === "admin" && (
+            <Link
+              href="/app/admin/payments"
+              onClick={onClose}
+              className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sr-accent hover:bg-sr-brand/10 transition-colors"
+            >
+              <CreditCard size={16} />
+              <span>{t("Payment Management")}</span>
+            </Link>
+          )}
+        </nav>
 
         <div className="my-1.5 border-t" style={{ borderColor: "var(--bd)" }} />
 
@@ -160,11 +182,11 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
           >
             <div className="flex items-center gap-2.5">
               <Globe size={16} style={{ color: "var(--pr)" }} />
-              <span>Language</span>
+              <span>{t("Language")}</span>
             </div>
             <span className="text-[11px] font-medium flex items-center gap-1" style={{ color: "var(--mu)" }}>
               <span>{currentLanguage.flag}</span>
-              <span>{currentLanguage.name}</span>
+              <span>{t(currentLanguage.name)}</span>
             </span>
           </button>
 
@@ -175,7 +197,7 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
               ) : (
                 <Sun size={16} style={{ color: "var(--pr)" }} />
               )}
-              <span>Theme</span>
+              <span>{t("Theme")}</span>
             </div>
 
             <div
@@ -188,7 +210,7 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
                 className={`p-1.5 rounded-full transition-all ${
                   theme === "light" ? "bg-white text-black shadow-sm" : "text-[#6D7081] hover:text-black dark:text-sr-muted"
                 }`}
-                aria-label="Light mode"
+                aria-label={t("Light mode")}
               >
                 <Sun size={13} />
               </button>
@@ -198,7 +220,7 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
                 className={`p-1.5 rounded-full transition-all ${
                   theme === "dark" ? "bg-sr-brand text-white shadow-sm" : "text-[#6D7081] hover:text-black dark:text-sr-muted"
                 }`}
-                aria-label="Dark mode"
+                aria-label={t("Dark mode")}
               >
                 <Moon size={13} />
               </button>
@@ -208,7 +230,7 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
                 className={`p-1.5 rounded-full transition-all ${
                   theme === "system" ? "bg-white text-black shadow-sm" : "text-[#6D7081] hover:text-black dark:text-sr-muted"
                 }`}
-                aria-label="System theme"
+                aria-label={t("System theme")}
               >
                 <Monitor size={13} />
               </button>
@@ -230,7 +252,7 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
               }}
               className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-white text-black font-semibold text-xs hover:bg-gray-100 transition-colors shadow-sm"
             >
-              <span>Login with Google</span>
+              <span>{t("Login with Google")}</span>
             </button>
             <button
               type="button"
@@ -241,7 +263,7 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
               }}
               className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-[#1877F2] text-white font-semibold text-xs hover:bg-[#166FE5] transition-colors shadow-sm"
             >
-              <span>Login with Facebook</span>
+              <span>{t("Login with Facebook")}</span>
             </button>
           </div>
         ) : (
@@ -254,7 +276,7 @@ export function UserProfileMenu({ isOpen, onClose }: UserProfileMenuProps) {
             className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-[#D63163] hover:bg-[#D63163]/10 transition-colors cursor-pointer"
           >
             <LogOut size={16} />
-            <span className="font-semibold">Log out</span>
+            <span className="font-semibold">{t("Log out")}</span>
           </button>
         )}
       </div>

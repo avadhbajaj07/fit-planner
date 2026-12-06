@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
+    // Serve bundled and Supabase-hosted assets directly. The Vercel image
+    // optimizer is unavailable on the current plan and returns HTTP 402.
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",
@@ -24,6 +27,10 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: [
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=63072000; includeSubDomains",
+          },
           {
             key: "X-Frame-Options",
             value: "DENY",

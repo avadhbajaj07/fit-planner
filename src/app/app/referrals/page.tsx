@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import React, { useState, useEffect, useCallback } from "react";
 import {
   Gift,
@@ -17,6 +18,7 @@ import { useAuth } from "@/lib/auth/authContext";
 import { supabase } from "@/lib/supabase/client";
 
 export default function ReferralsPage() {
+  const { t } = useLanguage();
   const { user } = useAuth();
   const [referralCode, setReferralCode] = useState("");
   const [referralUrl, setReferralUrl] = useState("");
@@ -116,26 +118,26 @@ export default function ReferralsPage() {
   return (
     <div className="flex-1 max-w-4xl w-full mx-auto p-4 md:p-6 space-y-6 pb-32 sm:pb-16">
       <IosNavBar
-        title="Invite Friends"
-        subtitle="Share your ShapeRadar referral link and track verified rewards"
+        title={t("Invite Friends")}
+        subtitle={t("Share your ShapeRadar referral link and track verified rewards")}
       />
 
       {/* KPI Metrics */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div className="ios-glass-card rounded-2xl p-4 border border-sr-line">
-          <div className="text-[11px] text-sr-muted flex items-center gap-1"><Send size={12} /> Sent</div>
+          <div className="text-[11px] text-sr-muted flex items-center gap-1"><Send size={12} /> {" " + t("Sent")}</div>
           <div className="text-2xl font-bold text-sr-ink mt-1">{invitations.length}</div>
         </div>
         <div className="ios-glass-card rounded-2xl p-4 border border-sr-line">
-          <div className="text-[11px] text-sr-muted flex items-center gap-1"><Users size={12} /> Registered</div>
+          <div className="text-[11px] text-sr-muted flex items-center gap-1"><Users size={12} /> {" " + t("Registered")}</div>
           <div className="text-2xl font-bold text-sr-accent mt-1">{registeredCount}</div>
         </div>
         <div className="ios-glass-card rounded-2xl p-4 border border-sr-line">
-          <div className="text-[11px] text-sr-muted flex items-center gap-1"><ShieldCheck size={12} /> Qualified</div>
+          <div className="text-[11px] text-sr-muted flex items-center gap-1"><ShieldCheck size={12} /> {" " + t("Qualified")}</div>
           <div className="text-2xl font-bold text-[#28DA8B] mt-1">{qualifiedCount}</div>
         </div>
         <div className="ios-glass-card rounded-2xl p-4 border border-sr-line">
-          <div className="text-[11px] text-sr-muted flex items-center gap-1"><Award size={12} /> Rewards</div>
+          <div className="text-[11px] text-sr-muted flex items-center gap-1"><Award size={12} /> {" " + t("Rewards")}</div>
           <div className="text-2xl font-bold text-[#FFB020] mt-1">{earnedCount}</div>
         </div>
       </div>
@@ -145,13 +147,13 @@ export default function ReferralsPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="text-[11px] font-mono uppercase text-sr-accent flex items-center gap-1.5">
-              <Gift size={13} /> Personal Referral Code
+              <Gift size={13} /> {" " + t("Personal Referral Code")}
             </span>
-            <div className="text-xl font-extrabold font-mono text-sr-ink mt-1">{referralCode || "Generating..."}</div>
+            <div className="text-xl font-extrabold font-mono text-sr-ink mt-1">{referralCode || t("Generating...")}</div>
           </div>
           {rewardRules[0] && (
             <span className="px-3 py-1 rounded-full bg-[#FFB020]/15 border border-[#FFB020]/40 text-xs font-mono text-[#FFB020]">
-              {rewardRules[0].title}
+              {t(rewardRules[0].title)}
             </span>
           )}
         </div>
@@ -169,7 +171,7 @@ export default function ReferralsPage() {
             className="h-11 px-5 rounded-xl bg-sr-brand text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0"
           >
             {copied ? <Check size={14} /> : <Copy size={14} />}
-            <span>{copied ? "Copied Link" : "Copy Link"}</span>
+            <span>{copied ? t("Copied Link") : t("Copy Link")}</span>
           </button>
         </div>
       </div>
@@ -180,9 +182,9 @@ export default function ReferralsPage() {
         className="ios-glass-card rounded-3xl p-5 md:p-6 border border-sr-line space-y-3"
       >
         <div>
-          <h3 className="text-base font-bold text-sr-ink">Invite a Friend by Email</h3>
+          <h3 className="text-base font-bold text-sr-ink">{t("Invite a Friend by Email")}</h3>
           <p className="text-xs text-sr-muted mt-0.5">
-            Sends a one-time branded ShapeRadar invitation containing your referral link. Zero personal health or fitness data is ever shared.
+            {t("Sends a one-time branded ShapeRadar invitation containing your referral link. Zero personal health or fitness data is ever shared.")}
           </p>
         </div>
 
@@ -205,7 +207,7 @@ export default function ReferralsPage() {
             required
             value={friendEmail}
             onChange={(e) => setFriendEmail(e.target.value)}
-            placeholder="friend@example.com"
+            placeholder={t("friend@example.com")}
             className="flex-1 h-11 px-3.5 rounded-xl bg-sr-canvas border border-sr-line text-xs text-sr-ink"
           />
           <button
@@ -214,7 +216,7 @@ export default function ReferralsPage() {
             className="h-11 px-6 rounded-xl bg-sr-brand text-white text-xs font-bold flex items-center justify-center gap-1.5"
           >
             <Send size={14} />
-            <span>{sending ? "Sending..." : "Send Invitation"}</span>
+            <span>{sending ? t("Sending...") : t("Send Invitation")}</span>
           </button>
         </div>
       </form>
@@ -222,7 +224,7 @@ export default function ReferralsPage() {
       {/* Invitations History */}
       <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-sr-line space-y-3">
         <div className="text-[11px] font-mono uppercase text-sr-accent flex items-center gap-1.5">
-          <Clock size={13} /> Invitation Tracking
+          <Clock size={13} /> {" " + t("Invitation Tracking")}
         </div>
         {invitations.length > 0 ? (
           <div className="space-y-2">
@@ -236,14 +238,14 @@ export default function ReferralsPage() {
             ))}
           </div>
         ) : (
-          <p className="text-xs text-sr-muted">No invitations sent yet. Enter a friend&apos;s email above to invite them.</p>
+          <p className="text-xs text-sr-muted">{t("No invitations sent yet. Enter a friend's email above to invite them.")}</p>
         )}
       </div>
 
       {/* Rewards Ledger */}
       <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-sr-line space-y-3">
         <div className="text-[11px] font-mono uppercase text-[#FFB020] flex items-center gap-1.5">
-          <Award size={13} /> Earned &amp; Pending Rewards
+          <Award size={13} /> {" " + t("Earned & Pending Rewards")}
         </div>
         {rewards.length > 0 ? (
           <div className="space-y-2">
@@ -252,7 +254,7 @@ export default function ReferralsPage() {
                 <div>
                   <div className="font-bold text-sr-ink">{rw.reward_label}</div>
                   <div className="text-[10px] text-sr-muted font-mono">
-                    {rw.is_test_reward ? "TEST REWARD (Staging)" : "Production Reward"}
+                    {rw.is_test_reward ? t("TEST REWARD (Staging)") : t("Production Reward")}
                   </div>
                 </div>
                 <span className="px-2.5 py-0.5 rounded-full bg-[#28DA8B]/15 text-[#28DA8B] text-[10px] font-mono uppercase">
@@ -263,7 +265,7 @@ export default function ReferralsPage() {
           </div>
         ) : (
           <p className="text-xs text-sr-muted">
-            Rewards are issued once an invited friend registers and completes email verification.
+            {t("Rewards are issued once an invited friend registers and completes email verification.")}
           </p>
         )}
       </div>

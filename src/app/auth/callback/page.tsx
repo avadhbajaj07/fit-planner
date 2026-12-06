@@ -1,14 +1,16 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import React, { useEffect, useState, useRef, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ShieldCheck, AlertCircle, ArrowRight } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 import { syncAuthCookies, USER_STORAGE_KEY, UserProfile } from "@/lib/auth/authContext";
-import { loadAssessmentProgress, syncAssessmentToSupabase } from "@/lib/assessment/storage";
+import { hasCompletedLocalAssessment, loadAssessmentProgress, syncAssessmentToSupabase } from "@/lib/assessment/storage";
 
 function CallbackHandler() {
+  const { t } = useLanguage();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [status, setStatus] = useState<"processing" | "success" | "error">("processing");
@@ -20,12 +22,6 @@ function CallbackHandler() {
     processedRef.current = true;
 
     async function handleAuthCallback() {
-      if (!supabase) {
-        setStatus("error");
-        setErrorMessage("Supabase client is not configured.");
-        return;
-      }
-
       // 1. Check for OAuth errors in search params (e.g., cancelled login or access_denied)
       const errorParam = searchParams.get("error");
       const errorDescription = searchParams.get("error_description");
@@ -40,6 +36,12 @@ function CallbackHandler() {
         setTimeout(() => {
           router.replace(`/auth/login?error=${encodeURIComponent(msg)}`);
         }, 1500);
+        return;
+      }
+
+      if (!supabase) {
+        setStatus("error");
+        setErrorMessage("Supabase client is not configured.");
         return;
       }
 
@@ -133,9 +135,7 @@ function CallbackHandler() {
             .eq("user_id", user.id)
             .maybeSingle();
 
-          const hasLocalAssessment = Boolean(
-            typeof window !== "undefined" && localStorage.getItem("fit_planner_assessment_state")
-          );
+          const hasLocalAssessment = hasCompletedLocalAssessment();
 
           if (assessmentRecord?.is_completed) {
             hasCompletedAssessment = true;
@@ -146,8 +146,7 @@ function CallbackHandler() {
             hasCompletedAssessment = true;
           }
         } catch (e) {
-          console.warn("Assessment check failed, defaulting to dashboard", e);
-          hasCompletedAssessment = true;
+          console.warn("Assessment check failed", e);
         }
 
         // 7. Route based on member state
@@ -158,8 +157,11 @@ function CallbackHandler() {
           if (hasCompletedAssessment) {
             destination = nextParam;
           } else {
-            // New user without assessment must complete onboarding first
-            destination = nextParam === "/membership" ? "/membership" : "/assessment";
+            // Let users returning directly to billing/checkout proceed without trap, otherwise complete onboarding first
+            destination =
+              nextParam === "/membership" || nextParam === "/app/billing"
+                ? nextParam
+                : "/assessment";
           }
         } else {
           // Default routing: returning users -> dashboard, new users -> onboarding
@@ -185,9 +187,9 @@ function CallbackHandler() {
             <div className="w-14 h-14 rounded-2xl bg-sr-accent/10 border border-sr-accent/30 flex items-center justify-center text-sr-accent mx-auto animate-pulse">
               <div className="w-6 h-6 border-2 border-sr-accent/30 border-t-[#ff858a] rounded-full animate-spin" />
             </div>
-            <h1 className="text-xl font-bold text-sr-ink">Securing Your Session</h1>
+            <h1 className="text-xl font-bold text-sr-ink">{t("Securing Your Session")}</h1>
             <p className="text-xs text-sr-muted leading-relaxed">
-              Verifying your credentials and preparing your ShapeRadar dashboard...
+              {t("Verifying your credentials and preparing your ShapeRadar dashboard...")}
             </p>
           </div>
         )}
@@ -197,9 +199,9 @@ function CallbackHandler() {
             <div className="w-14 h-14 rounded-2xl bg-sr-accent/20 border border-sr-accent/50 flex items-center justify-center text-sr-accent mx-auto">
               <ShieldCheck size={28} />
             </div>
-            <h1 className="text-xl font-bold text-sr-ink">Authenticated Successfully</h1>
+            <h1 className="text-xl font-bold text-sr-ink">{t("Authenticated Successfully")}</h1>
             <p className="text-xs text-sr-muted">
-              Redirecting you to your training program...
+              {t("Redirecting you to your training program...")}
             </p>
           </div>
         )}
@@ -209,16 +211,16 @@ function CallbackHandler() {
             <div className="w-14 h-14 rounded-2xl bg-[#FF5C5C]/15 border border-[#FF5C5C]/40 flex items-center justify-center text-[#FF5C5C] mx-auto">
               <AlertCircle size={28} />
             </div>
-            <h1 className="text-xl font-bold text-sr-ink">Authentication Failed</h1>
+            <h1 className="text-xl font-bold text-sr-ink">{t("Authentication Failed")}</h1>
             <p className="text-xs text-[#FF5C5C] leading-relaxed">
-              {errorMessage || "Unable to complete sign-in."}
+              {t(errorMessage ?? "Unable to complete sign-in.")}
             </p>
             <div className="pt-2">
               <Link
                 href="/auth/login"
                 className="w-full h-11 rounded-xl bg-sr-brand text-white font-bold text-xs flex items-center justify-center gap-2 hover:bg-sr-brand-hover transition-all"
               >
-                <span>Return to Login</span>
+                <span>{t("Return to Login")}</span>
                 <ArrowRight size={15} />
               </Link>
             </div>

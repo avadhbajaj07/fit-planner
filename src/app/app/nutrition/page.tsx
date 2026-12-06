@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useCatalogTranslation } from "@/lib/i18n/useCatalogTranslation";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Apple,
   ShieldCheck,
@@ -75,6 +77,8 @@ function loadDailyPlan(profile: NutritionProfile, storageKey: string, targets: D
 }
 
 export default function NutritionPage() {
+  const { t, currentLanguage } = useLanguage();
+  const translateRecipe = useCatalogTranslation("recipes");
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<"plan" | "library">("plan");
   const [profile, setProfile] = useState<NutritionProfile>({
@@ -91,6 +95,8 @@ export default function NutritionPage() {
   });
 
   const [assessment, setAssessment] = useState<AssessmentAnswers | null>(null);
+  const [saveError, setSaveError] = useState("");
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [isConfiguring, setIsConfiguring] = useState(false);
   const [dislikedInput, setDislikedInput] = useState("");
   const [quickDislikeInput, setQuickDislikeInput] = useState("");
@@ -98,6 +104,15 @@ export default function NutritionPage() {
   const [cuisineInput, setCuisineInput] = useState("");
   const [dailyPlan, setDailyPlan] = useState<PlannedDailyNutrition | null>(null);
   const [selectedMeal, setSelectedMeal] = useState<LibraryRecipe | null>(null);
+  const recipeDialog = useRef<HTMLDialogElement>(null);
+  const [showOriginalRecipe, setShowOriginalRecipe] = useState(false);
+  const recipeText = showOriginalRecipe ? (source: string) => source : translateRecipe;
+
+  useEffect(() => {
+    const dialog = recipeDialog.current;
+    if (selectedMeal && dialog && !dialog.open) dialog.showModal();
+  }, [selectedMeal]);
+
   const [completedMeals, setCompletedMeals] = useState<Record<string, boolean>>({});
 
   const storageKey = user ? `${NUTRITION_STORAGE_KEY}_${user.id}` : NUTRITION_STORAGE_KEY;
@@ -180,31 +195,43 @@ export default function NutritionPage() {
   }, [user, storageKey]);
 
   const saveProfile = async (updated: NutritionProfile) => {
-    setProfile(updated);
+    if (isSavingProfile) return false;
+    setSaveError("");
+    setIsSavingProfile(true);
     try {
-      localStorage.setItem(storageKey, JSON.stringify(updated));
-      localStorage.setItem(`${storageKey}_other_allergens`, updated.otherAllergenText ?? "");
-    } catch {}
-    setDailyPlan(loadDailyPlan(updated, storageKey, assessmentTargets(assessment)));
-    setCompletedMeals({});
-    setIsConfiguring(false);
-
-    if (supabase && user && !user.isDemoAccount) {
-      await supabase.from("member_nutrition_preferences").upsert(
-        {
-          user_id: user.id,
-          diet_type: updated.dietType,
-          allergens: updated.allergens,
-          disliked_foods: updated.dislikedFoods,
-          liked_foods: updated.likedFoods || [],
-          preferred_ingredients: updated.preferredIngredients || [],
-          excluded_ingredients: updated.excludedIngredients || [],
-          cuisine_preferences: updated.cuisinePreferences || [],
-          meals_per_day: updated.mealsPerDay,
-          updated_at: new Date().toISOString()
-        },
-        { onConflict: "user_id" }
-      );
+      if (supabase && user && !user.isDemoAccount) {
+        const { error } = await supabase.from("member_nutrition_preferences").upsert(
+          {
+            user_id: user.id,
+            diet_type: updated.dietType,
+            allergens: updated.allergens,
+            disliked_foods: updated.dislikedFoods,
+            liked_foods: updated.likedFoods || [],
+            preferred_ingredients: updated.preferredIngredients || [],
+            excluded_ingredients: updated.excludedIngredients || [],
+            cuisine_preferences: updated.cuisinePreferences || [],
+            meals_per_day: updated.mealsPerDay,
+            updated_at: new Date().toISOString()
+          },
+          { onConflict: "user_id" }
+        );
+        if (error) throw error;
+      }
+      setProfile(updated);
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(updated));
+        localStorage.setItem(`${storageKey}_other_allergens`, updated.otherAllergenText ?? "");
+      } catch {}
+      setDailyPlan(loadDailyPlan(updated, storageKey, assessmentTargets(assessment)));
+      setCompletedMeals({});
+      setIsConfiguring(false);
+      return true;
+    } catch (error) {
+      console.error("Nutrition preferences save failed", error);
+      setSaveError("Could not save your nutrition preferences. Please try again.");
+      return false;
+    } finally {
+      setIsSavingProfile(false);
     }
   };
 
@@ -220,8 +247,7 @@ export default function NutritionPage() {
       ...profile,
       dislikedFoods: [...profile.dislikedFoods, item]
     };
-    setQuickDislikeInput("");
-    await saveProfile(updated);
+    if (await saveProfile(updated)) setQuickDislikeInput("");
   };
 
   const handleToggleAllergen = (a: AllergenType) => {
@@ -301,8 +327,7 @@ export default function NutritionPage() {
     <div className="flex-1 max-w-4xl w-full mx-auto p-4 md:p-6 space-y-6">
       {/* iOS Header */}
       <IosNavBar
-        title="Nutrition OS"
-        subtitle="Allergen-filtered meal templates and searchable food library"
+        title={t("Nutrition")}
         action={
           <button
             type="button"
@@ -310,88 +335,50 @@ export default function NutritionPage() {
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sr-panel border border-sr-line text-xs font-semibold text-sr-accent hover:border-sr-accent/50 active:scale-95 transition-all"
           >
             <SlidersHorizontal size={13} />
-            <span>Preferences</span>
+            <span>{t("Preferences")}</span>
           </button>
         }
       />
 
       {/* 2-Tab Switch: Daily Meal Plan vs Food & Recipe Library */}
-      <div className="flex gap-2 p-1 rounded-2xl bg-sr-panel border border-sr-line w-fit">
+      <div className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-sr-panel border border-sr-line">
         <button
           type="button"
           onClick={() => setActiveTab("plan")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+          className={`min-h-11 px-2 py-2 rounded-xl text-xs font-bold transition-all ${
             activeTab === "plan" ? "bg-sr-brand text-white" : "text-sr-muted hover:text-white"
           }`}
         >
-          My Daily Meals
+          {t("My Daily Meals")}
         </button>
         <button
           type="button"
           onClick={() => setActiveTab("library")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+          className={`min-h-11 px-2 py-2 rounded-xl text-xs font-bold transition-all ${
             activeTab === "library" ? "bg-sr-brand text-white" : "text-sr-muted hover:text-white"
           }`}
         >
-          Food &amp; Recipe Library
+          {t("Food & Recipe Library")}
         </button>
       </div>
 
       {activeTab === "library" ? (
-        <FoodLibraryBrowser onSelectRecipe={(m) => setSelectedMeal(m)} />
+        <FoodLibraryBrowser translateRecipe={translateRecipe} onSelectRecipe={(m) => setSelectedMeal(m)} />
       ) : (
         <>
 
-      {/* Mandatory General Guidance & Reviewer Notice (Section 10) */}
-      <div className="p-4 rounded-3xl bg-sr-panel border border-[#FFB020]/40 flex items-start gap-3">
-        <Info size={20} className="text-[#FFB020] shrink-0 mt-0.5" />
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-[#FFB020]">
-              Nutrition Reviewer Status: General Athletic Guidance
-            </span>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#FFB020]/20 text-[#FFB020]">
-              Uncertified
-            </span>
-          </div>
-          <p className="text-xs text-sr-muted mt-1 leading-relaxed">
-            Until a qualified nutritionist reviewer is assigned in Platform Settings, meal recipes and caloric suggestions are presented as general lifestyle guidance. Allergen filtering is strictly enforced.
-          </p>
-        </div>
-      </div>
-
-      {/* Visual Kitchen Feast Banner */}
-      <div className="rounded-3xl overflow-hidden border border-[#1F1F1F] relative h-40 group shadow-lg">
-        <img
-          src="/images/fit-planner/wholesome_kitchen_feast_with_fitness_focus.png"
-          alt="Wholesome athlete meal feast"
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
-        <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between">
-          <div>
-            <span className="text-[10px] font-mono uppercase tracking-widest text-sr-accent block">
-              Curated Athlete Nutrition
-            </span>
-            <h3 className="text-lg font-bold text-white">Whole Foods &amp; Allergen Purity</h3>
-          </div>
-          <span className="text-xs font-mono px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-sr-accent/40 text-sr-accent font-semibold">
-            {profile.dietType.replace(/_/g, " ").toUpperCase()}
-          </span>
-        </div>
-      </div>
-
-      <section className="rounded-2xl border border-sr-line bg-sr-raised p-4">
-        <h3 className="text-sm font-bold">How today’s meals were selected</h3>
+      <details className="rounded-2xl border border-sr-line bg-sr-panel px-4 py-2">
+        <summary className="cursor-pointer py-2 text-sm font-semibold">{t("How today’s meals were selected")}</summary>
+        <p className="mt-2 text-xs text-sr-muted">{t("Until a qualified nutritionist reviewer is assigned in Platform Settings, meal recipes and caloric suggestions are presented as general lifestyle guidance. Allergen filtering is strictly enforced.")}</p>
         <p className="mt-2 text-xs leading-relaxed text-sr-muted">
           {targets
-            ? <>The planner filters by your dietary preferences and compares combinations against your estimated targets of <strong className="text-sr-ink">{targets.calories} kcal</strong> and <strong className="text-sr-accent">{targets.proteinG} g protein</strong> per day.</>
-            : "The planner uses your dietary preferences and rotates eligible recipes. Complete the assessment to include estimated calorie and protein targets."}
+            ? <>{t("The planner filters by your dietary preferences and compares combinations against your estimated targets of") + " "} <strong className="text-sr-ink">{targets.calories} {" " + t("kcal")}</strong> {" " + t("and") + " "} <strong className="text-sr-accent">{targets.proteinG} {" " + t("g protein")}</strong> {" " + t("per day.")}</>
+            : t("The planner uses your dietary preferences and rotates eligible recipes. Complete the assessment to include estimated calorie and protein targets.")}
         </p>
         {targets && dailyPlan && dailyPlan.meals.length > 0 && (
-          <p className="mt-2 text-xs text-sr-muted">Planned at one serving per meal: {dailyPlan.totalCalories} kcal and {dailyPlan.totalProteinG} g protein. Suggested totals may differ from your targets.</p>
+          <p className="mt-2 text-xs text-sr-muted">{t("Planned at one serving per meal:") + " "} {dailyPlan.totalCalories} {" " + t("kcal and") + " "} {dailyPlan.totalProteinG} {" " + t("g protein. Suggested totals may differ from your targets.")}</p>
         )}
-      </section>
+      </details>
 
       {/* MACRO BREAKDOWN SUMMARY TILE */}
       {dailyPlan && (
@@ -399,55 +386,44 @@ export default function NutritionPage() {
           <div className="flex items-center justify-between mb-4">
             <div>
               <span className="text-[11px] uppercase font-mono tracking-wider text-sr-muted">
-                Daily Macro Blueprint
+                {t("Daily Macro Blueprint")}
               </span>
               <h3 className="text-base font-bold text-sr-ink">
-                Estimated Daily Intake ({profile.mealsPerDay} Meals)
+                {t("Estimated Daily Intake (")}{profile.mealsPerDay} {" " + t("Meals)") + " "}
               </h3>
             </div>
             <div className="text-right">
-              <span className="text-[10px] text-sr-muted uppercase font-mono">Total Energy</span>
+              <span className="text-[10px] text-sr-muted uppercase font-mono">{t("Total Energy")}</span>
               <div className="text-xl font-bold num-mono text-sr-accent">
-                {dailyPlan.totalCalories} <span className="text-xs text-sr-muted">kcal</span>
+                {dailyPlan.totalCalories} <span className="text-xs text-sr-muted">{t("kcal")}</span>
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
-            <div className="bg-sr-panel p-3 rounded-2xl border border-sr-line">
-              <div className="text-[10px] uppercase font-mono text-sr-muted">Protein</div>
-              <div className="text-xl font-bold num-mono text-sr-accent mt-0.5">
-                {dailyPlan.totalProteinG}g
-              </div>
-              <div className="text-[10px] text-sr-muted mt-0.5 font-mono">
-                {Math.round((dailyPlan.totalProteinG * 4 * 100) / (dailyPlan.totalCalories || 1))}% cal
-              </div>
-            </div>
-
-            <div className="bg-sr-panel p-3 rounded-2xl border border-sr-line">
-              <div className="text-[10px] uppercase font-mono text-sr-muted">Carbohydrates</div>
-              <div className="text-xl font-bold num-mono text-sr-ink mt-0.5">
-                {dailyPlan.totalCarbsG}g
-              </div>
-              <div className="text-[10px] text-sr-muted mt-0.5 font-mono">
-                {Math.round((dailyPlan.totalCarbsG * 4 * 100) / (dailyPlan.totalCalories || 1))}% cal
-              </div>
-            </div>
-
-            <div className="bg-sr-panel p-3 rounded-2xl border border-sr-line">
-              <div className="text-[10px] uppercase font-mono text-sr-muted">Healthy Fats</div>
-              <div className="text-xl font-bold num-mono text-[#FFB020] mt-0.5">
-                {dailyPlan.totalFatG}g
-              </div>
-              <div className="text-[10px] text-sr-muted mt-0.5 font-mono">
-                {Math.round((dailyPlan.totalFatG * 9 * 100) / (dailyPlan.totalCalories || 1))}% cal
-              </div>
-            </div>
+          <div className="flex h-2 gap-1 overflow-hidden rounded-full bg-sr-raised" aria-hidden="true">
+            <div className="bg-sr-brand" style={{ flexGrow: dailyPlan.totalProteinG * 4, flexBasis: 0 }} />
+            <div className="bg-sr-accent/55" style={{ flexGrow: dailyPlan.totalCarbsG * 4, flexBasis: 0 }} />
+            <div className="bg-sr-muted" style={{ flexGrow: dailyPlan.totalFatG * 9, flexBasis: 0 }} />
           </div>
+          <dl className="mt-4 grid grid-cols-3 gap-2">
+            {[
+              { label: "Protein", grams: dailyPlan.totalProteinG, color: "bg-sr-brand" },
+              { label: "Carbs", grams: dailyPlan.totalCarbsG, color: "bg-sr-accent/55" },
+              { label: "Healthy Fats", grams: dailyPlan.totalFatG, color: "bg-sr-muted" },
+            ].map(({ label, grams, color }) => (
+              <div key={label} className="min-w-0 rounded-xl border border-sr-line bg-sr-panel p-2.5 sm:p-3">
+                <dt className="flex items-center gap-1.5 text-xs text-sr-muted">
+                  <span className={`size-2 shrink-0 rounded-full ${color}`} aria-hidden="true" />
+                  {t(label)}
+                </dt>
+                <dd className="mt-1 text-lg font-bold tabular-nums text-sr-ink">{grams} g</dd>
+              </div>
+            ))}
+          </dl>
 
           {/* Active Profile Filter Pills */}
           <div className="mt-4 pt-3 border-t border-sr-line/40 flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-sr-muted">Filters Active:</span>
+            <span className="text-sr-muted">{t("Filters Active:")}</span>
             <span className="px-2.5 py-0.5 rounded-lg bg-sr-panel text-sr-accent font-mono capitalize border border-sr-line">
               {profile.dietType.replace(/_/g, " ")}
             </span>
@@ -459,15 +435,15 @@ export default function NutritionPage() {
                     key={a}
                     className="px-2 py-0.5 rounded-lg bg-[#FF5C5C]/15 text-[#FF5C5C] font-mono border border-[#FF5C5C]/30 text-[11px]"
                   >
-                    No {a}
+                    {t("No") + " "} {a}
                   </span>
                 ))
             ) : (
-              <span className="text-sr-muted font-mono text-[11px]">No allergen exclusions</span>
+              <span className="text-sr-muted font-mono text-[11px]">{t("No allergen exclusions")}</span>
             )}
             {profile.dislikedFoods.length > 0 && (
               <span className="px-2 py-0.5 rounded-lg bg-[#FFB020]/15 text-[#FFB020] font-mono border border-[#FFB020]/30 text-[11px]">
-                {profile.dislikedFoods.length} Disliked Excluded
+                {profile.dislikedFoods.length} {" " + t("Disliked Excluded") + " "}
               </span>
             )}
           </div>
@@ -475,14 +451,15 @@ export default function NutritionPage() {
       )}
 
       {/* QUICK APPEND DISLIKED / EXCLUDED FOOD WITHOUT REDOING ASSESSMENT */}
+      {!isConfiguring && saveError && <p role="alert" className="text-sm text-sr-accent">{t(saveError)}</p>}
       <form
         onSubmit={handleAppendQuickDislike}
         className="p-4 rounded-3xl bg-sr-panel border border-sr-line/70 flex flex-col sm:flex-row sm:items-center gap-2.5"
       >
         <div className="flex-1">
-          <div className="text-xs font-bold text-sr-ink">Add Food or Ingredient Exclusion</div>
+          <div className="text-xs font-bold text-sr-ink">{t("Add Food or Ingredient Exclusion")}</div>
           <div className="text-[11px] text-sr-muted">
-            Appends cleanly to existing exclusions ({profile.dislikedFoods.join(", ") || "none yet"}).
+            {t("Appends cleanly to existing exclusions (")}{profile.dislikedFoods.join(", ") || t("none yet")}).
           </div>
         </div>
         <div className="flex gap-2">
@@ -490,14 +467,15 @@ export default function NutritionPage() {
             type="text"
             value={quickDislikeInput}
             onChange={(e) => setQuickDislikeInput(e.target.value)}
-            placeholder="e.g. broccoli, olives..."
+            placeholder={t("e.g. broccoli, olives...")}
             className="h-9 px-3 rounded-xl bg-sr-canvas border border-sr-line text-xs text-sr-ink outline-none"
           />
           <button
             type="submit"
+            disabled={isSavingProfile}
             className="h-9 px-4 rounded-xl bg-sr-brand text-white text-xs font-bold shrink-0"
           >
-            Exclude
+            {t("Exclude")}
           </button>
         </div>
       </form>
@@ -506,16 +484,16 @@ export default function NutritionPage() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div className="text-xs text-sr-muted font-mono uppercase tracking-wider">
-            Today&apos;s Nutrition Schedule ({dailyPlan?.meals.length || 0} Meals)
+            {t("Today's Nutrition Schedule (")}{dailyPlan?.meals.length || 0} {" " + t("Meals)") + " "}
           </div>
           <span className="text-xs text-sr-accent font-mono">
-            {dailyPlan?.meals.filter((meal, idx) => completedMeals[`${idx}:${meal.id}`]).length ?? 0} / {dailyPlan?.meals.length || 0} Logged
+            {dailyPlan?.meals.filter((meal, idx) => completedMeals[`${idx}:${meal.id}`]).length ?? 0} / {dailyPlan?.meals.length || 0} {" " + t("Logged") + " "}
           </span>
         </div>
 
         {dailyPlan && dailyPlan.meals.length < profile.mealsPerDay && (
           <p className="rounded-xl border border-sr-line bg-sr-panel p-3 text-xs text-sr-muted">
-            Some meal slots are empty because the catalog has no matching recipe for those slots. Review your preferences or browse the recipe library.
+            {t("Some meal slots are empty because the catalog has no matching recipe for those slots. Review your preferences or browse the recipe library.")}
           </p>
         )}
         {dailyPlan?.meals.map((meal, idx) => {
@@ -536,7 +514,7 @@ export default function NutritionPage() {
                   <button
                     type="button"
                     onClick={() => toggleMealComplete(slotId)}
-                    aria-label={`${isDone ? "Unmark" : "Mark"} ${meal.name} as eaten`}
+                    aria-label={t("{0} {1} as eaten", t(isDone ? "Unmark" : "Mark"), translateRecipe(meal.name))}
                     aria-pressed={Boolean(isDone)}
                     className={`w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
                       isDone
@@ -551,31 +529,30 @@ export default function NutritionPage() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-[10px] font-mono uppercase text-sr-accent font-bold">
-                        {meal.category}
+                        {t(meal.category)}
                       </span>
                       <span className="text-[10px] text-sr-muted flex items-center gap-1">
-                        <Clock size={11} /> {meal.prepTimeMinutes} min
+                        <Clock size={11} /> {meal.prepTimeMinutes} {" " + t("min") + " "}
                       </span>
                     </div>
 
                     <h4
-                      onClick={() => setSelectedMeal(meal)}
-                      className={`text-base font-bold mt-0.5 cursor-pointer hover:text-sr-accent transition-colors ${
+                      className={`text-base font-bold mt-0.5 ${
                         isDone ? "line-through text-sr-muted" : "text-sr-ink"
                       }`}
                     >
-                      {meal.name}
+                      {translateRecipe(meal.name)}
                     </h4>
 
                     <p className="text-xs text-sr-muted mt-1 leading-snug line-clamp-1">
-                      {meal.description}
+                      {translateRecipe(meal.description)}
                     </p>
                   </div>
                 </div>
 
                 <div className="text-right shrink-0">
                   <div className="text-sm font-bold num-mono text-sr-ink">
-                    {meal.calories} <span className="text-[10px] text-sr-muted">kcal</span>
+                    {meal.calories} <span className="text-[10px] text-sr-muted">{t("kcal")}</span>
                   </div>
                   <div className="text-xs font-mono text-sr-accent font-semibold">
                     {meal.proteinG}g P
@@ -593,20 +570,19 @@ export default function NutritionPage() {
                   <span>F: {meal.fatG}g</span>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setSelectedMeal(meal)}
-                  className="text-xs text-sr-accent font-semibold flex items-center gap-1 hover:underline"
-                >
-                  <span>View recipe</span>
-                  <ChevronRight size={14} />
-                </button>
               </div>
+              <button
+                type="button"
+                onClick={() => setSelectedMeal(meal)}
+                className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-sr-brand/60 bg-sr-brand/10 px-3 text-sm font-bold text-sr-accent hover:bg-sr-brand hover:text-white"
+              >
+                {t("Ingredients & cooking steps") + " "} <ChevronRight size={16} aria-hidden="true" />
+              </button>
               {!isDone && alternatives.length > 0 && (
                 <label className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold text-sr-muted">
-                  Swap meal
+                  {t("Swap meal")}
                   <select
-                    aria-label={`Swap ${meal.name}`}
+                    aria-label={t("Swap {0}", translateRecipe(meal.name))}
                     value=""
                     onChange={(event) => {
                       const replacement = alternatives.find((candidate) => candidate.id === event.target.value);
@@ -614,9 +590,9 @@ export default function NutritionPage() {
                     }}
                     className="min-h-11 w-full min-w-0 rounded-xl border border-sr-line bg-sr-canvas px-3 text-sr-ink"
                   >
-                    <option value="">Choose a meal that fits your preferences</option>
+                    <option value="">{t("Choose a meal that fits your preferences")}</option>
                     {alternatives.map((candidate) => (
-                      <option key={candidate.id} value={candidate.id}>{candidate.name} ({candidate.calories} kcal)</option>
+                      <option key={candidate.id} value={candidate.id}>{translateRecipe(candidate.name)} ({candidate.calories} {" " + t("kcal)")}</option>
                     ))}
                   </select>
                 </label>
@@ -630,67 +606,103 @@ export default function NutritionPage() {
 
       {/* MEAL DETAILS BOTTOM SHEET */}
       {selectedMeal && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm animate-fade-in p-0 sm:p-4">
-          <div className="w-full max-w-lg bg-sr-panel border border-sr-line rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl max-h-[85vh] overflow-y-auto relative">
-            <div className="w-10 h-1 bg-sr-line rounded-full mx-auto mb-4" />
-
-            <div className="flex items-start justify-between mb-3">
-              <div>
+        <dialog
+          ref={recipeDialog}
+          aria-labelledby="recipe-title"
+          onClose={() => {
+            setSelectedMeal(null);
+            setShowOriginalRecipe(false);
+          }}
+          className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[100dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-3xl border border-sr-line bg-sr-panel p-0 text-sr-ink backdrop:bg-black/75 sm:inset-0 sm:m-auto sm:max-h-[90dvh] sm:max-w-lg sm:rounded-3xl"
+        >
+          <div className="sticky top-0 z-10 border-b border-sr-line bg-sr-panel px-4 pb-3 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
                 <span className="text-[10px] uppercase font-mono text-sr-accent font-bold">
-                  {selectedMeal.category} Recipe
+                  {t(selectedMeal.category)} {" " + t("Recipe") + " "}
                 </span>
-                <h3 className="text-xl font-bold text-sr-ink mt-0.5">
-                  {selectedMeal.name}
-                </h3>
+                <h2 id="recipe-title" className="mt-0.5 text-xl font-bold leading-snug text-sr-ink">
+                  {recipeText(selectedMeal.name)}
+                </h2>
               </div>
               <button
                 type="button"
-                onClick={() => setSelectedMeal(null)}
-                aria-label="Close recipe"
-                className="p-1 rounded-full bg-sr-canvas text-sr-muted hover:text-sr-ink"
+                onClick={() => recipeDialog.current?.close()}
+                aria-label={t("Close recipe")}
+                className="grid size-11 shrink-0 place-items-center rounded-full bg-sr-canvas text-sr-muted hover:text-sr-ink"
               >
                 <X size={18} />
               </button>
             </div>
 
+            <nav aria-label={t("Recipe sections")} className="mt-3 flex flex-wrap gap-2">
+              {[
+                ["recipe-ingredients", "Ingredients"],
+                ["recipe-steps", "How to cook"],
+              ].map(([id, name]) => (
+                <button
+                  type="button"
+                  key={id}
+                  onClick={() => {
+                    const section = recipeDialog.current?.querySelector<HTMLElement>(`#${id}`);
+                    section?.focus({ preventScroll: true });
+                    section?.scrollIntoView({ block: "start" });
+                  }}
+                  className="min-h-10 rounded-lg border border-sr-line bg-sr-canvas px-3 text-sm font-semibold text-sr-accent"
+                >
+                  {t(name)}
+                </button>
+              ))}
+            </nav>
+          </div>
+
+          <div className="px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 sm:px-6">
+            {currentLanguage.code !== "en" && (
+              <button
+                type="button"
+                onClick={() => setShowOriginalRecipe((show) => !show)}
+                className="mb-3 inline-flex min-h-10 items-center text-sm font-semibold text-sr-accent underline underline-offset-4"
+              >
+                {t(showOriginalRecipe ? "Show translation" : "Show original recipe in English")}
+              </button>
+            )}
             {selectedMeal.focus && (
               <div className="space-y-2">
                 <FocusCredit recipeUrl={selectedMeal.focus.recipeUrl} />
-                <p className="text-xs text-[#FFB020]">Allergens haven’t been reviewed. Check the original ingredient list and product labels before preparing this recipe.</p>
-                <p className="text-xs text-sr-muted">Estimated nutrition per serving</p>
+                <p className="text-xs text-[#FFB020]">{t("Allergens haven’t been reviewed. Check the original ingredient list and product labels before preparing this recipe.")}</p>
+                <p className="text-xs text-sr-muted">{t("Estimated nutrition per serving")}</p>
               </div>
             )}
 
             {/* Macros Tile */}
             <div className="grid grid-cols-4 gap-2 bg-sr-canvas p-3 rounded-2xl border border-sr-line/60 text-center my-4">
               <div>
-                <div className="text-[10px] text-sr-muted">Calories</div>
+                <div className="text-[10px] text-sr-muted">{t("Calories")}</div>
                 <div className="text-base font-bold num-mono text-sr-ink">{selectedMeal.calories}</div>
               </div>
               <div>
-                <div className="text-[10px] text-sr-muted">Protein</div>
+                <div className="text-[10px] text-sr-muted">{t("Protein")}</div>
                 <div className="text-base font-bold num-mono text-sr-accent">{selectedMeal.proteinG}g</div>
               </div>
               <div>
-                <div className="text-[10px] text-sr-muted">Carbs</div>
+                <div className="text-[10px] text-sr-muted">{t("Carbs")}</div>
                 <div className="text-base font-bold num-mono text-sr-ink">{selectedMeal.carbsG}g</div>
               </div>
               <div>
-                <div className="text-[10px] text-sr-muted">Fat</div>
+                <div className="text-[10px] text-sr-muted">{t("Fat")}</div>
                 <div className="text-base font-bold num-mono text-[#FFB020]">{selectedMeal.fatG}g</div>
               </div>
             </div>
 
-            <MealPhoto recipeId={selectedMeal.id} focusImage={selectedMeal.focus?.image} large />
             <p className="mb-2 text-xs text-sr-muted">
               {selectedMeal.focus
-                ? `Makes ${selectedMeal.focus.servings} ${selectedMeal.focus.servings === 1 ? "serving" : "servings"} · ${selectedMeal.prepTimeMinutes} min prep · ${selectedMeal.focus.cookMinutes} min cook`
-                : `One serving as listed · ${selectedMeal.prepTimeMinutes} min`}
+                ? t("Makes {0} {1} · {2} min prep · {3} min cook", selectedMeal.focus.servings, t(selectedMeal.focus.servings === 1 ? "serving" : "servings"), selectedMeal.prepTimeMinutes, selectedMeal.focus.cookMinutes)
+                : t("One serving as listed · {0} min", selectedMeal.prepTimeMinutes)}
             </p>
             {/* Ingredients */}
-            <div className="mt-4">
+            <section id="recipe-ingredients" tabIndex={-1} className="mt-4 scroll-mt-44">
               <h4 className="text-xs font-mono uppercase text-sr-muted tracking-wider mb-2">
-                Ingredients{selectedMeal.focus ? ` for ${selectedMeal.focus.servings} ${selectedMeal.focus.servings === 1 ? "serving" : "servings"}` : ""}
+                {t("Ingredients")}{selectedMeal.focus ? " " + t("for {0} {1}", selectedMeal.focus.servings, t(selectedMeal.focus.servings === 1 ? "serving" : "servings")) : ""}
               </h4>
               <div className="space-y-1.5">
                 {selectedMeal.ingredients.map((ing, i) => (
@@ -698,28 +710,32 @@ export default function NutritionPage() {
                     key={i}
                     className="p-2.5 rounded-xl bg-sr-raised border border-sr-line/50 flex items-center justify-between text-xs"
                   >
-                    <span className="text-sr-ink font-medium">{ing.name}</span>
+                    <span className="text-sr-ink font-medium">{recipeText(ing.name)}</span>
                     <span className="text-sr-accent font-mono">{ing.quantity}</span>
                   </div>
                 ))}
               </div>
-            </div>
+            </section>
 
             {/* Preparation Steps */}
-            <div className="mt-5">
+            <section id="recipe-steps" tabIndex={-1} className="mt-5 scroll-mt-44">
               <h4 className="text-xs font-mono uppercase text-sr-muted tracking-wider mb-2">
-                Preparation Method
+                {t("How to cook")}
               </h4>
-              <div className="space-y-2">
+              <ol className="space-y-3">
                 {selectedMeal.instructions.map((step, idx) => (
-                  <div key={idx} className="flex items-start gap-2.5 text-xs text-sr-ink">
+                  <li key={idx} className="flex items-start gap-2.5 text-sm text-sr-ink">
                     <span className="w-5 h-5 rounded-full bg-sr-canvas text-sr-accent text-[10px] font-mono font-bold flex items-center justify-center shrink-0 mt-0.5">
                       {idx + 1}
                     </span>
-                    <p className="leading-relaxed">{step}</p>
-                  </div>
+                    <p className="leading-relaxed">{recipeText(step)}</p>
+                  </li>
                 ))}
-              </div>
+              </ol>
+            </section>
+
+            <div className="mt-5">
+              <MealPhoto recipeId={selectedMeal.id} focusImage={selectedMeal.focus?.image} large />
             </div>
 
             {/* Substitutions */}
@@ -727,18 +743,18 @@ export default function NutritionPage() {
               <div className="mt-5 p-3.5 rounded-2xl bg-sr-canvas/60 border border-sr-line/60">
                 <h4 className="text-xs font-mono uppercase text-sr-accent tracking-wider mb-1.5 flex items-center gap-1.5">
                   <UtensilsCrossed size={13} />
-                  <span>Approved Substitutions</span>
+                  <span>{t("Approved Substitutions")}</span>
                 </h4>
                 {selectedMeal.substitutions.map((sub, i) => (
                   <div key={i} className="text-xs text-sr-muted leading-snug">
-                    <span className="text-sr-ink font-medium">{sub.originalIngredient}</span> &rarr;{" "}
-                    <span className="text-sr-accent">{sub.substituteIngredient}</span> ({sub.reason})
+                    <span className="text-sr-ink font-medium">{recipeText(sub.originalIngredient)}</span> {" → "}
+                    <span className="text-sr-accent">{recipeText(sub.substituteIngredient)}</span> ({recipeText(sub.reason)})
                   </div>
                 ))}
               </div>
             )}
           </div>
-        </div>
+        </dialog>
       )}
 
       {/* STAGE C PREFERENCES CONFIGURATION MODAL */}
@@ -747,7 +763,7 @@ export default function NutritionPage() {
           <div className="w-full max-w-lg bg-sr-panel border border-sr-line rounded-3xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-bold text-sr-ink">
-                Stage C: Nutrition Setup
+                {t("Stage C: Nutrition Setup")}
               </h3>
               <button
                 type="button"
@@ -762,7 +778,7 @@ export default function NutritionPage() {
               {/* Diet Type */}
               <div>
                 <label className="text-xs font-mono uppercase text-sr-muted block mb-2">
-                  Dietary Baseline
+                  {t("Dietary Baseline")}
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   {[
@@ -782,7 +798,7 @@ export default function NutritionPage() {
                           : "bg-sr-canvas border-sr-line text-sr-muted"
                       }`}
                     >
-                      {item.label}
+                      {t(item.label)}
                     </button>
                   ))}
                 </div>
@@ -791,7 +807,7 @@ export default function NutritionPage() {
               {/* Allergens Hard Filtering */}
               <div>
                 <label className="text-xs font-mono uppercase text-sr-muted block mb-2">
-                  Allergies (Hard Exclusions)
+                  {t("Allergies (Hard Exclusions)")}
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {[
@@ -818,7 +834,7 @@ export default function NutritionPage() {
                             : "bg-sr-canvas border-sr-line text-sr-muted"
                         }`}
                       >
-                        {item.label}
+                        {t(item.label)}
                       </button>
                     );
                   })}
@@ -827,7 +843,7 @@ export default function NutritionPage() {
                 {profile.allergens.includes("other") && (
                   <input
                     type="text"
-                    placeholder="Specify other allergies..."
+                    placeholder={t("Specify other allergies...")}
                     value={profile.otherAllergenText || ""}
                     onChange={(e) => setProfile({ ...profile, otherAllergenText: e.target.value })}
                     className="mt-2.5 w-full bg-sr-canvas border border-sr-line p-2.5 rounded-xl text-xs text-sr-ink outline-none"
@@ -839,12 +855,12 @@ export default function NutritionPage() {
               {/* Disliked Foods Searchable Input */}
               <div>
                 <label className="text-xs font-mono uppercase text-sr-muted block mb-1">
-                  Disliked Ingredients (Excluded)
+                  {t("Disliked Ingredients (Excluded)")}
                 </label>
                 <div className="flex gap-2 mb-2">
                   <input
                     type="text"
-                    placeholder="e.g. onions, mushrooms, cilantro..."
+                    placeholder={t("e.g. onions, mushrooms, cilantro...")}
                     value={dislikedInput}
                     onChange={(e) => setDislikedInput(e.target.value)}
                     onKeyDown={handleAddDisliked}
@@ -856,7 +872,7 @@ export default function NutritionPage() {
                     onClick={handleAddDisliked}
                     className="px-4 rounded-xl bg-sr-raised border border-sr-line text-xs font-bold text-sr-accent"
                   >
-                    Add
+                    {t("Add")}
                   </button>
                 </div>
 
@@ -882,7 +898,7 @@ export default function NutritionPage() {
               {/* Meals Per Day */}
               <div>
                 <label className="text-xs font-mono uppercase text-sr-muted block mb-2">
-                  Meals Per Day
+                  {t("Meals Per Day")}
                 </label>
                 <div className="grid grid-cols-4 gap-2">
                   {[2, 3, 4, 5].map((cnt) => (
@@ -898,7 +914,7 @@ export default function NutritionPage() {
                           : "bg-sr-canvas border-sr-line text-sr-muted"
                       }`}
                     >
-                      {cnt} Meals
+                      {cnt} {" " + t("Meals") + " "}
                     </button>
                   ))}
                 </div>
@@ -908,14 +924,14 @@ export default function NutritionPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-mono uppercase text-sr-muted block mb-1">
-                    Foods You Enjoy
+                    {t("Foods You Enjoy")}
                   </label>
                   <div className="flex gap-1.5">
                     <input
                       type="text"
                       value={likedInput}
                       onChange={(e) => setLikedInput(e.target.value)}
-                      placeholder="e.g. skyr, salmon..."
+                      placeholder={t("e.g. skyr, salmon...")}
                       className="flex-1 bg-sr-canvas border border-sr-line px-2.5 py-2 rounded-xl text-xs text-sr-ink outline-none"
                     />
                     <button
@@ -929,7 +945,7 @@ export default function NutritionPage() {
                       }}
                       className="px-3 rounded-xl bg-sr-raised border border-sr-line text-xs text-sr-accent font-bold"
                     >
-                      Add
+                      {t("Add")}
                     </button>
                   </div>
                   {(profile.likedFoods || []).length > 0 && (
@@ -945,14 +961,14 @@ export default function NutritionPage() {
 
                 <div>
                   <label className="text-xs font-mono uppercase text-sr-muted block mb-1">
-                    Cuisine Preferences
+                    {t("Cuisine Preferences")}
                   </label>
                   <div className="flex gap-1.5">
                     <input
                       type="text"
                       value={cuisineInput}
                       onChange={(e) => setCuisineInput(e.target.value)}
-                      placeholder="e.g. Mediterranean, Nordic..."
+                      placeholder={t("e.g. Mediterranean, Nordic...")}
                       className="flex-1 bg-sr-canvas border border-sr-line px-2.5 py-2 rounded-xl text-xs text-sr-ink outline-none"
                     />
                     <button
@@ -966,7 +982,7 @@ export default function NutritionPage() {
                       }}
                       className="px-3 rounded-xl bg-sr-raised border border-sr-line text-xs text-sr-accent font-bold"
                     >
-                      Add
+                      {t("Add")}
                     </button>
                   </div>
                   {(profile.cuisinePreferences || []).length > 0 && (
@@ -981,12 +997,14 @@ export default function NutritionPage() {
                 </div>
               </div>
 
+              {saveError && <p role="alert" className="text-sm text-sr-accent">{t(saveError)}</p>}
               <button
                 type="button"
+                disabled={isSavingProfile}
                 onClick={() => saveProfile(profile)}
                 className="w-full h-12 rounded-xl bg-sr-brand text-white text-xs font-bold shadow-[0_0_15px_rgba(255,48,56,0.3)] active:scale-95 transition-all hover:bg-sr-brand-hover"
               >
-                Save &amp; Generate Meal Plan
+                {t("Save & Generate Meal Plan")}
               </button>
             </div>
           </div>

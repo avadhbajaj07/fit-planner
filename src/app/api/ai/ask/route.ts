@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
         answer:
           "Successful fat loss requires a moderate caloric deficit (300–500 kcal/day) while preserving resistance training volume. Keep protein elevated at 1.8–2.2g per kg of bodyweight to prevent lean muscle catabolism. High density compound lifts ensure your metabolic rate remains elevated.",
         pillars: [
-          { title: "Calorie Deficit", detail: "Target ~15–20% below your calculated Total Daily Energy Expenditure (TDEDE)." },
+          { title: "Calorie Deficit", detail: "Target ~15–20% below your calculated Total Daily Energy Expenditure (TDEE)." },
           { title: "Protein Priority", detail: "Spread across 3–4 meals at roughly 0.4g/kg per meal." },
           { title: "Cardio Integration", detail: "Prioritize low-impact Zone 2 or steps (8,000–10,000 daily) over excessive HIIT." }
         ],

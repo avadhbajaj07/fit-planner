@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -44,6 +45,7 @@ import { BodyMeasurementsAndPhotos } from "@/components/profile/BodyMeasurements
 import { supabase } from "@/lib/supabase/client";
 
 export default function ProfilePage() {
+  const { t } = useLanguage();
   const router = useRouter();
   const { user, logout, updateProfileFields } = useAuth();
 
@@ -265,8 +267,8 @@ export default function ProfilePage() {
   return (
     <div className="flex-1 max-w-4xl w-full mx-auto p-4 md:p-6 space-y-6 pb-32 sm:pb-16">
       <IosNavBar
-        title="Member Profile"
-        subtitle={user ? `${user.fullName} · ${user.email}` : "Loading member profile..."}
+        title={t("Member Profile")}
+        subtitle={user ? `${user.fullName} · ${user.email}` : t("Loading member profile...")}
       />
 
       {prefFeedback && (
@@ -292,7 +294,7 @@ export default function ProfilePage() {
               />
               <label
                 className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-sr-brand text-white flex items-center justify-center cursor-pointer shadow-md"
-                title="Upload profile photo"
+                title={t("Upload profile photo")}
               >
                 <Camera size={13} />
                 <input
@@ -319,19 +321,19 @@ export default function ProfilePage() {
                     onClick={handleSaveName}
                     className="px-3 py-1 rounded-lg bg-sr-brand text-white text-xs font-bold"
                   >
-                    Save
+                    {t("Save")}
                   </button>
                 </div>
               ) : (
                 <div className="flex items-center gap-2">
                   <h2 className="text-lg font-bold text-sr-ink">
-                    {user?.fullName || "Loading..."}
+                    {user?.fullName || t("Loading...")}
                   </h2>
                   <button
                     type="button"
                     onClick={() => setEditingName(true)}
                     className="text-sr-muted hover:text-sr-accent"
-                    aria-label="Edit display name"
+                    aria-label={t("Edit display name")}
                   >
                     <Edit3 size={14} />
                   </button>
@@ -340,16 +342,16 @@ export default function ProfilePage() {
               <p className="text-xs text-sr-muted">{user?.email}</p>
               <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px] font-mono">
                 <span className="px-2 py-0.5 rounded-full bg-sr-accent/15 text-sr-accent border border-sr-accent/30">
-                  {user?.membershipStatus === "active" ? "Active Membership" : user?.membershipStatus === "expired" ? "Membership Expired" : "Free Member"}
+                  {user?.membershipStatus === "active" ? t("Active Membership") : user?.membershipStatus === "expired" ? t("Membership Expired") : t("Free Member")}
                 </span>
                 {answers.goal && (
                   <span className="px-2 py-0.5 rounded-full bg-sr-panel text-sr-ink border border-sr-line capitalize">
-                    Goal: {String(answers.goal).replace(/_/g, " ")}
+                    {t("Goal:") + " "} {String(answers.goal).replace(/_/g, " ")}
                   </span>
                 )}
                 {answers.fitnessLevel && (
                   <span className="px-2 py-0.5 rounded-full bg-sr-panel text-sr-muted border border-sr-line capitalize">
-                    Level: {String(answers.fitnessLevel).replace(/_/g, " ")}
+                    {t("Level:") + " "} {String(answers.fitnessLevel).replace(/_/g, " ")}
                   </span>
                 )}
               </div>
@@ -363,7 +365,7 @@ export default function ProfilePage() {
                 onClick={handleRemoveAvatar}
                 className="px-3 py-2 rounded-xl bg-sr-panel border border-sr-line text-xs text-sr-muted hover:text-white"
               >
-                Remove Photo
+                {t("Remove Photo")}
               </button>
             )}
             <button
@@ -372,7 +374,7 @@ export default function ProfilePage() {
               className="px-3.5 py-2 rounded-xl bg-sr-brand text-white text-xs font-bold flex items-center gap-1.5"
             >
               <Sliders size={14} />
-              <span>Edit My Preferences</span>
+              <span>{t("Edit My Preferences")}</span>
             </button>
           </div>
         </div>
@@ -383,12 +385,12 @@ export default function ProfilePage() {
             <div className="flex items-center gap-2 text-sr-muted">
               <CreditCard size={14} className="text-sr-accent" />
               <span>
-                Plan: <strong className="text-sr-ink">{subDetails.tier_months}-Month</strong> ({subDetails.is_sandbox ? "TEST / Preview" : subDetails.provider})
-                {daysRemaining !== null && <> · <strong className="text-sr-accent">{daysRemaining} days left</strong></>}
+                {t("Plan:") + " "} <strong className="text-sr-ink">{subDetails.tier_months}{t("-Month")}</strong> ({subDetails.is_sandbox ? t("TEST / Preview") : subDetails.provider})
+                {daysRemaining !== null && <> · <strong className="text-sr-accent">{daysRemaining} {" " + t("days left")}</strong></>}
               </span>
             </div>
-            <Link href="/membership" className="text-sr-accent font-semibold hover:underline">
-              Manage / Renew &rarr;
+            <Link href="/app/billing" className="text-sr-accent font-semibold hover:underline">
+              {t("Manage / Renew &rarr;")}
             </Link>
           </div>
         )}
@@ -399,16 +401,16 @@ export default function ProfilePage() {
         <div className="flex items-center justify-between px-1">
           <div>
             <div className="text-[11px] font-mono uppercase tracking-wider text-sr-muted">
-              Initial Onboarding Blueprint
+              {t("Initial Onboarding Blueprint")}
             </div>
-            <h3 className="text-base font-bold text-sr-ink">My 22 Assessment Answers</h3>
+            <h3 className="text-base font-bold text-sr-ink">{t("My 22 Assessment Answers")}</h3>
           </div>
           <button
             type="button"
             onClick={() => setShowPrefEditor(true)}
             className="text-xs font-semibold text-sr-accent hover:underline"
           >
-            Update Answers
+            {t("Update Answers")}
           </button>
         </div>
 
@@ -416,13 +418,13 @@ export default function ProfilePage() {
           {ASSESSMENT_CATEGORIES.map((group) => (
             <div key={group.id} className="ios-glass-card rounded-3xl p-4 border border-sr-line space-y-2.5">
               <div>
-                <div className="text-xs font-bold text-sr-accent uppercase font-mono">{group.title}</div>
-                <div className="text-[11px] text-sr-muted">{group.description}</div>
+                <div className="text-xs font-bold text-sr-accent uppercase font-mono">{t(group.title)}</div>
+                <div className="text-[11px] text-sr-muted">{t(group.description)}</div>
               </div>
               <div className="divide-y divide-sr-line/40">
                 {group.fields.map((field) => (
                   <div key={String(field.key)} className="py-2 flex items-center justify-between gap-3 text-xs">
-                    <span className="text-sr-muted">{field.label}</span>
+                    <span className="text-sr-muted">{t(field.label)}</span>
                     <span className="font-semibold text-sr-ink text-right capitalize">
                       {field.format(answers[field.key], answers)}
                     </span>
@@ -440,7 +442,7 @@ export default function ProfilePage() {
       {/* SECTION F: FITNESS JOURNEY TIMELINE */}
       <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-sr-line space-y-3">
         <div className="text-[11px] font-mono uppercase tracking-wider text-sr-accent flex items-center gap-1.5">
-          <Clock size={14} /> Fitness Journey Timeline
+          <Clock size={14} /> {" " + t("Fitness Journey Timeline") + " "}
         </div>
         {timelineEvents.length > 0 ? (
           <div className="space-y-3 pt-1">
@@ -449,7 +451,7 @@ export default function ProfilePage() {
                 <div className="flex items-start gap-2.5">
                   <CheckCircle2 size={16} className="text-[#28DA8B] shrink-0 mt-0.5" />
                   <div>
-                    <div className="text-xs font-bold text-sr-ink">{ev.label}</div>
+                    <div className="text-xs font-bold text-sr-ink">{t(ev.label)}</div>
                     <div className="text-[11px] text-sr-muted capitalize">{ev.detail}</div>
                   </div>
                 </div>
@@ -458,22 +460,22 @@ export default function ProfilePage() {
             ))}
           </div>
         ) : (
-          <p className="text-xs text-sr-muted">Complete your assessment and first workout to build your journey timeline.</p>
+          <p className="text-xs text-sr-muted">{t("Complete your assessment and first workout to build your journey timeline.")}</p>
         )}
       </div>
 
       {/* SECTION G: ACCOUNT, REFERRALS, SECURITY & PRIVACY */}
       <div id="account-security" className="space-y-4">
         <div className="text-[11px] font-mono uppercase tracking-wider text-sr-muted px-3">
-          Account, Security &amp; Privacy
+          {t("Account, Security & Privacy")}
         </div>
         <div className="ios-inset-group">
-          <Link href="/membership" className="ios-inset-row hover:bg-sr-panel/50">
+          <Link href="/app/billing" className="ios-inset-row hover:bg-sr-panel/50">
             <div className="flex items-center gap-3">
               <CreditCard size={18} className="text-sr-accent" />
               <div>
-                <div className="text-sm font-semibold text-sr-ink">Membership &amp; Billing</div>
-                <div className="text-xs text-sr-muted">Manage plan tier, expiry and renewal</div>
+                <div className="text-sm font-semibold text-sr-ink">{t("Membership & Billing")}</div>
+                <div className="text-xs text-sr-muted">{t("Manage plan tier, payment history, expiry and renewal")}</div>
               </div>
             </div>
             <ChevronRight size={16} className="text-sr-muted" />
@@ -483,8 +485,19 @@ export default function ProfilePage() {
             <div className="flex items-center gap-3">
               <Gift size={18} className="text-sr-accent" />
               <div>
-                <div className="text-sm font-semibold text-sr-ink">Invite Friends &amp; Referral Rewards</div>
-                <div className="text-xs text-sr-muted">Code: {user?.referralCode || "Generated automatically"}</div>
+                <div className="text-sm font-semibold text-sr-ink">{t("Invite Friends & Referral Rewards")}</div>
+                <div className="text-xs text-sr-muted">{t("Code:") + " "} {user?.referralCode || t("Generated automatically")}</div>
+              </div>
+            </div>
+            <ChevronRight size={16} className="text-sr-muted" />
+          </Link>
+
+          <Link href="/contact" className="ios-inset-row hover:bg-sr-panel/50">
+            <div className="flex items-center gap-3">
+              <ShieldCheck size={18} className="text-sr-accent" />
+              <div>
+                <div className="text-sm font-semibold text-sr-ink">{t("Help & Support")}</div>
+                <div className="text-xs text-sr-muted">{t("Billing inquiries, payment verification, and account assistance")}</div>
               </div>
             </div>
             <ChevronRight size={16} className="text-sr-muted" />
@@ -494,8 +507,8 @@ export default function ProfilePage() {
             <div className="flex items-center gap-3">
               <Bell size={18} className="text-sr-accent" />
               <div>
-                <div className="text-sm font-semibold text-sr-ink">Notification Preferences</div>
-                <div className="text-xs text-sr-muted">Workout reminders, expiry alerts and referral updates</div>
+                <div className="text-sm font-semibold text-sr-ink">{t("Notification Preferences")}</div>
+                <div className="text-xs text-sr-muted">{t("Workout reminders, expiry alerts and referral updates")}</div>
               </div>
             </div>
             <ChevronRight size={16} className="text-sr-muted" />
@@ -505,14 +518,14 @@ export default function ProfilePage() {
             <div className="flex items-center gap-3">
               <Shield size={18} className="text-sr-accent" />
               <div>
-                <div className="text-sm font-semibold text-sr-ink">Connected Authentication</div>
+                <div className="text-sm font-semibold text-sr-ink">{t("Connected Authentication")}</div>
                 <div className="text-xs text-sr-muted capitalize">
-                  Active providers: {(user?.providers || ["email"]).join(", ")}
+                  {t("Active providers:") + " "} {(user?.providers || ["email"]).join(", ")}
                 </div>
               </div>
             </div>
             <Link href="/auth/forgot-password" className="text-xs font-semibold text-sr-accent hover:underline">
-              Reset Password
+              {t("Reset Password")}
             </Link>
           </div>
 
@@ -520,8 +533,8 @@ export default function ProfilePage() {
             <div className="flex items-center gap-3">
               <Download size={18} className="text-sr-accent" />
               <div>
-                <div className="text-sm font-semibold text-sr-ink">Export Personal Data (GDPR)</div>
-                <div className="text-xs text-sr-muted">Download JSON copy of assessments, logs and measurements</div>
+                <div className="text-sm font-semibold text-sr-ink">{t("Export Personal Data (GDPR)")}</div>
+                <div className="text-xs text-sr-muted">{t("Download JSON copy of assessments, logs and measurements")}</div>
               </div>
             </div>
             <button
@@ -529,7 +542,7 @@ export default function ProfilePage() {
               onClick={handleExportData}
               className="px-3 py-1.5 rounded-xl bg-sr-panel border border-sr-line text-xs font-semibold text-sr-accent"
             >
-              {dataExported ? "✓ Downloaded" : "Export"}
+              {dataExported ? t("✓ Downloaded") : t("Export")}
             </button>
           </div>
 
@@ -537,8 +550,8 @@ export default function ProfilePage() {
             <div className="flex items-center gap-3">
               <Trash2 size={18} className="text-[#FF5C5C]" />
               <div>
-                <div className="text-sm font-semibold text-[#FF5C5C]">Delete Account &amp; Data</div>
-                <div className="text-xs text-sr-muted">Irreversibly erase all stored records and private photos</div>
+                <div className="text-sm font-semibold text-[#FF5C5C]">{t("Delete Account & Data")}</div>
+                <div className="text-xs text-sr-muted">{t("Irreversibly erase all stored records and private photos")}</div>
               </div>
             </div>
             <button
@@ -546,14 +559,14 @@ export default function ProfilePage() {
               onClick={() => setShowDeleteConfirm(true)}
               className="px-3 py-1.5 rounded-xl bg-[#FF5C5C]/15 border border-[#FF5C5C]/40 text-xs font-semibold text-[#FF5C5C]"
             >
-              Delete
+              {t("Delete")}
             </button>
           </div>
 
           <div className="ios-inset-row">
             <button
               type="button"
-              aria-label="Log Out"
+              aria-label={t("Log Out")}
               onClick={async () => {
                 await logout();
                 router.push("/auth/login");
@@ -561,7 +574,7 @@ export default function ProfilePage() {
               className="w-full flex items-center justify-center gap-2 py-1 text-xs font-bold text-[#FF5C5C]"
             >
               <LogOut size={15} />
-              <span>Log Out</span>
+              <span>{t("Log Out")}</span>
             </button>
           </div>
         </div>
@@ -575,7 +588,7 @@ export default function ProfilePage() {
             <Link key={item.href} href={item.href} className="ios-inset-row hover:bg-sr-panel/50">
               <div className="flex items-center gap-3">
                 <FileText size={18} className="text-sr-muted" />
-                <span className="text-sm text-sr-ink">{item.label}</span>
+                <span className="text-sm text-sr-ink">{t(item.label)}</span>
               </div>
               <ChevronRight size={16} className="text-sr-muted" />
             </Link>
@@ -588,7 +601,7 @@ export default function ProfilePage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
           <div className="w-full max-w-lg max-h-[85vh] overflow-y-auto bg-[#2b2b2b] border border-sr-line rounded-3xl p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-sr-ink">Edit My Fitness Preferences</h3>
+              <h3 className="text-base font-bold text-sr-ink">{t("Edit My Fitness Preferences")}</h3>
               <button type="button" onClick={() => setShowPrefEditor(false)} className="text-sr-muted">
                 <X size={18} />
               </button>
@@ -596,48 +609,48 @@ export default function ProfilePage() {
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block text-sr-muted mb-1">Primary Goal</label>
+                <label className="block text-sr-muted mb-1">{t("Primary Goal")}</label>
                 <select
                   value={draftAnswers.goal || "build_muscle"}
                   onChange={(e) => setDraftAnswers({ ...draftAnswers, goal: e.target.value as Goal })}
                   className="w-full h-10 px-3 rounded-xl bg-sr-canvas border border-sr-line text-sr-ink"
                 >
-                  <option value="build_muscle">Build Muscle</option>
-                  <option value="lose_weight">Lose Weight</option>
-                  <option value="improve_fitness">Improve Fitness / Longevity</option>
-                  <option value="maintain">Maintain</option>
+                  <option value="build_muscle">{t("Build Muscle")}</option>
+                  <option value="lose_weight">{t("Lose Weight")}</option>
+                  <option value="improve_fitness">{t("Improve Fitness / Longevity")}</option>
+                  <option value="maintain">{t("Maintain")}</option>
                 </select>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sr-muted mb-1">Location</label>
+                  <label className="block text-sr-muted mb-1">{t("Location")}</label>
                   <select
                     value={draftAnswers.location || "home"}
                     onChange={(e) => setDraftAnswers({ ...draftAnswers, location: e.target.value as any })}
                     className="w-full h-10 px-3 rounded-xl bg-sr-canvas border border-sr-line text-sr-ink"
                   >
-                    <option value="home">Home</option>
-                    <option value="gym">Commercial Gym</option>
-                    <option value="both">Both</option>
+                    <option value="home">{t("Home")}</option>
+                    <option value="gym">{t("Commercial Gym")}</option>
+                    <option value="both">{t("Both")}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sr-muted mb-1">Days / Week</label>
+                  <label className="block text-sr-muted mb-1">{t("Days / Week")}</label>
                   <select
                     value={draftAnswers.daysPerWeek || 4}
                     onChange={(e) => setDraftAnswers({ ...draftAnswers, daysPerWeek: Number(e.target.value) })}
                     className="w-full h-10 px-3 rounded-xl bg-sr-canvas border border-sr-line text-sr-ink"
                   >
                     {[2, 3, 4, 5, 6].map((d) => (
-                      <option key={d} value={d}>{d} days / week</option>
+                      <option key={d} value={d}>{d} {" " + t("days / week")}</option>
                     ))}
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="block text-sr-muted mb-1">Available Equipment</label>
+                <label className="block text-sr-muted mb-1">{t("Available Equipment")}</label>
                 <div className="flex flex-wrap gap-1.5">
                   {(["bodyweight", "dumbbells", "resistance_bands", "basic_home_gym", "fully_equipped_gym"] as EquipmentOption[]).map((eq) => {
                     const active = (draftAnswers.equipment || []).includes(eq);
@@ -662,7 +675,7 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <label className="block text-sr-muted mb-1">Physical Limitations / Injuries</label>
+                <label className="block text-sr-muted mb-1">{t("Physical Limitations / Injuries")}</label>
                 <div className="flex flex-wrap gap-1.5">
                   {(["none", "back", "knee", "shoulder", "other"] as RestrictionType[]).map((r) => {
                     const active = (draftAnswers.restrictions || ["none"]).includes(r);
@@ -693,10 +706,10 @@ export default function ProfilePage() {
               {/* Impact preview */}
               <div className="p-3 rounded-xl bg-sr-canvas border border-sr-line text-[11px] text-sr-muted space-y-1">
                 <div className="font-bold text-sr-accent flex items-center gap-1">
-                  <AlertTriangle size={12} /> Plan Impact Preview
+                  <AlertTriangle size={12} /> {" " + t("Plan Impact Preview") + " "}
                 </div>
-                <p>{analyzeAssessmentChangeImpact(answers, draftAnswers).summary}</p>
-                <p className="text-[#28DA8B]">Your completed workout logs will always be preserved.</p>
+                <p>{t(analyzeAssessmentChangeImpact(answers, draftAnswers).summary)}</p>
+                <p className="text-[#28DA8B]">{t("Your completed workout logs will always be preserved.")}</p>
               </div>
             </div>
 
@@ -706,7 +719,7 @@ export default function ProfilePage() {
                 onClick={() => setShowPrefEditor(false)}
                 className="flex-1 py-2.5 rounded-xl bg-sr-canvas border border-sr-line text-xs text-sr-muted"
               >
-                Cancel
+                {t("Cancel")}
               </button>
               <button
                 type="button"
@@ -714,7 +727,7 @@ export default function ProfilePage() {
                 disabled={savingPrefs}
                 className="flex-1 py-2.5 rounded-xl bg-sr-brand text-white text-xs font-bold"
               >
-                {savingPrefs ? "Saving Version..." : "Save & Update"}
+                {savingPrefs ? t("Saving Version...") : t("Save & Update")}
               </button>
             </div>
           </div>
@@ -728,9 +741,9 @@ export default function ProfilePage() {
             <div className="w-10 h-10 rounded-2xl bg-[#FF5C5C]/20 text-[#FF5C5C] flex items-center justify-center mx-auto mb-3">
               <Trash2 size={20} />
             </div>
-            <h3 className="text-base font-bold text-center text-sr-ink">Delete All Account Data?</h3>
+            <h3 className="text-base font-bold text-center text-sr-ink">{t("Delete All Account Data?")}</h3>
             <p className="text-xs text-center text-sr-muted mt-2 leading-relaxed">
-              This irreversible action permanently removes your assessments, workout logs, measurements, and private progress photos.
+              {t("This irreversible action permanently removes your assessments, workout logs, measurements, and private progress photos.")}
             </p>
             <div className="mt-5 flex gap-2">
               <button
@@ -738,7 +751,7 @@ export default function ProfilePage() {
                 onClick={() => setShowDeleteConfirm(false)}
                 className="flex-1 py-2.5 rounded-xl bg-sr-canvas border border-sr-line text-xs text-sr-muted"
               >
-                Cancel
+                {t("Cancel")}
               </button>
               <button
                 type="button"
@@ -746,7 +759,7 @@ export default function ProfilePage() {
                 disabled={deletingAccount}
                 className="flex-1 py-2.5 rounded-xl bg-[#FF5C5C] text-white text-xs font-bold"
               >
-                {deletingAccount ? "Deleting..." : "Confirm Delete"}
+                {deletingAccount ? t("Deleting...") : t("Confirm Delete")}
               </button>
             </div>
           </div>

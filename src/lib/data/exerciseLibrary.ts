@@ -23,6 +23,7 @@ export function getExerciseById(id: string): Exercise | undefined {
 /** Filter master library with rich criteria */
 export function filterMasterExercises(options: {
   search?: string;
+  translate?: (text: string) => string;
   primaryMuscle?: MuscleGroup | "all";
   equipment?: EquipmentOption | "all";
   difficulty?: "beginner" | "intermediate" | "advanced" | "all";
@@ -31,7 +32,7 @@ export function filterMasterExercises(options: {
   isHomeOnly?: boolean;
   reviewStatus?: "approved" | "pending_review" | "rejected" | "all";
 }): Exercise[] {
-  const { search, primaryMuscle, equipment, difficulty, category, isBodyweightOnly, isHomeOnly, reviewStatus } = options;
+  const { search, translate, primaryMuscle, equipment, difficulty, category, isBodyweightOnly, isHomeOnly, reviewStatus } = options;
   const q = search ? search.trim().toLowerCase() : "";
 
   return MASTER_EXERCISE_LIBRARY.filter((ex) => {
@@ -40,7 +41,9 @@ export function filterMasterExercises(options: {
       const matchDesc = ex.description.toLowerCase().includes(q);
       const matchEquip = (ex.rawEquipment || "").toLowerCase().includes(q);
       const matchMuscle = (ex.rawPrimaryMuscles || []).some(m => m.toLowerCase().includes(q));
-      if (!matchName && !matchDesc && !matchEquip && !matchMuscle) return false;
+      const matchesTranslation = translate && [ex.name, ex.description, ex.rawEquipment || "", ...(ex.rawPrimaryMuscles || [])]
+        .some((text) => translate(text).toLowerCase().includes(q));
+      if (!matchName && !matchDesc && !matchEquip && !matchMuscle && !matchesTranslation) return false;
     }
     if (primaryMuscle && primaryMuscle !== "all") {
       if (!ex.primaryMuscles.includes(primaryMuscle)) return false;

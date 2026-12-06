@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "",
     "/assessment",
     "/membership",
+    "/contact",
     "/terms",
     "/privacy",
     "/disclaimer",

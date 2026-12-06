@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
@@ -37,6 +38,7 @@ import {
 import { supabase } from "@/lib/supabase/client";
 
 export default function ProgressPage() {
+  const { t } = useLanguage();
   const { user } = useAuth();
   const [program, setProgram] = useState<MemberProgramState | null>(null);
   const [range, setRange] = useState<"7d" | "30d" | "12w">("30d");
@@ -115,15 +117,15 @@ export default function ProgressPage() {
   return (
     <div className="flex-1 max-w-4xl w-full mx-auto p-4 md:p-6 space-y-6 pb-32 sm:pb-16">
       <IosNavBar
-        title="Progress & Analytics"
-        subtitle="Real recorded workout completion, sets, duration, and personal records"
+        title={t("Progress & Analytics")}
+        subtitle={t("Real recorded workout completion, sets, duration, and personal records")}
         action={
           <Link
             href="/app/profile"
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sr-panel border border-sr-line text-sr-accent text-xs font-bold"
           >
             <Scale size={14} />
-            <span>Log Measurements</span>
+            <span>{t("Log Measurements")}</span>
           </Link>
         }
       />
@@ -132,49 +134,49 @@ export default function ProgressPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
         <div className="ios-glass-card rounded-2xl p-4 border border-sr-line">
           <div className="flex items-center gap-1.5 text-[11px] text-sr-muted">
-            <CheckCircle size={13} className="text-[#28DA8B]" /> Completed Workouts
+            <CheckCircle size={13} className="text-[var(--ok)]" /> {" " + t("Completed Workouts") + " "}
           </div>
           <div className="text-2xl font-bold num-mono text-sr-ink mt-1.5">
             {totalCompletedWorkouts}
           </div>
           <div className="text-[11px] text-sr-muted mt-1 font-mono">
-            {activeTrainingDays} active days
+            {activeTrainingDays} {" " + t("active days") + " "}
           </div>
         </div>
 
         <div className="ios-glass-card rounded-2xl p-4 border border-sr-line">
           <div className="flex items-center gap-1.5 text-[11px] text-sr-muted">
-            <Flame size={13} className="text-sr-accent" /> Week Adherence
+            <Flame size={13} className="text-sr-accent" /> {" " + t("Week Adherence") + " "}
           </div>
           <div className="text-2xl font-bold num-mono text-sr-accent mt-1.5">
             {weekSummary ? `${weekSummary.completionPct}%` : "0%"}
           </div>
           <div className="text-[11px] text-sr-muted mt-1 font-mono">
-            Week {program?.currentWeek || 1} of {program?.totalWeeks || 12}
+            {t("Week") + " "} {program?.currentWeek || 1} {" " + t("of") + " "} {program?.totalWeeks || 12}
           </div>
         </div>
 
         <div className="ios-glass-card rounded-2xl p-4 border border-sr-line">
           <div className="flex items-center gap-1.5 text-[11px] text-sr-muted">
-            <Award size={13} className="text-sr-accent" /> Total Sets Logged
+            <Award size={13} className="text-sr-accent" /> {" " + t("Total Sets Logged") + " "}
           </div>
           <div className="text-2xl font-bold num-mono text-sr-ink mt-1.5">
             {totalSetsLogged}
           </div>
           <div className="text-[11px] text-sr-muted mt-1 font-mono">
-            {totalCompletedExercises} exercises
+            {totalCompletedExercises} {" " + t("exercises") + " "}
           </div>
         </div>
 
         <div className="ios-glass-card rounded-2xl p-4 border border-sr-line">
           <div className="flex items-center gap-1.5 text-[11px] text-sr-muted">
-            <Clock size={13} className="text-[#FFB020]" /> Training Time
+            <Clock size={13} className="text-amber-700 dark:text-amber-300" /> {" " + t("Training Time") + " "}
           </div>
           <div className="text-2xl font-bold num-mono text-sr-ink mt-1.5">
-            {totalTrainingMinutes} <span className="text-xs font-normal text-sr-muted">min</span>
+            {totalTrainingMinutes} <span className="text-xs font-normal text-sr-muted">{t("min")}</span>
           </div>
           <div className="text-[11px] text-sr-muted mt-1 font-mono">
-            {exerciseRecords.length} exercises tracked
+            {exerciseRecords.length} {" " + t("exercises tracked") + " "}
           </div>
         </div>
       </div>
@@ -182,20 +184,20 @@ export default function ProgressPage() {
       {/* SCHEDULED VS STARTED VS COMPLETED VS SKIPPED */}
       <div className="ios-glass-card rounded-2xl p-4 border border-sr-line grid grid-cols-4 gap-2 text-center text-xs">
         <div>
-          <div className="text-[10px] text-sr-muted font-mono uppercase">Scheduled</div>
+          <div className="text-[10px] text-sr-muted font-mono uppercase">{t("Scheduled")}</div>
           <div className="text-base font-bold text-sr-ink">{statusCounts.scheduled}</div>
         </div>
         <div>
-          <div className="text-[10px] text-sr-muted font-mono uppercase">Started</div>
+          <div className="text-[10px] text-sr-muted font-mono uppercase">{t("Started")}</div>
           <div className="text-base font-bold text-sr-accent">{statusCounts.started}</div>
         </div>
         <div>
-          <div className="text-[10px] text-sr-muted font-mono uppercase">Completed</div>
-          <div className="text-base font-bold text-[#28DA8B]">{statusCounts.completed}</div>
+          <div className="text-[10px] text-sr-muted font-mono uppercase">{t("Completed")}</div>
+          <div className="text-base font-bold text-[var(--ok)]">{statusCounts.completed}</div>
         </div>
         <div>
-          <div className="text-[10px] text-sr-muted font-mono uppercase">Skipped</div>
-          <div className="text-base font-bold text-[#FFB020]">{statusCounts.skipped}</div>
+          <div className="text-[10px] text-sr-muted font-mono uppercase">{t("Skipped")}</div>
+          <div className="text-base font-bold text-amber-700 dark:text-amber-300">{statusCounts.skipped}</div>
         </div>
       </div>
 
@@ -204,10 +206,10 @@ export default function ProgressPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="text-[11px] uppercase font-mono tracking-wider text-sr-accent">
-              Recorded Activity Trends
+              {t("Recorded Activity Trends")}
             </span>
             <h3 className="text-base font-bold text-sr-ink">
-              Completed Workouts, Volume &amp; Duration
+              {t("Completed Workouts, Volume & Duration")}
             </h3>
           </div>
           <div className="flex gap-1 bg-sr-canvas p-1 rounded-xl border border-sr-line">
@@ -220,7 +222,7 @@ export default function ProgressPage() {
                   range === r ? "bg-sr-brand text-white" : "text-sr-muted"
                 }`}
               >
-                {r === "7d" ? "7 Days" : r === "30d" ? "30 Days" : "12 Weeks"}
+                {r === "7d" ? t("7 Days") : r === "30d" ? t("30 Days") : t("12 Weeks")}
               </button>
             ))}
           </div>
@@ -229,25 +231,25 @@ export default function ProgressPage() {
         {chartSeries.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="h-52">
-              <div className="text-[11px] font-mono text-sr-muted mb-2">Total Sets &amp; Sessions</div>
+              <div className="text-[11px] font-mono text-sr-muted mb-2">{t("Total Sets & Sessions")}</div>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartSeries}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#464646" />
-                  <XAxis dataKey="label" stroke="#c5c5c5" fontSize={11} />
-                  <YAxis stroke="#c5c5c5" fontSize={11} />
-                  <Tooltip contentStyle={{ backgroundColor: "#222222", borderColor: "#464646", fontSize: 12 }} />
-                  <Bar dataKey="totalSets" name="Completed Sets" fill="#ff858a" radius={[6, 6, 0, 0]} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--color-sr-line)" />
+                  <XAxis dataKey="label" stroke="var(--color-sr-muted)" fontSize={11} />
+                  <YAxis stroke="var(--color-sr-muted)" fontSize={11} />
+                  <Tooltip contentStyle={{ backgroundColor: "var(--color-sr-panel)", borderColor: "var(--color-sr-line)", color: "var(--color-sr-ink)", fontSize: 12 }} />
+                  <Bar dataKey="totalSets" name="Completed Sets" fill="var(--color-sr-accent)" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
             <div className="h-52">
-              <div className="text-[11px] font-mono text-sr-muted mb-2">Training Volume (kg)</div>
+              <div className="text-[11px] font-mono text-sr-muted mb-2">{t("Training Volume (kg)")}</div>
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartSeries}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#464646" />
-                  <XAxis dataKey="label" stroke="#c5c5c5" fontSize={11} />
-                  <YAxis stroke="#c5c5c5" fontSize={11} />
-                  <Tooltip contentStyle={{ backgroundColor: "#222222", borderColor: "#464646", fontSize: 12 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--color-sr-line)" />
+                  <XAxis dataKey="label" stroke="var(--color-sr-muted)" fontSize={11} />
+                  <YAxis stroke="var(--color-sr-muted)" fontSize={11} />
+                  <Tooltip contentStyle={{ backgroundColor: "var(--color-sr-panel)", borderColor: "var(--color-sr-line)", color: "var(--color-sr-ink)", fontSize: 12 }} />
                   <Line type="monotone" dataKey="volumeKg" name="Volume (kg)" stroke="#cf2234" strokeWidth={2.5} dot={{ r: 4 }} />
                 </LineChart>
               </ResponsiveContainer>
@@ -256,10 +258,10 @@ export default function ProgressPage() {
         ) : (
           <div className="p-6 rounded-2xl bg-sr-canvas/70 border border-sr-line/40 text-center space-y-2">
             <p className="text-xs text-sr-muted">
-              Complete your first workout to start tracking frequency, sets, and volume charts.
+              {t("Complete your first workout to start tracking frequency, sets, and volume charts.")}
             </p>
             <Link href="/app/plan" className="inline-flex text-xs font-bold text-sr-accent hover:underline">
-              Open Current Training Plan &rarr;
+              {t("Open Current Training Plan &rarr;")}
             </Link>
           </div>
         )}
@@ -270,10 +272,10 @@ export default function ProgressPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <span className="text-[11px] uppercase font-mono tracking-wider text-sr-accent flex items-center gap-1.5">
-              <Dumbbell size={13} /> Exercise Performance &amp; Personal Records
+              <Dumbbell size={13} /> {" " + t("Exercise Performance & Personal Records") + " "}
             </span>
             <h3 className="text-base font-bold text-sr-ink mt-0.5">
-              Equipment-Consistent Tracking
+              {t("Equipment-Consistent Tracking")}
             </h3>
           </div>
           {exerciseRecords.length > 0 && (
@@ -295,21 +297,21 @@ export default function ProgressPage() {
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-3 text-xs">
               <div className="p-3 rounded-2xl bg-sr-canvas border border-sr-line">
-                <div className="text-sr-muted">Equipment Category</div>
+                <div className="text-sr-muted">{t("Equipment Category")}</div>
                 <div className="font-bold text-sr-ink capitalize mt-0.5">{activeRecord.equipment}</div>
               </div>
               <div className="p-3 rounded-2xl bg-sr-canvas border border-sr-line">
                 <div className="text-sr-muted">
-                  {activeRecord.metricType === "weight_reps" ? "Best Recorded Weight" : "Best Recorded Reps"}
+                  {activeRecord.metricType === "weight_reps" ? t("Best Recorded Weight") : t("Best Recorded Reps")}
                 </div>
                 <div className="font-bold text-sr-accent mt-0.5">
                   {activeRecord.metricType === "weight_reps"
-                    ? `${activeRecord.bestWeightKg} kg`
-                    : `${activeRecord.bestReps} reps`}
+                    ? t("{0} kg", activeRecord.bestWeightKg)
+                    : t("{0} reps", activeRecord.bestReps)}
                 </div>
               </div>
               <div className="p-3 rounded-2xl bg-sr-canvas border border-sr-line">
-                <div className="text-sr-muted">Logged Sessions</div>
+                <div className="text-sr-muted">{t("Logged Sessions")}</div>
                 <div className="font-bold text-sr-ink mt-0.5">{activeRecord.sessionsCount}</div>
               </div>
             </div>
@@ -318,15 +320,15 @@ export default function ProgressPage() {
               <div className="h-44">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={activeRecord.history}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#464646" />
-                    <XAxis dataKey="date" stroke="#c5c5c5" fontSize={11} />
-                    <YAxis stroke="#c5c5c5" fontSize={11} />
-                    <Tooltip contentStyle={{ backgroundColor: "#222222", borderColor: "#464646", fontSize: 12 }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--color-sr-line)" />
+                    <XAxis dataKey="date" stroke="var(--color-sr-muted)" fontSize={11} />
+                    <YAxis stroke="var(--color-sr-muted)" fontSize={11} />
+                    <Tooltip contentStyle={{ backgroundColor: "var(--color-sr-panel)", borderColor: "var(--color-sr-line)", color: "var(--color-sr-ink)", fontSize: 12 }} />
                     <Line
                       type="monotone"
                       dataKey={activeRecord.metricType === "weight_reps" ? "weightKg" : "reps"}
                       name={activeRecord.metricType === "weight_reps" ? "Top Weight (kg)" : "Top Reps"}
-                      stroke="#28DA8B"
+                      stroke="var(--ok)"
                       strokeWidth={2.5}
                       dot={{ r: 4 }}
                     />
@@ -337,7 +339,7 @@ export default function ProgressPage() {
           </div>
         ) : (
           <p className="text-xs text-sr-muted">
-            No individual exercise logs recorded yet. Log sets inside a workout session to track exercise PRs.
+            {t("No individual exercise logs recorded yet. Log sets inside a workout session to track exercise PRs.")}
           </p>
         )}
       </div>
@@ -347,29 +349,29 @@ export default function ProgressPage() {
         <div className="flex items-center justify-between">
           <div>
             <span className="text-[11px] uppercase font-mono tracking-wider text-sr-accent">
-              Bodyweight History
+              {t("Bodyweight History")}
             </span>
-            <h3 className="text-base font-bold text-sr-ink">Recorded Weigh-Ins</h3>
+            <h3 className="text-base font-bold text-sr-ink">{t("Recorded Weigh-Ins")}</h3>
           </div>
           <Link href="/app/profile" className="text-xs font-semibold text-sr-accent hover:underline">
-            + Add Measurement
+            {t("+ Add Measurement")}
           </Link>
         </div>
         {measurements.length > 0 ? (
           <div className="h-44">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={measurements}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#464646" />
-                <XAxis dataKey="date" stroke="#c5c5c5" fontSize={11} />
-                <YAxis stroke="#c5c5c5" fontSize={11} domain={["auto", "auto"]} />
-                <Tooltip contentStyle={{ backgroundColor: "#222222", borderColor: "#464646", fontSize: 12 }} />
-                <Line type="monotone" dataKey="weight" stroke="#ff858a" strokeWidth={2.5} dot={{ r: 4 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-sr-line)" />
+                <XAxis dataKey="date" stroke="var(--color-sr-muted)" fontSize={11} />
+                <YAxis stroke="var(--color-sr-muted)" fontSize={11} domain={["auto", "auto"]} />
+                <Tooltip contentStyle={{ backgroundColor: "var(--color-sr-panel)", borderColor: "var(--color-sr-line)", color: "var(--color-sr-ink)", fontSize: 12 }} />
+                <Line type="monotone" dataKey="weight" stroke="var(--color-sr-accent)" strokeWidth={2.5} dot={{ r: 4 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
         ) : (
           <p className="text-xs text-sr-muted">
-            No bodyweight measurements logged yet. Record your current weight in Profile to plot real changes.
+            {t("No bodyweight measurements logged yet. Record your current weight in Profile to plot real changes.")}
           </p>
         )}
       </div>
@@ -377,7 +379,7 @@ export default function ProgressPage() {
       {/* CHRONOLOGICAL WORKOUT HISTORY */}
       <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-sr-line space-y-3">
         <div className="text-[11px] uppercase font-mono tracking-wider text-sr-accent flex items-center gap-1.5">
-          <Calendar size={13} /> Chronological Workout History
+          <Calendar size={13} /> {" " + t("Chronological Workout History") + " "}
         </div>
         {logs.length > 0 ? (
           <div className="space-y-2.5">
@@ -389,11 +391,11 @@ export default function ProgressPage() {
                 <div>
                   <div className="text-xs font-bold text-sr-ink">{log.sessionTitle}</div>
                   <div className="text-[11px] text-sr-muted mt-0.5">
-                    Week {log.weekNumber} · {log.exercises.length} exercises · {log.totalSets} sets · {log.durationMinutes} min
+                    {t("Week") + " "} {log.weekNumber} · {log.exercises.length} {" " + t("exercises ·") + " "} {log.totalSets} {" " + t("sets ·") + " "} {log.durationMinutes} {" " + t("min") + " "}
                   </div>
                 </div>
                 <div className="text-right">
-                  <span className="px-2 py-0.5 rounded-full bg-[#28DA8B]/15 text-[#28DA8B] text-[10px] font-mono uppercase">
+                  <span className="px-2 py-0.5 rounded-full bg-[#28DA8B]/15 text-[var(--ok)] text-[10px] font-mono uppercase">
                     {log.status}
                   </span>
                   <div className="text-[10px] font-mono text-sr-muted mt-1">
@@ -405,7 +407,7 @@ export default function ProgressPage() {
           </div>
         ) : (
           <p className="text-xs text-sr-muted">
-            Your completed training sessions will appear here permanently—even if you adjust your plan later.
+            {t("Your completed training sessions will appear here permanently—even if you adjust your plan later.")}
           </p>
         )}
       </div>

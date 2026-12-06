@@ -25,7 +25,7 @@ interface MobileDrawerProps {
 }
 
 export function MobileDrawer({ isOpen, onClose, onOpenProfile }: MobileDrawerProps) {
-  const { currentLanguage, setIsLanguageModalOpen } = useLanguage();
+  const { t, currentLanguage, setIsLanguageModalOpen } = useLanguage();
   const { user } = useAuth();
 
   if (!isOpen) return null;
@@ -53,7 +53,7 @@ export function MobileDrawer({ isOpen, onClose, onOpenProfile }: MobileDrawerPro
             <Link href="/" onClick={onClose} className="flex items-center gap-2">
               <BrandMark size={32} decorative />
               <span className="font-bold text-base tracking-tight" style={{ color: "var(--tx)" }}>
-                Shape Radar
+                {t("Shape Radar")}
               </span>
             </Link>
             <button
@@ -82,9 +82,9 @@ export function MobileDrawer({ isOpen, onClose, onOpenProfile }: MobileDrawerPro
                 <div>
                   <div className="text-[11px] font-bold tracking-wider uppercase flex items-center gap-1.5 text-white/90">
                     <Sparkles size={12} className="text-sr-accent" />
-                    <span>SALE OF THE YEAR</span>
+                    <span>{t("SALE OF THE YEAR")}</span>
                   </div>
-                  <div className="text-sm font-medium text-white/90 mt-0.5">Grab your deals</div>
+                  <div className="text-sm font-medium text-white/90 mt-0.5">{t("Grab your deals")}</div>
                 </div>
                 <ChevronRight size={16} className="text-white/80" />
               </div>
@@ -103,9 +103,9 @@ export function MobileDrawer({ isOpen, onClose, onOpenProfile }: MobileDrawerPro
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-[11px] font-bold tracking-wider uppercase text-white/90">
-                    FREE PLANS
+                    {t("FREE PLANS")}
                   </div>
-                  <div className="text-sm font-medium text-white/90 mt-0.5">Grab your 2 free plans</div>
+                  <div className="text-sm font-medium text-white/90 mt-0.5">{t("Grab your 2 free plans")}</div>
                 </div>
                 <ChevronRight size={16} className="text-white/80" />
               </div>
@@ -124,7 +124,7 @@ export function MobileDrawer({ isOpen, onClose, onOpenProfile }: MobileDrawerPro
               }}
             >
               <Home size={18} />
-              <span>Home</span>
+              <span>{t("Home")}</span>
             </Link>
 
             <Link
@@ -134,7 +134,7 @@ export function MobileDrawer({ isOpen, onClose, onOpenProfile }: MobileDrawerPro
             >
               <div className="flex items-center gap-3">
                 <Dumbbell size={18} style={{ color: "var(--prx)" }} />
-                <span>Today's Workout</span>
+                <span>{t("Today's Workout")}</span>
               </div>
               <ChevronRight size={15} style={{ color: "var(--mu)" }} />
             </Link>
@@ -146,7 +146,7 @@ export function MobileDrawer({ isOpen, onClose, onOpenProfile }: MobileDrawerPro
             >
               <div className="flex items-center gap-3">
                 <Dumbbell size={18} style={{ color: "var(--prx)" }} />
-                <span>Exercise Library</span>
+                <span>{t("Exercise Library")}</span>
               </div>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--prt)] text-[var(--prx)]">
                 708
@@ -160,7 +160,7 @@ export function MobileDrawer({ isOpen, onClose, onOpenProfile }: MobileDrawerPro
             >
               <div className="flex items-center gap-3">
                 <Dumbbell size={18} />
-                <span>Workouts &amp; Splits</span>
+                <span>{t("Workouts & Splits")}</span>
               </div>
               <ChevronRight size={15} style={{ color: "var(--mu)" }} />
             </Link>
@@ -172,7 +172,7 @@ export function MobileDrawer({ isOpen, onClose, onOpenProfile }: MobileDrawerPro
             >
               <div className="flex items-center gap-3">
                 <Apple size={18} />
-                <span>Nutrition &amp; Macros</span>
+                <span>{t("Nutrition & Macros")}</span>
               </div>
               <ChevronRight size={15} style={{ color: "var(--mu)" }} />
             </Link>
@@ -184,7 +184,7 @@ export function MobileDrawer({ isOpen, onClose, onOpenProfile }: MobileDrawerPro
             >
               <div className="flex items-center gap-3">
                 <LineChart size={18} />
-                <span>Strength Progress</span>
+                <span>{t("Strength Progress")}</span>
               </div>
               <ChevronRight size={15} style={{ color: "var(--mu)" }} />
             </Link>
@@ -196,7 +196,7 @@ export function MobileDrawer({ isOpen, onClose, onOpenProfile }: MobileDrawerPro
             >
               <div className="flex items-center gap-3">
                 <Heart size={18} />
-                <span>Recovery &amp; Rest</span>
+                <span>{t("Recovery & Rest")}</span>
               </div>
               <ChevronRight size={15} style={{ color: "var(--mu)" }} />
             </Link>
@@ -208,7 +208,7 @@ export function MobileDrawer({ isOpen, onClose, onOpenProfile }: MobileDrawerPro
             >
               <div className="flex items-center gap-3">
                 <ClipboardList size={18} />
-                <span>Fitness Assessment</span>
+                <span>{t("Fitness Assessment")}</span>
               </div>
               <ChevronRight size={15} style={{ color: "var(--mu)" }} />
             </Link>
@@ -220,7 +220,7 @@ export function MobileDrawer({ isOpen, onClose, onOpenProfile }: MobileDrawerPro
             >
               <div className="flex items-center gap-3">
                 <Sparkles size={18} style={{ color: "var(--pr)" }} />
-                <span>Invite Friends</span>
+                <span>{t("Invite Friends")}</span>
               </div>
               <ChevronRight size={15} style={{ color: "var(--mu)" }} />
             </Link>
@@ -261,7 +261,7 @@ export function MobileDrawer({ isOpen, onClose, onOpenProfile }: MobileDrawerPro
             style={{ backgroundColor: "var(--pr)" }}
           >
             <User size={15} />
-            <span>{user ? "My account" : "Sign in"}</span>
+            <span>{user ? t("My account") : t("Sign in")}</span>
           </button>
         </div>
       </div>

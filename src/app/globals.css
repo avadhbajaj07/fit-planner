@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant light (&:where(.light, .light *));
+
 @theme {
   --color-sr-canvas: #171717;
   --color-sr-panel: #222222;
@@ -33,6 +36,7 @@
   --pill: #f2f2f2;
   --grad: linear-gradient(90deg, #c12436, #ec5964 55%, #ff9295);
   --shadow: 0 8px 30px rgba(29, 30, 32, 0.14);
+  --sr-hero-glow: #3a0d16;
   --hero-glow: radial-gradient(120% 60% at 50% 100%, #590b14 0%, #000000 70%);
 
   /* Safe Area Insets */
@@ -82,6 +86,16 @@ html.dark {
 /* EXPLICIT LIGHT THEME */
 :root[data-theme="light"],
 html.light {
+  --color-sr-canvas: #f4f4f5;
+  --color-sr-panel: #ffffff;
+  --color-sr-raised: #e8e8eb;
+  --color-sr-line: #d3d3d9;
+  --color-sr-ink: #232328;
+  --color-sr-muted: #515158;
+  --color-sr-accent: #ae1927;
+  --color-sr-accent-hover: #971521;
+  --color-sr-radar: #c51d2c;
+  --sr-hero-glow: #ffe2e5;
   --bg: #f2f2f2;
   --card: #FFFFFF;
   --tx: #1e1e1e;
@@ -261,6 +275,125 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 @media (max-width: 1023px) {
   .member-content {
-    padding-bottom: calc(76px + var(--safe-bottom));
+    padding-bottom: calc(110px + var(--safe-bottom));
   }
+}
+
+@property --member-tab-center {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+
+.member-tab-bar {
+  position: fixed;
+  z-index: 50;
+  inset-inline: 8px;
+  bottom: max(10px, var(--safe-bottom));
+  width: auto;
+  max-width: 440px;
+  margin-inline: auto;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-radius: 23px;
+  filter: drop-shadow(0 8px 14px rgb(0 0 0 / 24%));
+  transition: --member-tab-center 300ms cubic-bezier(.22, 1, .36, 1);
+}
+
+@media (max-width: 1023px) {
+  .member-tab-bar { display: grid; }
+}
+
+.member-tab-bar-surface {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid var(--color-sr-line);
+  background: linear-gradient(var(--color-sr-raised), var(--color-sr-panel));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%), inset 0 -4px 0 rgb(0 0 0 / 12%);
+  pointer-events: none;
+}
+
+.member-tab-bar[data-has-active="true"] .member-tab-bar-surface {
+  mask-image: radial-gradient(circle 29px at var(--member-tab-center) 2px, transparent 98%, #000 102%);
+}
+
+.member-tab {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  min-height: 66px;
+  min-width: 0;
+  padding: 5px 2px 9px;
+  border-radius: 16px;
+  color: var(--color-sr-muted);
+  -webkit-tap-highlight-color: transparent;
+  transition: color 140ms ease;
+}
+
+.member-tab:hover { color: var(--color-sr-ink); }
+
+.member-tab-icon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  margin-top: -4px;
+  place-items: center;
+  border-radius: 50%;
+  transition: opacity 140ms ease, scale 140ms ease;
+}
+
+.member-tab[aria-current="page"] { color: var(--color-sr-accent); }
+
+.member-tab[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  width: 46px;
+  height: 23px;
+  top: -18px;
+  left: 50%;
+  translate: -50% 0;
+  border-radius: 23px 23px 0 0;
+}
+
+.member-tab[aria-current="page"] .member-tab-icon {
+  opacity: 0;
+}
+
+.member-tab-indicator {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  top: -18px;
+  left: var(--member-tab-center);
+  translate: -50% 0;
+  border-radius: 50%;
+  color: white;
+  background: linear-gradient(155deg, #ef414b 0%, #c80f25 55%, #920b1b 100%);
+  border: 1px solid rgb(255 255 255 / 24%);
+  box-shadow: inset 0 2px 2px rgb(255 255 255 / 24%), 0 3px 0 #790a17, 0 6px 11px rgb(173 10 28 / 40%);
+}
+
+.member-tab-bar[data-has-active="false"] .member-tab-indicator { visibility: hidden; }
+
+.member-tab:active .member-tab-icon { scale: .88; }
+
+.member-tab-bar:has(.member-tab[aria-current="page"]:active) .member-tab-indicator {
+  scale: .94;
+}
+
+.member-tab-label {
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.12;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .member-tab-bar, .member-tab, .member-tab-icon { transition: none; }
 }

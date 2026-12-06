@@ -9,6 +9,19 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
   ? createClient(supabaseUrl as string, supabaseAnonKey as string)
   : null;
 
+let passwordRecoveryActive = false;
+
+if (typeof window !== "undefined") {
+  supabase?.auth.onAuthStateChange((event) => {
+    if (event === "PASSWORD_RECOVERY") passwordRecoveryActive = true;
+    if (event === "SIGNED_OUT" || event === "USER_UPDATED") passwordRecoveryActive = false;
+  });
+}
+
+export function isPasswordRecoveryActive(): boolean {
+  return passwordRecoveryActive;
+}
+
 /**
  * Health check helper
  */

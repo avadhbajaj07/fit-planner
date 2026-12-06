@@ -84,6 +84,33 @@ describe("FIT Planner Nutrition & Allergen Filter Engine", () => {
     expect(eligible.some((m) => m.id === "bf_tofu_scramble")).toBe(false);
   });
 
+  it("filters the same meals for equivalent exclusions in all five languages", () => {
+    const profile: NutritionProfile = {
+      dietType: "flexible",
+      allergens: ["other"],
+      otherAllergenText: "almond",
+      dislikedFoods: ["mushroom"],
+      mealsPerDay: 3,
+      reviewerStatus: "general_guidance",
+    };
+    const expected = filterEligibleMeals(MEAL_DATABASE, profile).map(({ id }) => id);
+    expect(expected).not.toHaveLength(MEAL_DATABASE.length);
+
+    for (const [allergen, ingredient] of [
+      ["amêndoas", "cogumelos"],
+      ["Mandeln", "Pilze"],
+      ["amandes", "champignons"],
+      ["mandorle", "funghi"],
+    ]) {
+      const eligible = filterEligibleMeals(MEAL_DATABASE, {
+        ...profile,
+        otherAllergenText: allergen,
+        dislikedFoods: [ingredient],
+      });
+      expect(eligible.map(({ id }) => id)).toEqual(expected);
+    }
+  });
+
   it("generates daily meal plan with accurate macro sums and mandatory disclaimer", () => {
     const profile: NutritionProfile = {
       dietType: "flexible",

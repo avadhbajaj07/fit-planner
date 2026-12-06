@@ -1,5 +1,7 @@
 "use client";
 
+import { useCatalogTranslation } from "@/lib/i18n/useCatalogTranslation";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import React, { useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -53,6 +55,8 @@ const CATEGORY_OPTIONS = [
 ];
 
 export default function ExerciseLibraryPage() {
+  const { t } = useLanguage();
+  const translateExercise = useCatalogTranslation("exercises");
   const [search, setSearch] = useState("");
   const [selectedMuscle, setSelectedMuscle] = useState<MuscleGroup | "all">("all");
   const [selectedEquipment, setSelectedEquipment] = useState<EquipmentOption | "all">("all");
@@ -69,12 +73,13 @@ export default function ExerciseLibraryPage() {
   const filteredExercises = useMemo(() => {
     return filterMasterExercises({
       search,
+      translate: translateExercise,
       primaryMuscle: selectedMuscle,
       equipment: selectedEquipment,
       category: selectedCategory,
       isHomeOnly: homeOnly
     });
-  }, [search, selectedMuscle, selectedEquipment, selectedCategory, homeOnly]);
+  }, [search, selectedMuscle, selectedEquipment, selectedCategory, homeOnly, translateExercise]);
 
   const totalPages = Math.ceil(filteredExercises.length / pageSize);
   const paginatedExercises = useMemo(() => {
@@ -106,7 +111,7 @@ export default function ExerciseLibraryPage() {
     <div className="flex-1 flex flex-col min-h-screen bg-[var(--bg)] pb-24 text-[var(--tx)]">
       {/* Top Navigation */}
       <div className="mx-auto w-full max-w-6xl px-4">
-        <IosNavBar title="Exercise Library" backHref="/app/today" />
+        <IosNavBar title={t("Exercise Library")} backHref="/app/today" />
       </div>
 
       <main className="max-w-6xl w-full mx-auto px-4 pt-4 space-y-6">
@@ -114,20 +119,20 @@ export default function ExerciseLibraryPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--bd)]">
           <div>
             <p className="text-sm leading-relaxed text-[var(--mu)]">
-              Browse exercise instructions and illustrations by muscle group or equipment.
+              {t("Browse exercise instructions and illustrations by muscle group or equipment.")}
             </p>
           </div>
 
           {/* RepDB Attribution Badge */}
           <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--bd)] text-xs text-[var(--mu)] self-start md:self-auto shadow-sm">
-            <span>Data by</span>
+            <span>{t("Data by")}</span>
             <a
               href="https://repdb.co"
               target="_blank"
               rel="noreferrer"
               className="font-bold text-[var(--prx)] hover:underline inline-flex items-center gap-1"
             >
-              RepDB (repdb.co)
+              {t("RepDB (repdb.co)")}
               <ExternalLink size={12} />
             </a>
           </div>
@@ -145,8 +150,8 @@ export default function ExerciseLibraryPage() {
               type="text"
               value={search}
               onChange={(e) => handleFilterChange(setSearch, e.target.value)}
-              aria-label="Search exercises"
-              placeholder="Search exercises or muscles"
+              aria-label={t("Search exercises")}
+              placeholder={t("Search exercises or muscles")}
               className="w-full pl-10 pr-10 py-3 rounded-2xl bg-[var(--card)] border border-[var(--bd)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--pr)] text-[var(--tx)] placeholder:text-[var(--mu)] shadow-sm"
             />
             {search && (
@@ -173,7 +178,7 @@ export default function ExerciseLibraryPage() {
               }`}
             >
               <Home size={14} />
-              <span>Home-Friendly Only</span>
+              <span>{t("Home-Friendly Only")}</span>
             </button>
 
             {/* Muscle Group Chips */}
@@ -189,7 +194,7 @@ export default function ExerciseLibraryPage() {
                       : "bg-[var(--card)] text-[var(--mu)] border-[var(--bd)] hover:text-[var(--tx)]"
                   }`}
                 >
-                  {opt.label}
+                  {t(opt.label)}
                 </button>
               ))}
             </div>
@@ -198,7 +203,7 @@ export default function ExerciseLibraryPage() {
           {/* Secondary Filters: Equipment & Category */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
             <div className="flex items-center gap-2">
-              <span className="text-xs text-[var(--mu)] shrink-0 font-medium">Equipment:</span>
+              <span className="text-xs text-[var(--mu)] shrink-0 font-medium">{t("Equipment:")}</span>
               <select
                 value={selectedEquipment}
                 onChange={(e) => handleFilterChange(setSelectedEquipment, e.target.value)}
@@ -206,14 +211,14 @@ export default function ExerciseLibraryPage() {
               >
                 {EQUIPMENT_OPTIONS.map((e) => (
                   <option key={e.id} value={e.id}>
-                    {e.label}
+                    {t(e.label)}
                   </option>
                 ))}
               </select>
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-xs text-[var(--mu)] shrink-0 font-medium">Type:</span>
+              <span className="text-xs text-[var(--mu)] shrink-0 font-medium">{t("Type:")}</span>
               <select
                 value={selectedCategory}
                 onChange={(e) => handleFilterChange(setSelectedCategory, e.target.value)}
@@ -221,7 +226,7 @@ export default function ExerciseLibraryPage() {
               >
                 {CATEGORY_OPTIONS.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.label}
+                    {t(c.label)}
                   </option>
                 ))}
               </select>
@@ -232,8 +237,8 @@ export default function ExerciseLibraryPage() {
         {/* Results Count & Current Active Filters Summary */}
         <div className="flex items-center justify-between text-xs text-[var(--mu)] pt-1">
           <span>
-            Showing <strong className="text-[var(--tx)]">{paginatedExercises.length}</strong> of{" "}
-            <strong className="text-[var(--tx)]">{filteredExercises.length}</strong> exercises
+            {t("Showing") + " "} <strong className="text-[var(--tx)]">{paginatedExercises.length}</strong> {" " + t("of")}{" "}
+            <strong className="text-[var(--tx)]">{filteredExercises.length}</strong> {" " + t("exercises") + " "}
           </span>
           {(search || selectedMuscle !== "all" || selectedEquipment !== "all" || selectedCategory !== "all" || homeOnly) && (
             <button
@@ -248,7 +253,7 @@ export default function ExerciseLibraryPage() {
               }}
               className="text-[var(--prx)] hover:underline font-medium"
             >
-              Reset all filters
+              {t("Reset all filters")}
             </button>
           )}
         </div>
@@ -257,29 +262,30 @@ export default function ExerciseLibraryPage() {
         {paginatedExercises.length === 0 ? (
           <div className="p-12 text-center rounded-3xl bg-[var(--card)] border border-[var(--bd)] space-y-3">
             <Dumbbell size={36} className="mx-auto text-[var(--mu)] opacity-40" />
-            <h3 className="text-base font-bold text-[var(--tx)]">No exercises match your filters</h3>
+            <h3 className="text-base font-bold text-[var(--tx)]">{t("No exercises match your filters")}</h3>
             <p className="text-xs text-[var(--mu)] max-w-sm mx-auto">
-              Try clearing the search query or selecting a broader muscle group or equipment category.
+              {t("Try clearing the search query or selecting a broader muscle group or equipment category.")}
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
             {paginatedExercises.map((ex) => {
               const displayImage = ex.startImage || ex.mainImage || ex.peakImage;
               const hasTwoImages = Boolean(ex.startImage && ex.peakImage);
 
               return (
-                <div
+                <button
                   key={ex.id}
+                  type="button"
                   onClick={() => openExerciseDetail(ex)}
-                  className="group cursor-pointer rounded-2xl bg-[var(--card)] border border-[var(--bd)] overflow-hidden shadow-sm hover:shadow-md hover:border-[var(--pr)]/50 transition-all flex flex-col justify-between"
+                  className="group cursor-pointer rounded-2xl bg-[var(--card)] border border-[var(--bd)] overflow-hidden shadow-sm hover:shadow-md hover:border-[var(--pr)]/50 transition-all flex items-stretch text-left sm:flex-col"
                 >
                   {/* Card Image Thumbnail */}
-                  <div className="relative w-full aspect-square bg-[#D8F1FD] flex items-center justify-center overflow-hidden border-b border-[var(--bd)]">
+                  <div className="relative w-24 shrink-0 self-stretch bg-[#D8F1FD] sm:aspect-square sm:w-full flex items-center justify-center overflow-hidden border-b border-[var(--bd)]">
                     {displayImage ? (
                       <img
                         src={displayImage}
-                        alt={ex.name}
+                        alt={translateExercise(ex.name)}
                         loading="lazy"
                         className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300"
                       />
@@ -289,14 +295,14 @@ export default function ExerciseLibraryPage() {
 
                     {/* Image count pill */}
                     {hasTwoImages && (
-                      <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/70 backdrop-blur-md text-[10px] font-mono text-white/90">
-                        2 frames
+                      <span className="absolute bottom-2 right-2 hidden sm:block px-2 py-0.5 rounded-md bg-black/70 backdrop-blur-md text-[10px] font-mono text-white/90">
+                        {t("2 frames")}
                       </span>
                     )}
 
                     {/* Difficulty Badge */}
                     <span
-                      className={`absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${
+                      className={`absolute top-2 left-2 hidden sm:block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${
                         ex.difficulty === "beginner"
                           ? "bg-[#008361]/80 text-white"
                           : ex.difficulty === "intermediate"
@@ -309,26 +315,26 @@ export default function ExerciseLibraryPage() {
                   </div>
 
                   {/* Card Content */}
-                  <div className="p-4 space-y-2 flex-1 flex flex-col justify-between">
+                  <div className="min-w-0 flex-1 space-y-2 p-3 sm:p-4">
                     <div>
-                      <h3 className="font-bold text-sm tracking-tight text-[var(--tx)] group-hover:text-[var(--prx)] transition-colors line-clamp-1">
-                        {ex.name}
+                      <h3 className="font-bold text-sm tracking-tight text-[var(--tx)] group-hover:text-[var(--prx)] transition-colors line-clamp-2">
+                        {translateExercise(ex.name)}
                       </h3>
                       <p className="text-xs text-[var(--mu)] mt-0.5 line-clamp-2">
-                        {ex.description || "Clinically vetted RepDB movement instruction."}
+                        {translateExercise(ex.description) || t("Clinically vetted RepDB movement instruction.")}
                       </p>
                     </div>
 
-                    <div className="pt-2 border-t border-[var(--bd)] flex items-center justify-between text-[11px]">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
                       <span className="font-medium px-2 py-0.5 rounded-full bg-[var(--prt)] text-[var(--prx)] capitalize">
                         {ex.primaryMuscles.join(", ")}
                       </span>
                       <span className="text-[var(--mu)] capitalize font-mono text-[10px]">
-                        {ex.rawEquipment || "Bodyweight"}
+                        {ex.rawEquipment || t("Bodyweight")}
                       </span>
                     </div>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
@@ -350,7 +356,7 @@ export default function ExerciseLibraryPage() {
             </button>
 
             <span className="text-xs font-semibold px-4 text-[var(--mu)]">
-              Page <strong className="text-[var(--tx)]">{page}</strong> of{" "}
+              {t("Page") + " "} <strong className="text-[var(--tx)]">{page}</strong> {" " + t("of")}{" "}
               <strong className="text-[var(--tx)]">{totalPages}</strong>
             </span>
 
@@ -371,9 +377,9 @@ export default function ExerciseLibraryPage() {
         {/* Footer Legal & RepDB Attribution Card */}
         <div className="p-4 rounded-2xl bg-[var(--card)] border border-[var(--bd)] text-xs text-[var(--mu)] flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
           <div>
-            <span className="font-semibold text-[var(--tx)]">RepDB Dataset Integration</span>
+            <span className="font-semibold text-[var(--tx)]">{t("RepDB Dataset Integration")}</span>
             <p className="mt-0.5">
-              Exercise illustrations, instructions, and mechanical classifications provided under the RepDB Free Tier license.
+              {t("Exercise illustrations, instructions, and mechanical classifications provided under the RepDB Free Tier license.")}
             </p>
           </div>
           <a
@@ -382,7 +388,7 @@ export default function ExerciseLibraryPage() {
             rel="noreferrer"
             className="px-3 py-1.5 rounded-lg bg-[var(--pr)] text-white font-medium hover:opacity-90 inline-flex items-center gap-1.5 shrink-0"
           >
-            Visit RepDB.co
+            {t("Visit RepDB.co")}
             <ExternalLink size={13} />
           </a>
         </div>
@@ -400,7 +406,7 @@ export default function ExerciseLibraryPage() {
               <div className="pr-4">
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--prx)]">
-                    {activeExercise.category || "Strength"}
+                    {activeExercise.category || t("Strength")}
                   </span>
                   <span
                     className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
@@ -415,7 +421,7 @@ export default function ExerciseLibraryPage() {
                   </span>
                 </div>
                 <h2 className="text-xl font-bold tracking-tight mt-1 text-[var(--tx)]">
-                  {activeExercise.name}
+                  {translateExercise(activeExercise.name)}
                 </h2>
               </div>
 
@@ -444,7 +450,7 @@ export default function ExerciseLibraryPage() {
                           : "bg-[var(--bg)] text-[var(--mu)] border border-[var(--bd)]"
                       }`}
                     >
-                      1. Start Position
+                      {t("1. Start Position")}
                     </button>
                     <button
                       type="button"
@@ -455,7 +461,7 @@ export default function ExerciseLibraryPage() {
                           : "bg-[var(--bg)] text-[var(--mu)] border border-[var(--bd)]"
                       }`}
                     >
-                      2. Peak Contraction
+                      {t("2. Peak Contraction")}
                     </button>
                   </div>
                 )}
@@ -465,21 +471,21 @@ export default function ExerciseLibraryPage() {
                   {activeImageTab === "start" && activeExercise.startImage && (
                     <img
                       src={activeExercise.startImage}
-                      alt={`${activeExercise.name} - Start Position`}
+                      alt={t("{0} - Start Position", activeExercise.name)}
                       className="object-contain w-full h-full"
                     />
                   )}
                   {activeImageTab === "peak" && activeExercise.peakImage && (
                     <img
                       src={activeExercise.peakImage}
-                      alt={`${activeExercise.name} - Peak Contraction`}
+                      alt={t("{0} - Peak Contraction", activeExercise.name)}
                       className="object-contain w-full h-full"
                     />
                   )}
                   {activeImageTab === "main" && activeExercise.mainImage && (
                     <img
                       src={activeExercise.mainImage}
-                      alt={activeExercise.name}
+                      alt={translateExercise(activeExercise.name)}
                       className="object-contain w-full h-full"
                     />
                   )}
@@ -487,14 +493,14 @@ export default function ExerciseLibraryPage() {
 
                 {/* Attribution link below image */}
                 <div className="flex items-center justify-between text-[11px] text-[var(--mu)] px-1">
-                  <span>RepDB Verified WebP Illustration</span>
+                  <span>{t("RepDB Verified WebP Illustration")}</span>
                   <a
                     href="https://repdb.co"
                     target="_blank"
                     rel="noreferrer"
                     className="text-[var(--prx)] hover:underline inline-flex items-center gap-1"
                   >
-                    RepDB (repdb.co)
+                    {t("RepDB (repdb.co)")}
                     <ExternalLink size={10} />
                   </a>
                 </div>
@@ -503,30 +509,30 @@ export default function ExerciseLibraryPage() {
               {/* Badges / Specs Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <div className="p-3 rounded-xl bg-[var(--bg)] border border-[var(--bd)]">
-                  <div className="text-[10px] uppercase font-bold text-[var(--mu)]">Primary Muscle</div>
+                  <div className="text-[10px] uppercase font-bold text-[var(--mu)]">{t("Primary Muscle")}</div>
                   <div className="text-xs font-bold text-[var(--tx)] mt-0.5 capitalize">
                     {activeExercise.primaryMuscles.join(", ")}
                   </div>
                 </div>
 
                 <div className="p-3 rounded-xl bg-[var(--bg)] border border-[var(--bd)]">
-                  <div className="text-[10px] uppercase font-bold text-[var(--mu)]">Equipment</div>
+                  <div className="text-[10px] uppercase font-bold text-[var(--mu)]">{t("Equipment")}</div>
                   <div className="text-xs font-bold text-[var(--tx)] mt-0.5 capitalize">
-                    {activeExercise.rawEquipment || "Bodyweight"}
+                    {activeExercise.rawEquipment || t("Bodyweight")}
                   </div>
                 </div>
 
                 <div className="p-3 rounded-xl bg-[var(--bg)] border border-[var(--bd)]">
-                  <div className="text-[10px] uppercase font-bold text-[var(--mu)]">Mechanics</div>
+                  <div className="text-[10px] uppercase font-bold text-[var(--mu)]">{t("Mechanics")}</div>
                   <div className="text-xs font-bold text-[var(--tx)] mt-0.5 capitalize">
-                    {activeExercise.mechanic || "Compound"}
+                    {activeExercise.mechanic || t("Compound")}
                   </div>
                 </div>
 
                 <div className="p-3 rounded-xl bg-[var(--bg)] border border-[var(--bd)]">
-                  <div className="text-[10px] uppercase font-bold text-[var(--mu)]">Force Type</div>
+                  <div className="text-[10px] uppercase font-bold text-[var(--mu)]">{t("Force Type")}</div>
                   <div className="text-xs font-bold text-[var(--tx)] mt-0.5 capitalize">
-                    {activeExercise.forceType || "Push"}
+                    {activeExercise.forceType || t("Push")}
                   </div>
                 </div>
               </div>
@@ -534,9 +540,9 @@ export default function ExerciseLibraryPage() {
               {/* Description */}
               {activeExercise.description && (
                 <div className="space-y-1">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--mu)]">Overview</h4>
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--mu)]">{t("Overview")}</h4>
                   <p className="text-sm text-[var(--tx)] leading-relaxed">
-                    {activeExercise.description}
+                    {translateExercise(activeExercise.description)}
                   </p>
                 </div>
               )}
@@ -545,7 +551,7 @@ export default function ExerciseLibraryPage() {
               {activeExercise.instructions && activeExercise.instructions.length > 0 && (
                 <div className="space-y-2">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--mu)]">
-                    Step-by-Step Execution
+                    {t("Step-by-Step Execution")}
                   </h4>
                   <ol className="space-y-2 text-sm text-[var(--tx)]">
                     {activeExercise.instructions.map((step, idx) => (
@@ -553,7 +559,7 @@ export default function ExerciseLibraryPage() {
                         <span className="w-5 h-5 rounded-full bg-[var(--prt)] text-[var(--prx)] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                           {idx + 1}
                         </span>
-                        <span className="leading-relaxed">{step}</span>
+                        <span className="leading-relaxed">{translateExercise(step)}</span>
                       </li>
                     ))}
                   </ol>
@@ -565,13 +571,13 @@ export default function ExerciseLibraryPage() {
                 <div className="p-4 rounded-2xl bg-[var(--bg)] border border-[var(--bd)] space-y-2">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--prx)]">
                     <Sparkles size={14} />
-                    <span>Coach Technique Tips</span>
+                    <span>{t("Coach Technique Tips")}</span>
                   </div>
                   <ul className="space-y-1.5 text-xs text-[var(--tx)]">
                     {activeExercise.tips.map((tip, idx) => (
                       <li key={idx} className="flex items-start gap-2">
                         <span className="text-[var(--prx)]">•</span>
-                        <span>{tip}</span>
+                        <span>{translateExercise(tip)}</span>
                       </li>
                     ))}
                   </ul>
@@ -583,7 +589,7 @@ export default function ExerciseLibraryPage() {
                 <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-300 space-y-1">
                   <div className="font-bold flex items-center gap-1.5">
                     <Info size={14} />
-                    <span>Safety Note</span>
+                    <span>{t("Safety Note")}</span>
                   </div>
                   <p>{activeExercise.safetyNotes}</p>
                 </div>
@@ -597,7 +603,7 @@ export default function ExerciseLibraryPage() {
                 onClick={() => setActiveExercise(null)}
                 className="px-4 py-2.5 rounded-xl border border-[var(--bd)] text-xs font-bold text-[var(--mu)] hover:text-[var(--tx)]"
               >
-                Close
+                {t("Close")}
               </button>
 
               <button
@@ -608,7 +614,7 @@ export default function ExerciseLibraryPage() {
                 className="px-5 py-2.5 rounded-xl bg-[var(--pr)] text-white text-xs font-bold hover:opacity-90 transition-opacity flex items-center gap-1.5 shadow-sm"
               >
                 <CheckCircle2 size={15} />
-                <span>Add to My Routine</span>
+                <span>{t("Add to My Routine")}</span>
               </button>
             </div>
           </div>

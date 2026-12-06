@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { BrandMark } from "@/components/brand/BrandMark";
 import React, { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -29,6 +30,7 @@ interface SessionData {
 }
 
 function SandboxCheckoutContent() {
+  const { t } = useLanguage();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -162,13 +164,13 @@ function SandboxCheckoutContent() {
       <div className="min-h-screen bg-sr-canvas text-sr-ink flex items-center justify-center p-6">
         <div className="max-w-md w-full p-6 rounded-2xl bg-[#2b2b2b] border border-[#FF5C5C]/40 text-center space-y-4">
           <Lock size={32} className="text-[#FF5C5C] mx-auto" />
-          <h1 className="text-xl font-bold">Sandbox Access Restricted</h1>
+          <h1 className="text-xl font-bold">{t("Sandbox Access Restricted")}</h1>
           <p className="text-xs text-sr-muted leading-relaxed">{accessError}</p>
           <Link
             href="/membership"
             className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-sr-brand text-white text-xs font-bold"
           >
-            Return to Membership
+            {t("Return to Membership")}
           </Link>
         </div>
       </div>
@@ -183,11 +185,11 @@ function SandboxCheckoutContent() {
           className="inline-flex items-center gap-1 text-sm font-medium text-sr-accent active:opacity-70"
         >
           <ChevronLeft size={20} />
-          <span>Back</span>
+          <span>{t("Back")}</span>
         </Link>
         <span className="text-[11px] font-mono tracking-widest uppercase text-[#FFB020] flex items-center gap-1.5 font-bold">
           <AlertTriangle size={13} />
-          SANDBOX TEST GATEWAY
+          {t("SANDBOX TEST GATEWAY")}
         </span>
         <BrandMark size={32} />
       </header>
@@ -196,22 +198,22 @@ function SandboxCheckoutContent() {
         <div className="text-center space-y-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFB020]/15 text-[#FFB020] border border-[#FFB020]/30 text-xs font-semibold">
             <Sparkles size={14} />
-            <span>Isolated Preview Sandbox — Zero Real Charges</span>
+            <span>{t("Isolated Preview Sandbox — Zero Real Charges")}</span>
           </div>
           <h1 className="text-2xl md:text-3xl font-extrabold text-sr-ink tracking-tight">
-            {actionMode === "manage" ? "Manage Sandbox Membership" : "Checkout Simulation"}
+            {actionMode === "manage" ? t("Manage Sandbox Membership") : t("Checkout Simulation")}
           </h1>
         </div>
 
         <div className="ios-inset-group">
           <div className="ios-inset-row">
-            <span className="text-xs text-sr-muted">Selected Plan</span>
+            <span className="text-xs text-sr-muted">{t("Selected Plan")}</span>
             <span className="text-xs font-semibold text-sr-ink">
               {getPlanTitle(session?.tierMonths || manageTier)}
             </span>
           </div>
           <div className="ios-inset-row">
-            <span className="text-xs text-sr-muted">Verified Athlete</span>
+            <span className="text-xs text-sr-muted">{t("Verified Athlete")}</span>
             <span className="text-xs font-mono text-sr-accent">
               {session?.userEmail || manageEmail}
             </span>
@@ -219,14 +221,14 @@ function SandboxCheckoutContent() {
           {session && (
             <>
               <div className="ios-inset-row">
-                <span className="text-xs text-sr-muted">Simulated Total</span>
+                <span className="text-xs text-sr-muted">{t("Simulated Total")}</span>
                 <span className="text-sm font-bold text-sr-accent">
-                  {session.currency === "EUR" ? "€" : session.currency === "CHF" ? "CHF " : "$"}
+                  {session.currency === "EUR" ? "€" : session.currency === "CHF" ? t("CHF") : "$"}
                   {session.amount}
                 </span>
               </div>
               <div className="ios-inset-row">
-                <span className="text-xs text-sr-muted">Session Status</span>
+                <span className="text-xs text-sr-muted">{t("Session Status")}</span>
                 <span className="text-xs font-mono uppercase text-sr-ink">{session.status}</span>
               </div>
             </>
@@ -250,7 +252,7 @@ function SandboxCheckoutContent() {
                 className="w-full h-13 py-3 rounded-2xl bg-gradient-to-r from-sr-accent to-[#1FB3A6] text-sr-canvas font-bold text-sm flex items-center justify-center gap-2 hover:opacity-95 transition-all shadow-lg shadow-sr-accent/20 active:scale-[0.99] disabled:opacity-50"
               >
                 {loadingAction === "complete" ? <Loader2 size={18} className="animate-spin" /> : <CheckCircle2 size={18} />}
-                <span>Simulate Successful Payment (Unlock PRO)</span>
+                <span>{t("Simulate Successful Payment (Unlock PRO)")}</span>
               </button>
 
               <button
@@ -260,7 +262,7 @@ function SandboxCheckoutContent() {
                 className="w-full h-12 py-2.5 rounded-2xl bg-sr-panel border border-sr-line text-sr-muted font-semibold text-xs flex items-center justify-center gap-2 hover:bg-[#163844] hover:text-sr-ink transition-all active:scale-[0.99] disabled:opacity-50"
               >
                 <XCircle size={16} />
-                <span>Simulate Declined / Cancelled Payment</span>
+                <span>{t("Simulate Declined / Cancelled Payment")}</span>
               </button>
             </>
           )}
@@ -272,18 +274,18 @@ function SandboxCheckoutContent() {
             className="w-full h-12 py-2.5 rounded-2xl bg-transparent border border-[#FF5C5C]/30 text-[#FF5C5C] font-semibold text-xs flex items-center justify-center gap-2 hover:bg-[#FF5C5C]/10 transition-all active:scale-[0.99] disabled:opacity-50"
           >
             <RotateCcw size={15} />
-            <span>Simulate Cancellation / 30-Day Refund (Revert to Free)</span>
+            <span>{t("Simulate Cancellation / 30-Day Refund (Revert to Free)")}</span>
           </button>
         </div>
 
         <div className="p-3 rounded-xl bg-[#222222] border border-sr-line/50 text-[11px] text-sr-muted flex items-center gap-2">
           <ShieldCheck size={16} className="text-sr-accent shrink-0" />
-          <span>Server-verified HMAC signature &amp; idempotency active. Production users cannot access sandbox mode.</span>
+          <span>{t("Server-verified HMAC signature & idempotency active. Production users cannot access sandbox mode.")}</span>
         </div>
       </main>
 
       <footer className="pb-safe max-w-xl mx-auto w-full text-center pt-4 border-t border-sr-line/40 text-[11px] text-sr-muted">
-        Shape Radar Quality Assurance Sandbox &copy; {new Date().getFullYear()}
+        {t("Shape Radar Quality Assurance Sandbox &copy;") + " "} {new Date().getFullYear()}
       </footer>
     </div>
   );

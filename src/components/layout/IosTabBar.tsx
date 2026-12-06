@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { BrandMark } from "@/components/brand/BrandMark";
 import React from "react";
 import Link from "next/link";
@@ -19,73 +20,71 @@ import { useAuth } from "@/lib/auth/authContext";
 import { MemberAvatar, getMemberFirstName } from "@/components/navigation/MemberAvatar";
 
 export const IosTabBar: React.FC = () => {
+  const { t } = useLanguage();
   const pathname = usePathname();
   const { user } = useAuth();
-  const isDashboard = pathname === "/app/today";
+  const isWorkout = pathname.startsWith("/app/workout/");
 
   const tabs = [
     { name: "Today", href: "/app/today", icon: Dumbbell },
     { name: "Plan", href: "/app/plan", icon: CalendarDays },
-    { name: "Library", href: "/app/exercises", icon: BookOpen },
+    { name: "Exercises", href: "/app/exercises", icon: BookOpen },
     { name: "Progress", href: "/app/progress", icon: LineChart },
     { name: "Nutrition", href: "/app/nutrition", icon: Apple },
     { name: "Profile", href: "/app/profile", icon: User }
   ];
 
+  const mobileTabs = tabs.filter(({ name }) => name !== "Progress");
+  const activeMobileIndex = mobileTabs.findIndex(({ href }) =>
+    pathname === href || pathname.startsWith(href + "/")
+  );
+
+  const ActiveIcon = mobileTabs[activeMobileIndex]?.icon;
+
   const firstName = user ? getMemberFirstName(user.fullName, user.email) : "";
 
   return (
     <>
-      {/* MOBILE BOTTOM TAB BAR (Fixed directly to bottom of viewport) */}
-      {!isDashboard && (
+      {!isWorkout && (
         <nav
-          aria-label="Mobile Navigation"
-          className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-sr-canvas/95 backdrop-blur-2xl border-t border-sr-line/50 pb-[max(env(safe-area-inset-bottom,0px),6px)] pt-1 shadow-[0_-8px_24px_rgba(0,0,0,0.6)]"
+          aria-label={t("Mobile Navigation")}
+          className="member-tab-bar lg:hidden"
+          data-has-active={activeMobileIndex >= 0}
+          style={{ "--member-tab-center": `${(activeMobileIndex + 0.5) * 100 / mobileTabs.length}%` } as React.CSSProperties}
         >
-          <div className="h-[50px] flex items-center justify-around px-2 max-w-md mx-auto">
-            {tabs.map((tab) => {
-              const isActive = pathname.startsWith(tab.href);
-              const Icon = tab.icon;
-
-              return (
-                <Link
-                  key={tab.name}
-                  href={tab.href}
-                  aria-current={isActive ? "page" : undefined}
-                  className={`min-w-0 min-h-11 flex-1 flex flex-col items-center justify-center rounded-lg py-1 transition-colors select-none ${
-                    isActive ? "bg-sr-raised text-sr-accent" : "text-[#8E8E93] hover:text-white"
-                  }`}
-                >
-                  <Icon
-                    size={22}
-                    className={`transition-transform duration-200 ${
-                      isActive ? "scale-110 stroke-[2.5]" : "stroke-[1.8]"
-                    }`}
-                  />
-                  <span
-                    className={`text-[11px] mt-0.5 tracking-tight ${
-                      isActive ? "font-semibold" : "font-normal"
-                    }`}
-                  >
-                    {tab.name}
-                  </span>
-                </Link>
-              );
-            })}
+          <div className="member-tab-bar-surface" aria-hidden="true" />
+          <div className="member-tab-indicator" aria-hidden="true">
+            {ActiveIcon && <ActiveIcon size={21} />}
           </div>
+          {mobileTabs.map((tab, index) => {
+            const isActive = index === activeMobileIndex;
+            const Icon = tab.icon;
+
+            return (
+              <Link
+                key={tab.name}
+                href={tab.href}
+                aria-current={isActive ? "page" : undefined}
+                className="member-tab"
+              >
+                <span className="member-tab-icon" aria-hidden="true"><Icon size={21} /></span>
+                <span className="member-tab-label">{t(tab.name)}</span>
+              </Link>
+            );
+          })}
         </nav>
       )}
 
       {/* DESKTOP SIDEBAR (Large Screens) */}
-      <aside className="hidden lg:flex flex-col w-64 bg-[#0A0A0A] backdrop-blur-xl border-r border-[#1F1F1F] p-6 min-h-screen shrink-0">
+      <aside className="hidden lg:flex flex-col w-64 bg-sr-panel border-r border-sr-line p-6 min-h-screen shrink-0">
         <div className="flex items-center gap-2.5 mb-6">
           <BrandMark decorative />
           <div>
-            <div className="text-sm font-bold tracking-tight text-white">
-              SHAPE RADAR
+            <div className="text-sm font-bold tracking-tight text-sr-ink">
+              {t("SHAPE RADAR")}
             </div>
             <div className="text-[10px] font-mono text-sr-accent tracking-widest uppercase">
-              Member Platform
+              {t("Member Platform")}
             </div>
           </div>
         </div>
@@ -105,10 +104,10 @@ export const IosTabBar: React.FC = () => {
             />
             <div className="min-w-0 flex-1">
               <div className="text-xs font-bold text-sr-ink truncate">
-                Welcome back, {firstName}
+                {t("Welcome back,") + " "} {firstName}
               </div>
               <div className="text-[10px] font-mono text-sr-accent truncate">
-                {user.membershipStatus === "active" ? "Active Member" : "Free Member"}
+                {user.membershipStatus === "active" ? t("Active Member") : t("Free Member")}
               </div>
             </div>
           </Link>
@@ -130,12 +129,12 @@ export const IosTabBar: React.FC = () => {
                 }`}
               >
                 <Icon size={18} className={isActive ? "bg-sr-raised text-sr-accent" : ""} />
-                <span>{tab.name}</span>
+                <span>{t(tab.name)}</span>
               </Link>
             );
           })}
 
-          <div className="pt-3 mt-3 border-t border-[#1F1F1F] space-y-1.5">
+          <div className="pt-3 mt-3 border-t border-sr-line space-y-1.5">
             <Link
               href="/app/referrals"
               className={`flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all ${
@@ -145,7 +144,7 @@ export const IosTabBar: React.FC = () => {
               }`}
             >
               <Gift size={18} />
-              <span>Invite Friends</span>
+              <span>{t("Invite Friends")}</span>
             </Link>
 
             <Link
@@ -157,7 +156,19 @@ export const IosTabBar: React.FC = () => {
               }`}
             >
               <Bell size={18} />
-              <span>Notifications</span>
+              <span>{t("Notifications")}</span>
+            </Link>
+
+            <Link
+              href="/app/billing"
+              className={`flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all ${
+                pathname.startsWith("/app/billing")
+                  ? "bg-sr-raised text-sr-accent border border-sr-accent/30 font-semibold"
+                  : "text-sr-muted hover:text-sr-ink hover:bg-sr-raised/50"
+              }`}
+            >
+              <CalendarDays size={18} />
+              <span>{t("Billing & Plans")}</span>
             </Link>
 
             {(user?.role === "admin" || user?.role === "coach") && (
@@ -170,7 +181,21 @@ export const IosTabBar: React.FC = () => {
                 }`}
               >
                 <ShieldAlert size={18} />
-                <span>Coach &amp; Admin</span>
+                <span>{t("Coach & Admin")}</span>
+              </Link>
+            )}
+
+            {user?.role === "admin" && (
+              <Link
+                href="/app/admin/payments"
+                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all ${
+                  pathname.startsWith("/app/admin/payments")
+                    ? "bg-sr-brand/20 text-sr-accent border border-sr-brand/40 font-semibold"
+                    : "text-sr-muted hover:text-sr-ink hover:bg-sr-raised/50"
+                }`}
+              >
+                <ShieldAlert size={18} />
+                <span>{t("Payment Ops")}</span>
               </Link>
             )}
           </div>
@@ -178,13 +203,13 @@ export const IosTabBar: React.FC = () => {
 
         <div className="pt-4 border-t border-sr-line/40">
           <div className="p-3 rounded-2xl bg-sr-raised border border-sr-line/50">
-            <div className="text-[10px] font-mono uppercase text-sr-muted">Membership</div>
+            <div className="text-[10px] font-mono uppercase text-sr-muted">{t("Membership")}</div>
             <Link
               href="/membership"
               className="text-xs font-semibold text-[#28DA8B] mt-0.5 flex items-center gap-1.5 hover:underline"
             >
               <span className="w-2 h-2 rounded-full bg-[#28DA8B] animate-pulse" />
-              {user?.membershipStatus === "active" ? "Active Membership" : "View Membership Plans"}
+              {user?.membershipStatus === "active" ? t("Active Membership") : t("View Membership Plans")}
             </Link>
           </div>
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -21,6 +22,7 @@ import { MuscleGroup } from "@/lib/engine/types";
 import { loadAssessmentProgress, saveAssessmentProgress } from "@/lib/assessment/storage";
 
 export default function ProfileChecklistPage() {
+  const { t } = useLanguage();
   const router = useRouter();
 
   const [step, setStep] = useState(1);
@@ -121,15 +123,15 @@ export default function ProfileChecklistPage() {
           className="inline-flex items-center gap-1 text-sm font-medium text-sr-accent active:opacity-70"
         >
           <ChevronLeft size={20} />
-          <span>{step === 1 ? "Dashboard" : "Back"}</span>
+          <span>{step === 1 ? t("Dashboard") : t("Back")}</span>
         </button>
 
         <div className="text-center">
           <span className="text-[10px] font-mono tracking-widest uppercase text-sr-muted">
-            STAGE B FINE-TUNING
+            {t("STAGE B FINE-TUNING")}
           </span>
           <div className="text-xs font-bold text-sr-ink">
-            Checklist Item {step} of {totalChecklistSteps}
+            {t("Checklist Item") + " "} {step} {" " + t("of") + " "} {totalChecklistSteps}
           </div>
         </div>
 
@@ -138,7 +140,7 @@ export default function ProfileChecklistPage() {
           onClick={next}
           className="text-xs text-sr-accent font-semibold"
         >
-          {step === totalChecklistSteps ? "Finish" : "Skip"}
+          {step === totalChecklistSteps ? t("Finish") : t("Skip")}
         </button>
       </header>
 
@@ -149,13 +151,13 @@ export default function ProfileChecklistPage() {
           {step === 1 && (
             <div>
               <span className="text-xs font-mono uppercase text-sr-accent">
-                Checklist 1/8 · Target Areas
+                {t("Checklist 1/8 · Target Areas")}
               </span>
               <h2 className="text-2xl font-bold text-sr-ink mt-1">
-                Which muscles do you want to prioritize?
+                {t("Which muscles do you want to prioritize?")}
               </h2>
               <p className="text-xs text-sr-muted mt-1.5 leading-relaxed">
-                Highlights your target areas on the anatomical body diagram. Full Body distributes volume evenly.
+                {t("Highlights your target areas on the anatomical body diagram. Full Body distributes volume evenly.")}
               </p>
 
               <div className="mt-5 flex flex-col sm:flex-row items-center gap-6">
@@ -180,7 +182,7 @@ export default function ProfileChecklistPage() {
                             : "bg-sr-canvas/60 border-sr-line/60 text-sr-muted hover:bg-sr-panel"
                         }`}
                       >
-                        <span>{item.label}</span>
+                        <span>{t(item.label)}</span>
                         {isSelected && <CheckCircle2 size={14} className="text-sr-accent" />}
                       </div>
                     );
@@ -198,20 +200,20 @@ export default function ProfileChecklistPage() {
           {step === 2 && (
             <div>
               <span className="text-xs font-mono uppercase text-sr-accent">
-                Checklist 2/8 · Biometrics
+                {t("Checklist 2/8 · Biometrics")}
               </span>
               <h2 className="text-2xl font-bold text-sr-ink mt-1">
-                Height &amp; Current Weight
+                {t("Height & Current Weight")}
               </h2>
               <p className="text-xs text-sr-muted mt-1.5 leading-relaxed">
-                Normalises automatically between metric (cm/kg) and imperial (ft-in/lb).
+                {t("Normalises automatically between metric (cm/kg) and imperial (ft-in/lb).")}
               </p>
 
               <div className="mt-6 space-y-6">
                 {/* Height Selector */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-mono uppercase text-sr-muted">Height</span>
+                    <span className="text-xs font-mono uppercase text-sr-muted">{t("Height")}</span>
                     <div className="inline-flex p-0.5 rounded-lg bg-sr-canvas border border-sr-line">
                       <button
                         type="button"
@@ -220,7 +222,7 @@ export default function ProfileChecklistPage() {
                           heightUnit === "cm" ? "bg-sr-brand text-white font-bold" : "text-sr-muted"
                         }`}
                       >
-                        cm
+                        {t("cm")}
                       </button>
                       <button
                         type="button"
@@ -229,7 +231,7 @@ export default function ProfileChecklistPage() {
                           heightUnit === "ft" ? "bg-sr-brand text-white font-bold" : "text-sr-muted"
                         }`}
                       >
-                        ft/in
+                        {t("ft/in")}
                       </button>
                     </div>
                   </div>
@@ -245,7 +247,7 @@ export default function ProfileChecklistPage() {
                         className="flex-1 accent-sr-accent"
                       />
                       <span className="w-16 text-right font-bold num-mono text-lg text-sr-accent">
-                        {heightCm} cm
+                        {heightCm} {" " + t("cm")}
                       </span>
                     </div>
                   ) : (
@@ -257,7 +259,7 @@ export default function ProfileChecklistPage() {
                       >
                         {[4, 5, 6, 7].map((f) => (
                           <option key={f} value={f}>
-                            {f} feet
+                            {f} {" " + t("feet")}
                           </option>
                         ))}
                       </select>
@@ -268,7 +270,7 @@ export default function ProfileChecklistPage() {
                       >
                         {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((inch) => (
                           <option key={inch} value={inch}>
-                            {inch} inches
+                            {inch} {" " + t("inches")}
                           </option>
                         ))}
                       </select>
@@ -279,7 +281,7 @@ export default function ProfileChecklistPage() {
                 {/* Weight Selector */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-mono uppercase text-sr-muted">Current Weight</span>
+                    <span className="text-xs font-mono uppercase text-sr-muted">{t("Current Weight")}</span>
                     <div className="inline-flex p-0.5 rounded-lg bg-sr-canvas border border-sr-line">
                       <button
                         type="button"
@@ -288,7 +290,7 @@ export default function ProfileChecklistPage() {
                           weightUnit === "kg" ? "bg-sr-brand text-white font-bold" : "text-sr-muted"
                         }`}
                       >
-                        kg
+                        {t("kg")}
                       </button>
                       <button
                         type="button"
@@ -297,7 +299,7 @@ export default function ProfileChecklistPage() {
                           weightUnit === "lb" ? "bg-sr-brand text-white font-bold" : "text-sr-muted"
                         }`}
                       >
-                        lb
+                        {t("lb")}
                       </button>
                     </div>
                   </div>
@@ -324,18 +326,18 @@ export default function ProfileChecklistPage() {
           {step === 3 && (
             <div>
               <span className="text-xs font-mono uppercase text-sr-accent">
-                Checklist 3/8 · Target (Optional)
+                {t("Checklist 3/8 · Target (Optional)")}
               </span>
               <h2 className="text-2xl font-bold text-sr-ink mt-1">
-                Do you have a target weight goal?
+                {t("Do you have a target weight goal?")}
               </h2>
               <p className="text-xs text-sr-muted mt-1.5 leading-relaxed">
-                Completely optional and skippable. Used to calculate long-term progressive milestone checkpoints.
+                {t("Completely optional and skippable. Used to calculate long-term progressive milestone checkpoints.")}
               </p>
 
               <div className="mt-8 flex flex-col items-center">
                 <div className="text-5xl font-bold num-mono text-sr-accent">
-                  {targetWeightKg} <span className="text-sm text-sr-muted">kg</span>
+                  {targetWeightKg} <span className="text-sm text-sr-muted">{t("kg")}</span>
                 </div>
                 <div className="flex items-center gap-3 mt-6">
                   <button
@@ -370,15 +372,15 @@ export default function ProfileChecklistPage() {
             <div>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-mono uppercase text-sr-accent">
-                  Checklist 4/8 · Optional Framework
+                  {t("Checklist 4/8 · Optional Framework")}
                 </span>
-                <span className="text-[10px] text-sr-muted font-mono">Skippable</span>
+                <span className="text-[10px] text-sr-muted font-mono">{t("Skippable")}</span>
               </div>
               <h2 className="text-2xl font-bold text-sr-ink mt-1">
-                Body Shape Frame
+                {t("Body Shape Frame")}
               </h2>
               <p className="text-xs text-sr-muted mt-1.5 leading-relaxed">
-                Simple abstract silhouettes. Not a clinical diagnosis and not used for medical conclusions.
+                {t("Simple abstract silhouettes. Not a clinical diagnosis and not used for medical conclusions.")}
               </p>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-5">
@@ -400,8 +402,8 @@ export default function ProfileChecklistPage() {
                           : "bg-sr-canvas/60 border-sr-line/60 hover:bg-sr-panel"
                       }`}
                     >
-                      <div className="text-xs font-bold text-sr-ink">{item.label}</div>
-                      <div className="text-[10px] text-sr-muted mt-1">{item.desc}</div>
+                      <div className="text-xs font-bold text-sr-ink">{t(item.label)}</div>
+                      <div className="text-[10px] text-sr-muted mt-1">{t(item.desc)}</div>
                     </div>
                   );
                 })}
@@ -413,13 +415,13 @@ export default function ProfileChecklistPage() {
           {step === 5 && (
             <div>
               <span className="text-xs font-mono uppercase text-sr-accent">
-                Checklist 5/8 · NEAT &amp; Activity
+                {t("Checklist 5/8 · NEAT & Activity")}
               </span>
               <h2 className="text-2xl font-bold text-sr-ink mt-1">
-                Daily Non-Exercise Activity?
+                {t("Daily Non-Exercise Activity?")}
               </h2>
               <p className="text-xs text-sr-muted mt-1.5 leading-relaxed">
-                Accounts for your job and step count to prevent systemic recovery fatigue.
+                {t("Accounts for your job and step count to prevent systemic recovery fatigue.")}
               </p>
 
               <div className="mt-5 space-y-2.5">
@@ -439,8 +441,8 @@ export default function ProfileChecklistPage() {
                     }`}
                   >
                     <div>
-                      <div className="text-sm font-semibold text-sr-ink">{item.title}</div>
-                      <div className="text-xs text-sr-muted mt-0.5">{item.desc}</div>
+                      <div className="text-sm font-semibold text-sr-ink">{t(item.title)}</div>
+                      <div className="text-xs text-sr-muted mt-0.5">{t(item.desc)}</div>
                     </div>
                     {dailyActivity === item.key && (
                       <CheckCircle2 size={16} className="text-sr-accent" />
@@ -455,13 +457,13 @@ export default function ProfileChecklistPage() {
           {step === 6 && (
             <div>
               <span className="text-xs font-mono uppercase text-sr-accent">
-                Checklist 6/8 · Recovery
+                {t("Checklist 6/8 · Recovery")}
               </span>
               <h2 className="text-2xl font-bold text-sr-ink mt-1">
-                Average Sleep per Night?
+                {t("Average Sleep per Night?")}
               </h2>
               <p className="text-xs text-sr-muted mt-1.5 leading-relaxed">
-                Muscular protein synthesis and central nervous system recovery depend directly on sleep.
+                {t("Muscular protein synthesis and central nervous system recovery depend directly on sleep.")}
               </p>
 
               <div className="grid grid-cols-2 gap-3 mt-6">
@@ -481,8 +483,8 @@ export default function ProfileChecklistPage() {
                     }`}
                   >
                     <Moon size={18} className="mx-auto text-sr-accent mb-2" />
-                    <div className="text-xs font-bold text-sr-ink">{item.label}</div>
-                    <div className="text-[10px] text-sr-muted mt-1">{item.desc}</div>
+                    <div className="text-xs font-bold text-sr-ink">{t(item.label)}</div>
+                    <div className="text-[10px] text-sr-muted mt-1">{t(item.desc)}</div>
                   </div>
                 ))}
               </div>
@@ -493,13 +495,13 @@ export default function ProfileChecklistPage() {
           {step === 7 && (
             <div>
               <span className="text-xs font-mono uppercase text-sr-accent">
-                Checklist 7/8 · Behavioral Obstacles
+                {t("Checklist 7/8 · Behavioral Obstacles")}
               </span>
               <h2 className="text-2xl font-bold text-sr-ink mt-1">
-                Your Biggest Fitness Challenge?
+                {t("Your Biggest Fitness Challenge?")}
               </h2>
               <p className="text-xs text-sr-muted mt-1.5 leading-relaxed">
-                Helps tailor workout scheduling and deload frequencies.
+                {t("Helps tailor workout scheduling and deload frequencies.")}
               </p>
 
               <div className="mt-5 space-y-2.5">
@@ -519,7 +521,7 @@ export default function ProfileChecklistPage() {
                         : "bg-sr-canvas/60 border-sr-line/60 hover:bg-sr-panel"
                     }`}
                   >
-                    <span className="text-xs font-semibold text-sr-ink">{item.title}</span>
+                    <span className="text-xs font-semibold text-sr-ink">{t(item.title)}</span>
                     {biggestChallenge === item.key && (
                       <CheckCircle2 size={16} className="text-sr-accent" />
                     )}
@@ -533,13 +535,13 @@ export default function ProfileChecklistPage() {
           {step === 8 && (
             <div>
               <span className="text-xs font-mono uppercase text-sr-accent">
-                Checklist 8/8 · Habit Baseline
+                {t("Checklist 8/8 · Habit Baseline")}
               </span>
               <h2 className="text-2xl font-bold text-sr-ink mt-1">
-                Current Exercise Frequency?
+                {t("Current Exercise Frequency?")}
               </h2>
               <p className="text-xs text-sr-muted mt-1.5 leading-relaxed">
-                How often have you worked out over the last 3 months?
+                {t("How often have you worked out over the last 3 months?")}
               </p>
 
               <div className="mt-5 space-y-2.5">
@@ -559,7 +561,7 @@ export default function ProfileChecklistPage() {
                         : "bg-sr-canvas/60 border-sr-line/60 hover:bg-sr-panel"
                     }`}
                   >
-                    <span className="text-xs font-semibold text-sr-ink">{item.title}</span>
+                    <span className="text-xs font-semibold text-sr-ink">{t(item.title)}</span>
                     {currentFrequency === item.key && (
                       <CheckCircle2 size={16} className="text-sr-accent" />
                     )}
@@ -578,7 +580,7 @@ export default function ProfileChecklistPage() {
           onClick={next}
           className="w-full h-13 rounded-2xl bg-sr-brand text-white font-bold text-sm flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(255,48,56,0.3)] active:scale-98 transition-all hover:bg-sr-brand-hover"
         >
-          <span>{step === totalChecklistSteps ? "Complete Profile & Update Plan" : "Continue"}</span>
+          <span>{step === totalChecklistSteps ? t("Complete Profile & Update Plan") : t("Continue")}</span>
           <ChevronRight size={17} />
         </button>
       </footer>

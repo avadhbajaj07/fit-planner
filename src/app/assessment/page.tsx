@@ -1,7 +1,9 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { LanguageButton } from "@/components/navigation/LanguageButton";
 import { BrandMark } from "@/components/brand/BrandMark";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
@@ -53,39 +55,13 @@ import {
 } from "@/lib/engine/types";
 import {
   loadAssessmentProgress,
+  completeAssessmentProgress,
   saveAssessmentProgress
 } from "@/lib/assessment/storage";
 import { ConsentModal } from "@/components/assessment/ConsentModal";
 import { useTheme } from "@/lib/theme/ThemeContext";
 
-// 22 main questions + 2 interstitial motivation slides + 1 analysis sequence
-// Steps:
-// 1: Q1 Gender (Section 1)
-// 2: Q2 Age (Section 1)
-// 3: Q3 Main Goal (Section 1)
-// 4: Q4 Fitness Level (Section 1)
-// 5: [Interstitial 1: Training plan preview]
-// 6: Q5 Height (Section 2)
-// 7: Q6 Current Weight (Section 2)
-// 8: Q7 Target Weight (Section 2)
-// 9: Q8 Body Shape & Estimated Body Fat (Section 2)
-// 10: [Interstitial 2: A little stronger with every workout curve]
-// 11: Q9 Workout Location (Section 3)
-// 12: Q10 Equipment (Section 3)
-// 13: Q11 Days per week (Section 3)
-// 14: Q12 Workout duration (Section 3)
-// 15: Q13 Daily activity (Section 4)
-// 16: Q14 Sleep hours (Section 4)
-// 17: Q15 Joint restrictions & injuries (Section 4)
-// 18: Q16 Diet type (Section 4)
-// 19: Q17 Muscle focus areas (Section 5)
-// 20: Q18 Fitness challenge (Section 5)
-// 21: Q19 Current exercise frequency (Section 5)
-// 22: Q20 Food intolerances (Section 6)
-// 23: Q21 Disliked foods (Section 6)
-// 24: Q22 Ideal meals per day (Section 6)
-// 25: [Step 1: Analyzing Answers Sequence] -> Leads to /results (Step 2)
-
+// 22 questions, one training preview and one plan analysis step
 const TOTAL_STEPS = 24;
 
 
@@ -180,6 +156,7 @@ export const FEMALE_BODY_SHAPES: {
 ];
 
 export default function AssessmentPage() {
+  const { t } = useLanguage();
   const router = useRouter();
   const { resolvedTheme, toggleTheme } = useTheme();
 
@@ -215,7 +192,7 @@ export default function AssessmentPage() {
     hasDislikedFoods: false,
     dislikedFoodsText: "",
     mealsPerDay: "3",
-    healthConsentGiven: true
+    healthConsentGiven: false
   });
 
   useEffect(() => {
@@ -235,16 +212,16 @@ export default function AssessmentPage() {
     }
   }, []);
 
-  const isAdvancingRef = useRef(false);
+  const [isAdvancing, setIsAdvancing] = useState(false);
 
   useEffect(() => {
-    isAdvancingRef.current = false;
+    setIsAdvancing(false);
   }, [step]);
 
   const selectAndAutoAdvance = (partial: Partial<AssessmentAnswers>) => {
+    if (isAdvancing) return;
     updateAnswers(partial);
-    if (isAdvancingRef.current) return;
-    isAdvancingRef.current = true;
+    setIsAdvancing(true);
 
     setTimeout(() => {
       setStep((s) => {
@@ -253,12 +230,14 @@ export default function AssessmentPage() {
           if (currentIdx !== -1 && currentIdx < EXPRESS_STEP_CHAIN.length - 1) {
             return EXPRESS_STEP_CHAIN[currentIdx + 1];
           }
+          completeAssessmentProgress();
           router.push("/results");
           return s;
         }
 
         const next = s + 1;
         if (next > TOTAL_STEPS) {
+          completeAssessmentProgress();
           router.push("/results");
           return s;
         }
@@ -283,7 +262,8 @@ export default function AssessmentPage() {
   const updateAnswers = (partial: Partial<AssessmentAnswers>) => {
     const next = { ...answers, ...partial };
     setAnswers(next);
-    saveAssessmentProgress(next);
+    // Keep unconsented injury information in memory until the consent step is accepted.
+    saveAssessmentProgress(next.healthConsentGiven ? next : { ...next, restrictions: ["none"] }, false);
   };
 
   // Automated progress bar ticker for Step 25 (Analysis)
@@ -294,6 +274,7 @@ export default function AssessmentPage() {
           if (prev >= 100) {
             clearInterval(interval);
             setTimeout(() => {
+              completeAssessmentProgress();
               router.push("/results");
             }, 600);
             return 100;
@@ -331,6 +312,7 @@ export default function AssessmentPage() {
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
+      completeAssessmentProgress();
       router.push("/results");
       return;
     }
@@ -339,6 +321,7 @@ export default function AssessmentPage() {
       setStep((s) => s + 1);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
+      completeAssessmentProgress();
       router.push("/results");
     }
   };
@@ -369,12 +352,10 @@ export default function AssessmentPage() {
     if (isExpressMode) {
       const idx = EXPRESS_STEP_CHAIN.indexOf(step);
       if (idx === -1 || idx >= 5) return null;
-      return `${idx + 1}/5 · Express`;
+      return t("{0}/5 · Express", idx + 1);
     }
-    if (step === 5 || step === 10) return null;
-    let qNum = step;
-    if (step > 5) qNum -= 1;
-    return `${qNum}/22`;
+    if (step === 5) return null;
+    return `${step > 5 ? step - 1 : step}/22`;
   };
 
   const questionProgressPct = isExpressMode
@@ -384,18 +365,18 @@ export default function AssessmentPage() {
   return (
     <div className="min-h-[100dvh] bg-sr-canvas text-sr-ink flex flex-col justify-between selection:bg-sr-accent selection:text-[#000000]">
       {/* iOS MyFitCoach Clean Header */}
-      <header className="sticky top-0 z-40 bg-[#000000]/90 backdrop-blur-xl border-b border-[#1A1A1A] px-4 pt-3 pb-2.5">
+      <header className="sticky top-0 z-40 bg-sr-canvas/95 backdrop-blur-xl border-b border-sr-line px-4 pt-3 pb-2.5">
         <div className="max-w-md mx-auto flex items-center justify-between">
           <button
             onClick={prevStep}
-            className="w-9 h-9 rounded-full bg-[#121212] border border-[#222222] flex items-center justify-center text-sr-muted hover:text-sr-accent active:scale-95 transition-all"
-            aria-label="Back"
+            className="w-9 h-9 rounded-full bg-sr-panel border border-sr-line flex items-center justify-center text-sr-muted hover:text-sr-accent active:scale-95 transition-all"
+            aria-label={t("Back")}
           >
             <ChevronLeft size={20} />
           </button>
 
           <div className="flex-1 mx-4">
-            <div className="w-full bg-[#1A1A1A] h-1.5 rounded-full overflow-hidden">
+            <div className="w-full bg-sr-raised h-1.5 rounded-full overflow-hidden">
               <motion.div
                 className="bg-sr-accent h-full rounded-full shadow-[0_0_8px_#ff858a]"
                 animate={{ width: `${questionProgressPct}%` }}
@@ -408,12 +389,13 @@ export default function AssessmentPage() {
             <button
               type="button"
               onClick={toggleTheme}
-              className="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-[#8E8E93] hover:text-sr-accent transition-colors border border-white/5"
-              title={resolvedTheme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
-              aria-label="Toggle theme"
+              className="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-sr-muted hover:text-sr-accent transition-colors border border-white/5"
+              title={resolvedTheme === "dark" ? t("Switch to Light Mode") : t("Switch to Dark Mode")}
+              aria-label={t("Toggle theme")}
             >
               {resolvedTheme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
             </button>
+            <LanguageButton compact />
             <div className="flex items-center gap-2">
               {getQuestionNumberDisplay() && (
                 <span className="text-[11px] font-mono font-semibold text-sr-muted">{getQuestionNumberDisplay()}</span>
@@ -426,7 +408,7 @@ export default function AssessmentPage() {
 
       {/* Mode Switcher Pill */}
       {step !== 24 && (
-        <div className="bg-[#0A0A0A] border-b border-[#1A1A1A] py-1.5 px-4">
+        <div className="bg-sr-canvas border-b border-sr-line py-1.5 px-4">
           <div className="max-w-md mx-auto flex items-center justify-center gap-2">
             <button
               type="button"
@@ -439,11 +421,11 @@ export default function AssessmentPage() {
               className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all flex items-center gap-1.5 ${
                 isExpressMode
                   ? "bg-sr-brand text-white shadow-[0_0_12px_rgba(255,48,56,0.35)]"
-                  : "bg-[#141414] text-[#8E8E93] hover:text-[#FFFFFF]"
+                  : "bg-sr-raised text-sr-muted hover:text-sr-ink"
               }`}
             >
               <Zap size={11} className={isExpressMode ? "fill-black" : ""} />
-              <span>1-Min Express (5 Qs)</span>
+              <span>{t("1-Min Express (5 Qs)")}</span>
             </button>
             <button
               type="button"
@@ -451,10 +433,10 @@ export default function AssessmentPage() {
               className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all flex items-center gap-1.5 ${
                 !isExpressMode
                   ? "bg-sr-brand text-white shadow-[0_0_12px_rgba(255,48,56,0.35)]"
-                  : "bg-[#141414] text-[#8E8E93] hover:text-[#FFFFFF]"
+                  : "bg-sr-raised text-sr-muted hover:text-sr-ink"
               }`}
             >
-              <span>Full Precision (22 Qs)</span>
+              <span>{t("Full Precision (22 Qs)")}</span>
             </button>
           </div>
         </div>
@@ -474,13 +456,13 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  Section 1 · Personal Details & Goals
+                  {t("Section 1 · Personal Details & Goals")}
                 </span>
-                <h1 className="text-2xl font-extrabold text-[#FFFFFF] mt-1 tracking-tight">
-                  What is your gender?
+                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
+                  {t("What is your gender?")}
                 </h1>
-                <p className="text-xs text-[#8E8E93] mt-1">
-                  We use biological markers to calibrate lean muscle calculations.
+                <p className="text-xs text-sr-muted mt-1">
+                  {t("We use biological markers to calibrate lean muscle calculations.")}
                 </p>
               </div>
 
@@ -491,8 +473,8 @@ export default function AssessmentPage() {
                   onClick={() => selectAndAutoAdvance({ gender: "male" })}
                   className={`relative overflow-hidden rounded-2xl border transition-all text-left flex flex-col items-center justify-end p-4 h-64 ${
                     answers.gender === "male"
-                      ? "border-sr-accent bg-[#121212] shadow-[0_0_20px_rgba(255,48,56,0.25)] ring-1 ring-sr-accent"
-                      : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
+                      ? "border-sr-accent bg-sr-panel shadow-[0_0_20px_rgba(255,48,56,0.25)] ring-1 ring-sr-accent"
+                      : "border-sr-line bg-sr-panel hover:border-[#333333]"
                   }`}
                 >
                   <div className="absolute inset-x-0 bottom-0 top-2 z-0">
@@ -506,7 +488,7 @@ export default function AssessmentPage() {
                     <div className="absolute inset-0 bg-gradient-to-t from-[#000000] via-[#000000]/40 to-transparent" />
                   </div>
                   <div className="relative z-10 w-full flex items-center justify-between">
-                    <span className="font-bold text-lg text-white">Male</span>
+                    <span className="font-bold text-lg text-white">{t("Male")}</span>
                     {answers.gender === "male" && (
                       <div className="w-6 h-6 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
                         <Check size={14} strokeWidth={3} />
@@ -521,8 +503,8 @@ export default function AssessmentPage() {
                   onClick={() => selectAndAutoAdvance({ gender: "female" })}
                   className={`relative overflow-hidden rounded-2xl border transition-all text-left flex flex-col items-center justify-end p-4 h-64 ${
                     answers.gender === "female"
-                      ? "border-sr-accent bg-[#121212] shadow-[0_0_20px_rgba(255,48,56,0.25)] ring-1 ring-sr-accent"
-                      : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
+                      ? "border-sr-accent bg-sr-panel shadow-[0_0_20px_rgba(255,48,56,0.25)] ring-1 ring-sr-accent"
+                      : "border-sr-line bg-sr-panel hover:border-[#333333]"
                   }`}
                 >
                   <div className="absolute inset-x-0 bottom-0 top-2 z-0">
@@ -536,7 +518,7 @@ export default function AssessmentPage() {
                     <div className="absolute inset-0 bg-gradient-to-t from-[#000000] via-[#000000]/40 to-transparent" />
                   </div>
                   <div className="relative z-10 w-full flex items-center justify-between">
-                    <span className="font-bold text-lg text-white">Female</span>
+                    <span className="font-bold text-lg text-white">{t("Female")}</span>
                     {answers.gender === "female" && (
                       <div className="w-6 h-6 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
                         <Check size={14} strokeWidth={3} />
@@ -552,19 +534,19 @@ export default function AssessmentPage() {
                 onClick={() => selectAndAutoAdvance({ gender: "prefer_not_to_say" })}
                 className={`mt-3 p-3 rounded-2xl border flex items-center justify-between transition-all ${
                   answers.gender === "prefer_not_to_say"
-                    ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] text-sr-accent"
-                    : "border-[#1F1F1F] bg-[#0A0A0A] text-[#8E8E93] hover:text-white"
+                    ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.2)] text-sr-accent"
+                    : "border-sr-line bg-sr-canvas text-sr-muted hover:text-sr-ink"
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl overflow-hidden bg-[#1A1A1A] border border-[#222222] shrink-0">
+                  <div className="w-10 h-10 rounded-xl overflow-hidden bg-sr-raised border border-sr-line shrink-0">
                     <img
                       src="/images/fit-planner/gender_prefer_not_to_say.png"
-                      alt="Prefer not to say"
+                      alt={t("Prefer not to say")}
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <span className="text-xs font-bold text-white">Prefer not to say</span>
+                  <span className="text-xs font-bold text-sr-ink">{t("Prefer not to say")}</span>
                 </div>
                 {answers.gender === "prefer_not_to_say" && (
                   <div className="w-5 h-5 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
@@ -595,13 +577,13 @@ export default function AssessmentPage() {
               >
                 <div className="text-center mb-6">
                   <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                    Question 2 · Section 1
+                    {t("Question 2 · Section 1")}
                   </span>
-                  <h1 className="text-2xl font-extrabold text-[#FFFFFF] mt-1 tracking-tight">
-                    Choose your age
+                  <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
+                    {t("Choose your age")}
                   </h1>
-                  <p className="text-xs text-[#8E8E93] mt-1">
-                    Age determines baseline recovery rate and volume tolerance.
+                  <p className="text-xs text-sr-muted mt-1">
+                    {t("Age determines baseline recovery rate and volume tolerance.")}
                   </p>
                 </div>
 
@@ -627,21 +609,21 @@ export default function AssessmentPage() {
                         }}
                         className={`group relative overflow-hidden rounded-2xl border transition-all text-left flex flex-col justify-end p-3 h-40 ${
                           isSelected
-                            ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
-                            : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
+                            ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
+                            : "border-sr-line bg-sr-panel hover:border-[#333333]"
                         }`}
                       >
-                        <div className="absolute inset-0 z-0 bg-[#0A0A0A]">
+                        <div className="absolute inset-0 z-0 bg-sr-canvas">
                           <img
                             src={imageSrc}
-                            alt={item.label}
+                            alt={t(item.label)}
                             className="w-full h-full object-cover object-top opacity-75 group-hover:scale-105 transition-transform duration-500"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-[#000000] via-[#000000]/40 to-transparent" />
                         </div>
                         <div className="relative z-10 flex items-center justify-between w-full">
-                          <span className="font-bold text-sm text-white">
-                            {item.label}
+                          <span className="font-bold text-sm text-sr-ink">
+                            {t(item.label)}
                           </span>
                           {isSelected && (
                             <div className="w-5 h-5 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
@@ -655,21 +637,21 @@ export default function AssessmentPage() {
                 </div>
 
                 {/* Exact Age Stepper - Dynamically bound to Selected Age Bracket */}
-                <div className="p-4 rounded-2xl bg-[#0E0E0E] border border-[#1F1F1F] flex items-center justify-between">
+                <div className="p-4 rounded-2xl bg-sr-panel border border-sr-line flex items-center justify-between">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-[#8E8E93] font-medium block">
-                        Exact Age
+                      <span className="text-xs text-sr-muted font-medium block">
+                        {t("Exact Age")}
                       </span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#1A1A1A] text-sr-accent border border-sr-accent/30">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-sr-raised text-sr-accent border border-sr-accent/30">
                         {currentBracket.bracket === "50_plus"
-                          ? "50+ years"
-                          : `${currentBracket.minAge}–${currentBracket.maxAge} years`}
+                          ? t("50+ years")
+                          : t("{0}–{1} years", currentBracket.minAge, currentBracket.maxAge)}
                       </span>
                     </div>
-                    <span className="text-2xl font-mono font-bold text-white mt-1 block">
+                    <span className="text-2xl font-mono font-bold text-sr-ink mt-1 block">
                       {currentAge}{" "}
-                      <span className="text-sm font-normal text-[#8E8E93]">years</span>
+                      <span className="text-sm font-normal text-sr-muted">{t("years")}</span>
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -681,8 +663,8 @@ export default function AssessmentPage() {
                           age: Math.max(currentBracket.minAge, currentAge - 1)
                         })
                       }
-                      className="w-11 h-11 rounded-xl bg-[#1A1A1A] border border-[#2A2A2A] disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-white active:scale-95 transition-all hover:border-sr-accent"
-                      aria-label="Decrease age"
+                      className="w-11 h-11 rounded-xl bg-sr-raised border border-sr-line disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-sr-ink active:scale-95 transition-all hover:border-sr-accent"
+                      aria-label={t("Decrease age")}
                     >
                       <Minus size={18} />
                     </button>
@@ -694,8 +676,8 @@ export default function AssessmentPage() {
                           age: Math.min(currentBracket.maxAge, currentAge + 1)
                         })
                       }
-                      className="w-11 h-11 rounded-xl bg-[#1A1A1A] border border-[#2A2A2A] disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-white active:scale-95 transition-all hover:border-sr-accent"
-                      aria-label="Increase age"
+                      className="w-11 h-11 rounded-xl bg-sr-raised border border-sr-line disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-sr-ink active:scale-95 transition-all hover:border-sr-accent"
+                      aria-label={t("Increase age")}
                     >
                       <Plus size={18} />
                     </button>
@@ -707,9 +689,9 @@ export default function AssessmentPage() {
                   <button
                     type="button"
                     onClick={nextStep}
-                    className="w-full py-2.5 rounded-xl bg-[#141414] hover:bg-[#1A1A1A] border border-sr-accent/30 text-xs font-bold text-sr-accent flex items-center justify-center gap-1.5 transition-all"
+                    className="w-full py-2.5 rounded-xl bg-sr-raised hover:bg-sr-raised border border-sr-accent/30 text-xs font-bold text-sr-accent flex items-center justify-center gap-1.5 transition-all"
                   >
-                    <span>Continue with age {currentAge}</span>
+                    <span>{t("Continue with age") + " "} {currentAge}</span>
                     <ChevronRight size={14} />
                   </button>
                 </div>
@@ -718,7 +700,7 @@ export default function AssessmentPage() {
                   <div className="mt-4 p-3.5 rounded-xl bg-red-950/40 border border-red-500/40 text-xs text-red-200 flex items-center gap-2.5">
                     <AlertTriangle size={18} className="text-red-400 shrink-0" />
                     <span>
-                      FIT Planner is calibrated for adults 18 and older. Please verify your age.
+                      {t("FIT Planner is calibrated for adults 18 and older. Please verify your age.")}
                     </span>
                   </div>
                 )}
@@ -737,13 +719,13 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  Question 3 · Section 1
+                  {t("Question 3 · Section 1")}
                 </span>
-                <h1 className="text-2xl font-extrabold text-[#FFFFFF] mt-1 tracking-tight">
-                  What is your main goal?
+                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
+                  {t("What is your main goal?")}
                 </h1>
-                <p className="text-xs text-[#8E8E93] mt-1">
-                  Select your primary outcome to calibrate rep targets and volume.
+                <p className="text-xs text-sr-muted mt-1">
+                  {t("Select your primary outcome to calibrate rep targets and volume.")}
                 </p>
               </div>
 
@@ -786,24 +768,24 @@ export default function AssessmentPage() {
                     onClick={() => selectAndAutoAdvance({ goal: item.id })}
                     className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       answers.goal === item.id
-                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
-                        : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
+                        ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
+                        : "border-sr-line bg-sr-panel hover:border-[#333333]"
                     }`}
                   >
                     <div className="flex items-center gap-3.5">
-                      <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#1A1A1A] border border-[#262626] shrink-0">
+                      <div className="w-12 h-12 rounded-xl overflow-hidden bg-sr-raised border border-[#262626] shrink-0">
                         <img
                           src={item.img}
-                          alt={item.title}
+                          alt={t(item.title)}
                           className="w-full h-full object-cover"
                         />
                       </div>
                       <div>
-                        <span className="font-bold text-sm text-white block">
-                          {item.title}
+                        <span className="font-bold text-sm text-sr-ink block">
+                          {t(item.title)}
                         </span>
-                        <p className="text-[11px] text-[#8E8E93] mt-0.5">
-                          {item.subtitle}
+                        <p className="text-[11px] text-sr-muted mt-0.5">
+                          {t(item.subtitle)}
                         </p>
                       </div>
                     </div>
@@ -829,13 +811,13 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  Question 4 · Section 1
+                  {t("Question 4 · Section 1")}
                 </span>
-                <h1 className="text-2xl font-extrabold text-[#FFFFFF] mt-1 tracking-tight">
-                  What is your current fitness level?
+                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
+                  {t("What is your current fitness level?")}
                 </h1>
-                <p className="text-xs text-[#8E8E93] mt-1">
-                  Sets appropriate starting volume to prevent overtraining.
+                <p className="text-xs text-sr-muted mt-1">
+                  {t("Sets appropriate starting volume to prevent overtraining.")}
                 </p>
               </div>
 
@@ -872,24 +854,24 @@ export default function AssessmentPage() {
                     onClick={() => selectAndAutoAdvance({ fitnessLevel: item.id })}
                     className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       answers.fitnessLevel === item.id
-                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
-                        : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
+                        ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
+                        : "border-sr-line bg-sr-panel hover:border-[#333333]"
                     }`}
                   >
                     <div className="flex items-center gap-3.5">
-                      <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#1A1A1A] border border-[#262626] shrink-0">
+                      <div className="w-12 h-12 rounded-xl overflow-hidden bg-sr-raised border border-[#262626] shrink-0">
                         <img
                           src={item.img}
-                          alt={item.title}
+                          alt={t(item.title)}
                           className="w-full h-full object-cover"
                         />
                       </div>
                       <div>
-                        <span className="font-bold text-sm text-white block">
-                          {item.title}
+                        <span className="font-bold text-sm text-sr-ink block">
+                          {t(item.title)}
                         </span>
-                        <span className="text-[11px] text-[#8E8E93] mt-0.5 block">
-                          {item.desc}
+                        <span className="text-[11px] text-sr-muted mt-0.5 block">
+                          {t(item.desc)}
                         </span>
                       </div>
                     </div>
@@ -914,15 +896,15 @@ export default function AssessmentPage() {
               className="flex flex-col items-center gap-5 py-2 text-center"
             >
               <div>
-                <h1 className="text-3xl font-extrabold tracking-tight text-white">Training built around you</h1>
+                <h1 className="text-3xl font-extrabold tracking-tight text-sr-ink">{t("Training built around you")}</h1>
                 <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-sr-muted">
-                  Your answers help Shape Radar tailor your workouts to your goals, experience, and training setup.
+                  {t("Your answers help Shape Radar tailor your workouts to your goals, experience, and training setup.")}
                 </p>
               </div>
               <div className="relative h-[min(44svh,360px)] min-h-52 w-full overflow-hidden rounded-2xl border border-sr-line bg-[radial-gradient(ellipse_at_50%_65%,#451218,transparent_75%)]">
                 <Image
                   src="/images/fit-planner/interstitials/training-athletes.png"
-                  alt="Three Shape Radar athletes standing together"
+                  alt={t("Three Shape Radar athletes standing together")}
                   fill
                   sizes="(max-width: 448px) calc(100vw - 32px), 416px"
                   className="object-contain p-3"
@@ -942,29 +924,29 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  Question 5 · Section 2
+                  {t("Question 5 · Section 2")}
                 </span>
-                <h1 className="text-2xl font-extrabold text-[#FFFFFF] mt-1 tracking-tight">
-                  What is your height?
+                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
+                  {t("What is your height?")}
                 </h1>
-                <p className="text-xs text-[#8E8E93] mt-1">
-                  Required for BMI and metabolic rate calculation.
+                <p className="text-xs text-sr-muted mt-1">
+                  {t("Required for BMI and metabolic rate calculation.")}
                 </p>
               </div>
 
               {/* Unit Toggle */}
               <div className="flex justify-center mb-8">
-                <div className="p-1 rounded-xl bg-[#121212] border border-[#222222] flex gap-1">
+                <div className="p-1 rounded-xl bg-sr-panel border border-sr-line flex gap-1">
                   <button
                     type="button"
                     onClick={() => updateAnswers({ isHeightImperial: false })}
                     className={`px-5 py-2 rounded-lg text-xs font-bold transition-all ${
                       !answers.isHeightImperial
                         ? "bg-sr-brand text-white"
-                        : "text-[#8E8E93] hover:text-white"
+                        : "text-sr-muted hover:text-sr-ink"
                     }`}
                   >
-                    Centimeters (cm)
+                    {t("Centimeters (cm)")}
                   </button>
                   <button
                     type="button"
@@ -972,22 +954,22 @@ export default function AssessmentPage() {
                     className={`px-5 py-2 rounded-lg text-xs font-bold transition-all ${
                       answers.isHeightImperial
                         ? "bg-sr-brand text-white"
-                        : "text-[#8E8E93] hover:text-white"
+                        : "text-sr-muted hover:text-sr-ink"
                     }`}
                   >
-                    Feet &amp; Inches (ft/in)
+                    {t("Feet & Inches (ft/in)")}
                   </button>
                 </div>
               </div>
 
               {/* Input Display */}
-              <div className="p-8 rounded-3xl bg-[#0E0E0E] border border-[#1F1F1F] text-center my-auto">
+              <div className="p-8 rounded-3xl bg-sr-panel border border-sr-line text-center my-auto">
                 {!answers.isHeightImperial ? (
                   <>
-                    <span className="text-6xl font-mono font-extrabold text-white tracking-tight">
+                    <span className="text-6xl font-mono font-extrabold text-sr-ink tracking-tight">
                       {answers.heightCm || 178}
                     </span>
-                    <span className="text-lg font-bold text-sr-accent ml-2">cm</span>
+                    <span className="text-lg font-bold text-sr-accent ml-2">{t("cm")}</span>
                     <div className="flex justify-center gap-3 mt-6">
                       <button
                         type="button"
@@ -996,7 +978,7 @@ export default function AssessmentPage() {
                             heightCm: Math.max(120, (answers.heightCm || 178) - 1)
                           })
                         }
-                        className="w-12 h-12 rounded-2xl bg-[#1A1A1A] border border-[#2A2A2A] flex items-center justify-center text-white active:scale-95"
+                        className="w-12 h-12 rounded-2xl bg-sr-raised border border-sr-line flex items-center justify-center text-sr-ink active:scale-95"
                       >
                         <Minus size={20} />
                       </button>
@@ -1007,7 +989,7 @@ export default function AssessmentPage() {
                             heightCm: Math.min(230, (answers.heightCm || 178) + 1)
                           })
                         }
-                        className="w-12 h-12 rounded-2xl bg-[#1A1A1A] border border-[#2A2A2A] flex items-center justify-center text-white active:scale-95"
+                        className="w-12 h-12 rounded-2xl bg-sr-raised border border-sr-line flex items-center justify-center text-sr-ink active:scale-95"
                       >
                         <Plus size={20} />
                       </button>
@@ -1017,16 +999,16 @@ export default function AssessmentPage() {
                   <>
                     <div className="flex justify-center items-baseline gap-4">
                       <div>
-                        <span className="text-5xl font-mono font-extrabold text-white">
+                        <span className="text-5xl font-mono font-extrabold text-sr-ink">
                           {Math.floor((answers.heightCm || 178) / 30.48)}
                         </span>
-                        <span className="text-sm font-bold text-sr-accent ml-1">ft</span>
+                        <span className="text-sm font-bold text-sr-accent ml-1">{t("ft")}</span>
                       </div>
                       <div>
-                        <span className="text-5xl font-mono font-extrabold text-white">
+                        <span className="text-5xl font-mono font-extrabold text-sr-ink">
                           {Math.round(((answers.heightCm || 178) % 30.48) / 2.54)}
                         </span>
-                        <span className="text-sm font-bold text-sr-accent ml-1">in</span>
+                        <span className="text-sm font-bold text-sr-accent ml-1">{t("in")}</span>
                       </div>
                     </div>
                     <div className="flex justify-center gap-3 mt-6">
@@ -1037,7 +1019,7 @@ export default function AssessmentPage() {
                             heightCm: Math.max(120, (answers.heightCm || 178) - 2.54)
                           })
                         }
-                        className="w-12 h-12 rounded-2xl bg-[#1A1A1A] border border-[#2A2A2A] flex items-center justify-center text-white active:scale-95"
+                        className="w-12 h-12 rounded-2xl bg-sr-raised border border-sr-line flex items-center justify-center text-sr-ink active:scale-95"
                       >
                         <Minus size={20} />
                       </button>
@@ -1048,7 +1030,7 @@ export default function AssessmentPage() {
                             heightCm: Math.min(230, (answers.heightCm || 178) + 2.54)
                           })
                         }
-                        className="w-12 h-12 rounded-2xl bg-[#1A1A1A] border border-[#2A2A2A] flex items-center justify-center text-white active:scale-95"
+                        className="w-12 h-12 rounded-2xl bg-sr-raised border border-sr-line flex items-center justify-center text-sr-ink active:scale-95"
                       >
                         <Plus size={20} />
                       </button>
@@ -1070,29 +1052,29 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  Question 6 · Section 2
+                  {t("Question 6 · Section 2")}
                 </span>
-                <h1 className="text-2xl font-extrabold text-[#FFFFFF] mt-1 tracking-tight">
-                  What is your current weight?
+                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
+                  {t("What is your current weight?")}
                 </h1>
-                <p className="text-xs text-[#8E8E93] mt-1">
-                  We use this for precise daily caloric &amp; macronutrient guidance.
+                <p className="text-xs text-sr-muted mt-1">
+                  {t("We use this for precise daily caloric & macronutrient guidance.")}
                 </p>
               </div>
 
               {/* Unit Toggle */}
               <div className="flex justify-center mb-8">
-                <div className="p-1 rounded-xl bg-[#121212] border border-[#222222] flex gap-1">
+                <div className="p-1 rounded-xl bg-sr-panel border border-sr-line flex gap-1">
                   <button
                     type="button"
                     onClick={() => updateAnswers({ isWeightImperial: false })}
                     className={`px-5 py-2 rounded-lg text-xs font-bold transition-all ${
                       !answers.isWeightImperial
                         ? "bg-sr-brand text-white"
-                        : "text-[#8E8E93] hover:text-white"
+                        : "text-sr-muted hover:text-sr-ink"
                     }`}
                   >
-                    Kilograms (kg)
+                    {t("Kilograms (kg)")}
                   </button>
                   <button
                     type="button"
@@ -1100,23 +1082,23 @@ export default function AssessmentPage() {
                     className={`px-5 py-2 rounded-lg text-xs font-bold transition-all ${
                       answers.isWeightImperial
                         ? "bg-sr-brand text-white"
-                        : "text-[#8E8E93] hover:text-white"
+                        : "text-sr-muted hover:text-sr-ink"
                     }`}
                   >
-                    Pounds (lbs)
+                    {t("Pounds (lbs)")}
                   </button>
                 </div>
               </div>
 
               {/* Weight Display */}
-              <div className="p-8 rounded-3xl bg-[#0E0E0E] border border-[#1F1F1F] text-center my-auto">
-                <span className="text-6xl font-mono font-extrabold text-white tracking-tight">
+              <div className="p-8 rounded-3xl bg-sr-panel border border-sr-line text-center my-auto">
+                <span className="text-6xl font-mono font-extrabold text-sr-ink tracking-tight">
                   {!answers.isWeightImperial
                     ? answers.weightKg || 78
                     : Math.round((answers.weightKg || 78) * 2.20462)}
                 </span>
                 <span className="text-lg font-bold text-sr-accent ml-2">
-                  {!answers.isWeightImperial ? "kg" : "lbs"}
+                  {!answers.isWeightImperial ? t("kg") : t("lbs")}
                 </span>
 
                 <div className="flex justify-center gap-3 mt-6">
@@ -1127,7 +1109,7 @@ export default function AssessmentPage() {
                         weightKg: Math.max(35, (answers.weightKg || 78) - 1)
                       })
                     }
-                    className="w-12 h-12 rounded-2xl bg-[#1A1A1A] border border-[#2A2A2A] flex items-center justify-center text-white active:scale-95"
+                    className="w-12 h-12 rounded-2xl bg-sr-raised border border-sr-line flex items-center justify-center text-sr-ink active:scale-95"
                   >
                     <Minus size={20} />
                   </button>
@@ -1138,7 +1120,7 @@ export default function AssessmentPage() {
                         weightKg: Math.min(250, (answers.weightKg || 78) + 1)
                       })
                     }
-                    className="w-12 h-12 rounded-2xl bg-[#1A1A1A] border border-[#2A2A2A] flex items-center justify-center text-white active:scale-95"
+                    className="w-12 h-12 rounded-2xl bg-sr-raised border border-sr-line flex items-center justify-center text-sr-ink active:scale-95"
                   >
                     <Plus size={20} />
                   </button>
@@ -1158,34 +1140,34 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  Question 7 · Section 2
+                  {t("Question 7 · Section 2")}
                 </span>
-                <h1 className="text-2xl font-extrabold text-[#FFFFFF] mt-1 tracking-tight">
-                  What is your target weight?
+                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
+                  {t("What is your target weight?")}
                 </h1>
-                <p className="text-xs text-[#8E8E93] mt-1">
-                  Optional goal weight to plan your caloric pacing.
+                <p className="text-xs text-sr-muted mt-1">
+                  {t("Optional goal weight to plan your caloric pacing.")}
                 </p>
               </div>
 
-              <div className="p-8 rounded-3xl bg-[#0E0E0E] border border-[#1F1F1F] text-center my-auto">
-                <span className="text-6xl font-mono font-extrabold text-white tracking-tight">
+              <div className="p-8 rounded-3xl bg-sr-panel border border-sr-line text-center my-auto">
+                <span className="text-6xl font-mono font-extrabold text-sr-ink tracking-tight">
                   {!answers.isWeightImperial
                     ? answers.targetWeightKg || 80
                     : Math.round((answers.targetWeightKg || 80) * 2.20462)}
                 </span>
                 <span className="text-lg font-bold text-sr-accent ml-2">
-                  {!answers.isWeightImperial ? "kg" : "lbs"}
+                  {!answers.isWeightImperial ? t("kg") : t("lbs")}
                 </span>
 
-                <div className="mt-2 text-xs text-[#8E8E93]">
+                <div className="mt-2 text-xs text-sr-muted">
                   {answers.weightKg && answers.targetWeightKg ? (
                     <span>
                       {answers.targetWeightKg > answers.weightKg
-                        ? `Target: +${answers.targetWeightKg - answers.weightKg} kg (Lean Surplus)`
+                        ? t("Target: +{0} kg (Lean Surplus)", answers.targetWeightKg - answers.weightKg)
                         : answers.targetWeightKg < answers.weightKg
-                        ? `Target: -${answers.weightKg - answers.targetWeightKg} kg (Fat Loss Deficit)`
-                        : "Target: Maintenance & Recomposition"}
+                        ? t("Target: -{0} kg (Fat Loss Deficit)", answers.weightKg - answers.targetWeightKg)
+                        : t("Target: Maintenance & Recomposition")}
                     </span>
                   ) : null}
                 </div>
@@ -1198,7 +1180,7 @@ export default function AssessmentPage() {
                         targetWeightKg: Math.max(35, (answers.targetWeightKg || 80) - 1)
                       })
                     }
-                    className="w-12 h-12 rounded-2xl bg-[#1A1A1A] border border-[#2A2A2A] flex items-center justify-center text-white active:scale-95"
+                    className="w-12 h-12 rounded-2xl bg-sr-raised border border-sr-line flex items-center justify-center text-sr-ink active:scale-95"
                   >
                     <Minus size={20} />
                   </button>
@@ -1209,7 +1191,7 @@ export default function AssessmentPage() {
                         targetWeightKg: Math.min(250, (answers.targetWeightKg || 80) + 1)
                       })
                     }
-                    className="w-12 h-12 rounded-2xl bg-[#1A1A1A] border border-[#2A2A2A] flex items-center justify-center text-white active:scale-95"
+                    className="w-12 h-12 rounded-2xl bg-sr-raised border border-sr-line flex items-center justify-center text-sr-ink active:scale-95"
                   >
                     <Plus size={20} />
                   </button>
@@ -1232,13 +1214,13 @@ export default function AssessmentPage() {
               >
                 <div className="text-center mb-6">
                   <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                    Question 8 · Section 2
+                    {t("Question 8 · Section 2")}
                   </span>
-                  <h1 className="text-2xl font-extrabold text-[#FFFFFF] mt-1 tracking-tight">
-                    Choose your current body shape
+                  <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
+                    {t("Choose your current body shape")}
                   </h1>
-                  <p className="text-xs text-[#8E8E93] mt-1">
-                    Select the visual profile that best represents your build.
+                  <p className="text-xs text-sr-muted mt-1">
+                    {t("Select the visual profile that best represents your build.")}
                   </p>
                 </div>
 
@@ -1258,21 +1240,21 @@ export default function AssessmentPage() {
                         }
                         className={`group relative overflow-hidden rounded-2xl border transition-all text-left flex flex-col justify-end p-3 h-52 sm:h-56 ${
                           isSelected
-                            ? "border-sr-accent bg-[#121212] shadow-[0_0_18px_rgba(255,48,56,0.25)] ring-1 ring-sr-accent"
-                            : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
+                            ? "border-sr-accent bg-sr-panel shadow-[0_0_18px_rgba(255,48,56,0.25)] ring-1 ring-sr-accent"
+                            : "border-sr-line bg-sr-panel hover:border-[#333333]"
                         }`}
                       >
                         <div className="absolute inset-0 z-0 bg-[#0B0B0B]">
                           <img
                             src={item.img}
-                            alt={item.label}
+                            alt={t(item.label)}
                             className="w-full h-full object-cover object-top opacity-90 group-hover:scale-105 transition-transform duration-500"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-[#000000] via-[#000000]/30 to-transparent" />
                         </div>
                         <div className="relative z-10 flex items-center justify-between w-full">
                           <span className="font-bold text-sm text-white block leading-tight">
-                            {item.label}
+                            {t(item.label)}
                           </span>
                           {isSelected && (
                             <div className="w-5 h-5 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
@@ -1299,13 +1281,13 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  Question 9 · Section 3
+                  {t("Question 9 · Section 3")}
                 </span>
-                <h1 className="text-2xl font-extrabold text-[#FFFFFF] mt-1 tracking-tight">
-                  Where do you want to work out?
+                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
+                  {t("Where do you want to work out?")}
                 </h1>
-                <p className="text-xs text-[#8E8E93] mt-1">
-                  We customize exercise selection according to your training environment.
+                <p className="text-xs text-sr-muted mt-1">
+                  {t("We customize exercise selection according to your training environment.")}
                 </p>
               </div>
 
@@ -1336,22 +1318,22 @@ export default function AssessmentPage() {
                     onClick={() => selectAndAutoAdvance({ location: item.id })}
                     className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       answers.location === item.id
-                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
-                        : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
+                        ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
+                        : "border-sr-line bg-sr-panel hover:border-[#333333]"
                     }`}
                   >
                     <div className="flex-1 pr-3">
-                      <span className="font-bold text-base text-white block">
-                        {item.title}
+                      <span className="font-bold text-base text-sr-ink block">
+                        {t(item.title)}
                       </span>
-                      <span className="text-xs text-[#8E8E93] mt-1 block">
-                        {item.desc}
+                      <span className="text-xs text-sr-muted mt-1 block">
+                        {t(item.desc)}
                       </span>
                     </div>
-                    <div className="w-16 h-16 rounded-xl overflow-hidden bg-[#1A1A1A] shrink-0 border border-[#222222]">
+                    <div className="w-16 h-16 rounded-xl overflow-hidden bg-sr-raised shrink-0 border border-sr-line">
                       <img
                         src={item.img}
-                        alt={item.title}
+                        alt={t(item.title)}
                         className="w-full h-full object-cover"
                       />
                     </div>
@@ -1372,13 +1354,13 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  Question 10 · Section 3
+                  {t("Question 10 · Section 3")}
                 </span>
-                <h1 className="text-2xl font-extrabold text-[#FFFFFF] mt-1 tracking-tight">
-                  What equipment do you have?
+                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
+                  {t("What equipment do you have?")}
                 </h1>
-                <p className="text-xs text-[#8E8E93] mt-1">
-                  Choose all gear available to you (multi-select).
+                <p className="text-xs text-sr-muted mt-1">
+                  {t("Choose all gear available to you (multi-select).")}
                 </p>
               </div>
 
@@ -1413,27 +1395,27 @@ export default function AssessmentPage() {
                       }}
                       className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition-all ${
                         isSelected
-                          ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.15)] ring-1 ring-sr-accent"
-                          : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
+                          ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.15)] ring-1 ring-sr-accent"
+                          : "border-sr-line bg-sr-panel hover:border-[#333333]"
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-11 h-11 rounded-xl overflow-hidden bg-[#1A1A1A] border border-[#262626] shrink-0">
+                        <div className="w-11 h-11 rounded-xl overflow-hidden bg-sr-raised border border-[#262626] shrink-0">
                           <img
                             src={item.img}
-                            alt={item.label}
+                            alt={t(item.label)}
                             className="w-full h-full object-cover"
                           />
                         </div>
-                        <span className="font-semibold text-sm text-white">
-                          {item.label}
+                        <span className="font-semibold text-sm text-sr-ink">
+                          {t(item.label)}
                         </span>
                       </div>
                       <div
                         className={`w-6 h-6 rounded-lg border flex items-center justify-center transition-colors ${
                           isSelected
                             ? "bg-sr-brand border-sr-accent text-white"
-                            : "border-[#333333] bg-[#1A1A1A]"
+                            : "border-[#333333] bg-sr-raised"
                         }`}
                       >
                         {isSelected && <Check size={14} strokeWidth={3} />}
@@ -1456,13 +1438,13 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  Question 11 · Section 3
+                  {t("Question 11 · Section 3")}
                 </span>
-                <h1 className="text-2xl font-extrabold text-[#FFFFFF] mt-1 tracking-tight">
-                  How many days per week can you train?
+                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
+                  {t("How many days per week can you train?")}
                 </h1>
-                <p className="text-xs text-[#8E8E93] mt-1">
-                  Determines your training split (Full Body, Upper/Lower, or PPL).
+                <p className="text-xs text-sr-muted mt-1">
+                  {t("Determines your training split (Full Body, Upper/Lower, or PPL).")}
                 </p>
               </div>
 
@@ -1480,16 +1462,16 @@ export default function AssessmentPage() {
                     onClick={() => selectAndAutoAdvance({ daysPerWeek: item.days })}
                     className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       answers.daysPerWeek === item.days
-                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
-                        : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
+                        ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
+                        : "border-sr-line bg-sr-panel hover:border-[#333333]"
                     }`}
                   >
                     <div>
-                      <span className="font-bold text-base text-white block">
-                        {item.label}
+                      <span className="font-bold text-base text-sr-ink block">
+                        {t(item.label)}
                       </span>
-                      <span className="text-xs text-[#8E8E93] mt-0.5 block">
-                        {item.split}
+                      <span className="text-xs text-sr-muted mt-0.5 block">
+                        {t(item.split)}
                       </span>
                     </div>
                     {answers.daysPerWeek === item.days && (
@@ -1514,13 +1496,13 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  Question 12 · Section 3
+                  {t("Question 12 · Section 3")}
                 </span>
-                <h1 className="text-2xl font-extrabold text-[#FFFFFF] mt-1 tracking-tight">
-                  How long can each workout be?
+                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
+                  {t("How long can each workout be?")}
                 </h1>
-                <p className="text-xs text-[#8E8E93] mt-1">
-                  Determines exercise density, set count, and rest periods.
+                <p className="text-xs text-sr-muted mt-1">
+                  {t("Determines exercise density, set count, and rest periods.")}
                 </p>
               </div>
 
@@ -1537,16 +1519,16 @@ export default function AssessmentPage() {
                     onClick={() => selectAndAutoAdvance({ durationMinutes: item.min })}
                     className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       answers.durationMinutes === item.min
-                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
-                        : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
+                        ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
+                        : "border-sr-line bg-sr-panel hover:border-[#333333]"
                     }`}
                   >
                     <div>
-                      <span className="font-bold text-base text-white block">
-                        {item.label}
+                      <span className="font-bold text-base text-sr-ink block">
+                        {t(item.label)}
                       </span>
-                      <span className="text-xs text-[#8E8E93] mt-0.5 block">
-                        {item.desc}
+                      <span className="text-xs text-sr-muted mt-0.5 block">
+                        {t(item.desc)}
                       </span>
                     </div>
                     {answers.durationMinutes === item.min && (
@@ -1571,13 +1553,13 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  Question 13 · Section 4 · Lifestyle
+                  {t("Question 13 · Section 4 · Lifestyle")}
                 </span>
-                <h1 className="text-2xl font-extrabold text-[#FFFFFF] mt-1 tracking-tight">
-                  How active are you during a typical day?
+                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
+                  {t("How active are you during a typical day?")}
                 </h1>
-                <p className="text-xs text-[#8E8E93] mt-1">
-                  Calculates Non-Exercise Activity Thermogenesis (NEAT).
+                <p className="text-xs text-sr-muted mt-1">
+                  {t("Calculates Non-Exercise Activity Thermogenesis (NEAT).")}
                 </p>
               </div>
 
@@ -1614,19 +1596,19 @@ export default function AssessmentPage() {
                     onClick={() => selectAndAutoAdvance({ dailyActivity: item.id })}
                     className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       answers.dailyActivity === item.id
-                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
-                        : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
+                        ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
+                        : "border-sr-line bg-sr-panel hover:border-[#333333]"
                     }`}
                   >
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="text-lg">{item.icon}</span>
-                        <span className="font-bold text-base text-white">
-                          {item.title}
+                        <span className="font-bold text-base text-sr-ink">
+                          {t(item.title)}
                         </span>
                       </div>
-                      <p className="text-xs text-[#8E8E93] mt-1 ml-7">
-                        {item.desc}
+                      <p className="text-xs text-sr-muted mt-1 ml-7">
+                        {t(item.desc)}
                       </p>
                     </div>
                     {answers.dailyActivity === item.id && (
@@ -1651,13 +1633,13 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  Question 14 · Section 4
+                  {t("Question 14 · Section 4")}
                 </span>
-                <h1 className="text-2xl font-extrabold text-[#FFFFFF] mt-1 tracking-tight">
-                  How much do you usually sleep?
+                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
+                  {t("How much do you usually sleep?")}
                 </h1>
-                <p className="text-xs text-[#8E8E93] mt-1">
-                  Sleep directly influences muscular protein synthesis and CNS recovery.
+                <p className="text-xs text-sr-muted mt-1">
+                  {t("Sleep directly influences muscular protein synthesis and CNS recovery.")}
                 </p>
               </div>
 
@@ -1674,18 +1656,18 @@ export default function AssessmentPage() {
                     onClick={() => selectAndAutoAdvance({ sleepHours: item.id })}
                     className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       answers.sleepHours === item.id
-                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
-                        : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
+                        ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
+                        : "border-sr-line bg-sr-panel hover:border-[#333333]"
                     }`}
                   >
                     <div className="flex items-center gap-3">
                       <span className="text-xl">{item.icon}</span>
                       <div>
-                        <span className="font-bold text-sm text-white block">
-                          {item.label}
+                        <span className="font-bold text-sm text-sr-ink block">
+                          {t(item.label)}
                         </span>
-                        <span className="text-xs text-[#8E8E93] block">
-                          {item.desc}
+                        <span className="text-xs text-sr-muted block">
+                          {t(item.desc)}
                         </span>
                       </div>
                     </div>
@@ -1711,13 +1693,13 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-5">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  Question 15 · Section 4
+                  {t("Question 15 · Section 4")}
                 </span>
-                <h1 className="text-2xl font-extrabold text-[#FFFFFF] mt-1 tracking-tight">
-                  Do you have issues with one of the following areas?
+                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
+                  {t("Do you have issues with one of the following areas?")}
                 </h1>
-                <p className="text-xs text-[#8E8E93] mt-1">
-                  Choose all that apply. Activates Restricted Mode for joint protection.
+                <p className="text-xs text-sr-muted mt-1">
+                  {t("Choose all that apply. Activates Restricted Mode for joint protection.")}
                 </p>
               </div>
 
@@ -1728,15 +1710,15 @@ export default function AssessmentPage() {
                   onClick={() => updateAnswers({ restrictions: ["none"] })}
                   className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition-all ${
                     answers.restrictions?.includes("none")
-                      ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.15)] ring-1 ring-sr-accent"
-                      : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
+                      ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.15)] ring-1 ring-sr-accent"
+                      : "border-sr-line bg-sr-panel hover:border-[#333333]"
                   }`}
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-lg bg-red-950/40 border border-red-500/40 flex items-center justify-center text-red-400">
                       <X size={16} strokeWidth={3} />
                     </div>
-                    <span className="font-bold text-sm text-white">No issues</span>
+                    <span className="font-bold text-sm text-sr-ink">{t("No issues")}</span>
                   </div>
                   {answers.restrictions?.includes("none") && (
                     <div className="w-5 h-5 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
@@ -1792,24 +1774,24 @@ export default function AssessmentPage() {
                       }}
                       className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition-all ${
                         isSelected
-                          ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.15)] ring-1 ring-sr-accent"
-                          : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
+                          ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.15)] ring-1 ring-sr-accent"
+                          : "border-sr-line bg-sr-panel hover:border-[#333333]"
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl overflow-hidden bg-[#1A1A1A] border border-[#2A2A2A] shrink-0">
+                        <div className="w-10 h-10 rounded-xl overflow-hidden bg-sr-raised border border-sr-line shrink-0">
                           <img
                             src={item.img}
-                            alt={item.label}
+                            alt={t(item.label)}
                             className="w-full h-full object-cover"
                           />
                         </div>
                         <div>
-                          <span className="font-bold text-sm text-white block">
-                            {item.label}
+                          <span className="font-bold text-sm text-sr-ink block">
+                            {t(item.label)}
                           </span>
-                          <span className="text-[11px] text-[#8E8E93] block">
-                            {item.note}
+                          <span className="text-[11px] text-sr-muted block">
+                            {t(item.note)}
                           </span>
                         </div>
                       </div>
@@ -1836,13 +1818,13 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  Question 16 · Section 4
+                  {t("Question 16 · Section 4")}
                 </span>
-                <h1 className="text-2xl font-extrabold text-[#FFFFFF] mt-1 tracking-tight">
-                  What type of diet do you follow?
+                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
+                  {t("What type of diet do you follow?")}
                 </h1>
-                <p className="text-xs text-[#8E8E93] mt-1">
-                  Filters our 300+ recipe database and macro protein source recommendations.
+                <p className="text-xs text-sr-muted mt-1">
+                  {t("Filters our 300+ recipe database and macro protein source recommendations.")}
                 </p>
               </div>
 
@@ -1885,24 +1867,24 @@ export default function AssessmentPage() {
                     onClick={() => selectAndAutoAdvance({ dietType: item.id })}
                     className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       answers.dietType === item.id
-                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
-                        : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
+                        ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
+                        : "border-sr-line bg-sr-panel hover:border-[#333333]"
                     }`}
                   >
                     <div className="flex items-center gap-3.5">
-                      <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#1A1A1A] border border-[#2A2A2A] shrink-0">
+                      <div className="w-12 h-12 rounded-xl overflow-hidden bg-sr-raised border border-sr-line shrink-0">
                         <img
                           src={item.img}
-                          alt={item.title}
+                          alt={t(item.title)}
                           className="w-full h-full object-cover"
                         />
                       </div>
                       <div>
-                        <span className="font-bold text-sm text-white block">
-                          {item.title}
+                        <span className="font-bold text-sm text-sr-ink block">
+                          {t(item.title)}
                         </span>
-                        <p className="text-xs text-[#8E8E93] mt-0.5">
-                          {item.desc}
+                        <p className="text-xs text-sr-muted mt-0.5">
+                          {t(item.desc)}
                         </p>
                       </div>
                     </div>
@@ -1928,13 +1910,13 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-5">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  Question 17 · Section 5 · Focus
+                  {t("Question 17 · Section 5 · Focus")}
                 </span>
-                <h1 className="text-2xl font-extrabold text-[#FFFFFF] mt-1 tracking-tight">
-                  Which muscles are most important to you?
+                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
+                  {t("Which muscles are most important to you?")}
                 </h1>
-                <p className="text-xs text-[#8E8E93] mt-1">
-                  Choose all that apply. Extra sets are prioritized for these muscle groups.
+                <p className="text-xs text-sr-muted mt-1">
+                  {t("Choose all that apply. Extra sets are prioritized for these muscle groups.")}
                 </p>
               </div>
 
@@ -1971,20 +1953,20 @@ export default function AssessmentPage() {
                       }}
                       className={`w-full p-3 rounded-2xl border text-left flex items-center justify-between transition-all ${
                         isSelected
-                          ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.18)] ring-1 ring-sr-accent"
-                          : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
+                          ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.18)] ring-1 ring-sr-accent"
+                          : "border-sr-line bg-sr-panel hover:border-[#333333]"
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#1A1A1A] border border-[#2A2A2A] shrink-0">
+                        <div className="w-12 h-12 rounded-xl overflow-hidden bg-sr-raised border border-sr-line shrink-0">
                           <img
                             src={item.img}
-                            alt={item.label}
+                            alt={t(item.label)}
                             className="w-full h-full object-cover"
                           />
                         </div>
-                        <span className="font-bold text-sm text-white">
-                          {item.label}
+                        <span className="font-bold text-sm text-sr-ink">
+                          {t(item.label)}
                         </span>
                       </div>
                       {isSelected && (
@@ -2010,13 +1992,13 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  Question 18 · Section 5
+                  {t("Question 18 · Section 5")}
                 </span>
-                <h1 className="text-2xl font-extrabold text-[#FFFFFF] mt-1 tracking-tight">
-                  What is your biggest fitness challenge?
+                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
+                  {t("What is your biggest fitness challenge?")}
                 </h1>
-                <p className="text-xs text-[#8E8E93] mt-1">
-                  We customize app reminders and progression pace around your obstacle.
+                <p className="text-xs text-sr-muted mt-1">
+                  {t("We customize app reminders and progression pace around your obstacle.")}
                 </p>
               </div>
 
@@ -2034,16 +2016,16 @@ export default function AssessmentPage() {
                     onClick={() => selectAndAutoAdvance({ fitnessChallenge: item.id })}
                     className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       answers.fitnessChallenge === item.id
-                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
-                        : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
+                        ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
+                        : "border-sr-line bg-sr-panel hover:border-[#333333]"
                     }`}
                   >
                     <div>
-                      <span className="font-bold text-sm text-white block">
-                        {item.label}
+                      <span className="font-bold text-sm text-sr-ink block">
+                        {t(item.label)}
                       </span>
-                      <span className="text-xs text-[#8E8E93] mt-0.5 block">
-                        {item.desc}
+                      <span className="text-xs text-sr-muted mt-0.5 block">
+                        {t(item.desc)}
                       </span>
                     </div>
                     {answers.fitnessChallenge === item.id && (
@@ -2068,13 +2050,13 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  Question 19 · Section 5
+                  {t("Question 19 · Section 5")}
                 </span>
-                <h1 className="text-2xl font-extrabold text-[#FFFFFF] mt-1 tracking-tight">
-                  How often do you currently exercise?
+                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
+                  {t("How often do you currently exercise?")}
                 </h1>
-                <p className="text-xs text-[#8E8E93] mt-1">
-                  Helps adjust the initial deload and ramp-up cycle.
+                <p className="text-xs text-sr-muted mt-1">
+                  {t("Helps adjust the initial deload and ramp-up cycle.")}
                 </p>
               </div>
 
@@ -2092,12 +2074,12 @@ export default function AssessmentPage() {
                     onClick={() => selectAndAutoAdvance({ currentFrequency: item.id })}
                     className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       answers.currentFrequency === item.id
-                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
-                        : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
+                        ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
+                        : "border-sr-line bg-sr-panel hover:border-[#333333]"
                     }`}
                   >
-                    <span className="font-bold text-sm text-white">
-                      {item.label}
+                    <span className="font-bold text-sm text-sr-ink">
+                      {t(item.label)}
                     </span>
                     {answers.currentFrequency === item.id && (
                       <div className="w-6 h-6 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
@@ -2121,13 +2103,13 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  Question 20 · Section 6 · Nutrition
+                  {t("Question 20 · Section 6 · Nutrition")}
                 </span>
-                <h1 className="text-2xl font-extrabold text-[#FFFFFF] mt-1 tracking-tight">
-                  Do you have any food intolerances?
+                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
+                  {t("Do you have any food intolerances?")}
                 </h1>
-                <p className="text-xs text-[#8E8E93] mt-1">
-                  Enforces strict safety allergen filtering across all recipes.
+                <p className="text-xs text-sr-muted mt-1">
+                  {t("Applies allergen filters to automatically suggested recipes.")}
                 </p>
               </div>
 
@@ -2162,18 +2144,18 @@ export default function AssessmentPage() {
                       }}
                       className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
                         isSelected
-                          ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.15)] ring-1 ring-sr-accent"
-                          : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
+                          ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.15)] ring-1 ring-sr-accent"
+                          : "border-sr-line bg-sr-panel hover:border-[#333333]"
                       }`}
                     >
-                      <span className="font-semibold text-sm text-white">
-                        {item.label}
+                      <span className="font-semibold text-sm text-sr-ink">
+                        {t(item.label)}
                       </span>
                       <div
                         className={`w-6 h-6 rounded-lg border flex items-center justify-center transition-colors ${
                           isSelected
                             ? "bg-sr-brand border-sr-accent text-white"
-                            : "border-[#333333] bg-[#1A1A1A]"
+                            : "border-[#333333] bg-sr-raised"
                         }`}
                       >
                         {isSelected && <Check size={14} strokeWidth={3} />}
@@ -2196,13 +2178,13 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  Question 21 · Section 6
+                  {t("Question 21 · Section 6")}
                 </span>
-                <h1 className="text-2xl font-extrabold text-[#FFFFFF] mt-1 tracking-tight">
-                  Are there any foods you don't like?
+                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
+                  {t("Are there any foods you don't like?")}
                 </h1>
-                <p className="text-xs text-[#8E8E93] mt-1">
-                  We will exclude or substitute these ingredients from your meal plan.
+                <p className="text-xs text-sr-muted mt-1">
+                  {t("We will exclude or substitute these ingredients from your meal plan.")}
                 </p>
               </div>
 
@@ -2215,38 +2197,38 @@ export default function AssessmentPage() {
                     }
                     className={`p-4 rounded-2xl border text-center font-bold text-sm transition-all ${
                       !answers.hasDislikedFoods
-                        ? "border-sr-accent bg-[#121212] text-sr-accent"
-                        : "border-[#1F1F1F] bg-[#0E0E0E] text-[#8E8E93]"
+                        ? "border-sr-accent bg-sr-panel text-sr-accent"
+                        : "border-sr-line bg-sr-panel text-sr-muted"
                     }`}
                   >
-                    No, I eat everything
+                    {t("No, I eat everything")}
                   </button>
                   <button
                     type="button"
                     onClick={() => updateAnswers({ hasDislikedFoods: true })}
                     className={`p-4 rounded-2xl border text-center font-bold text-sm transition-all ${
                       answers.hasDislikedFoods
-                        ? "border-sr-accent bg-[#121212] text-sr-accent"
-                        : "border-[#1F1F1F] bg-[#0E0E0E] text-[#8E8E93]"
+                        ? "border-sr-accent bg-sr-panel text-sr-accent"
+                        : "border-sr-line bg-sr-panel text-sr-muted"
                     }`}
                   >
-                    Yes, exclude some
+                    {t("Yes, exclude some")}
                   </button>
                 </div>
 
                 {answers.hasDislikedFoods && (
-                  <div className="p-4 rounded-2xl bg-[#0E0E0E] border border-[#1F1F1F]">
-                    <label className="text-xs text-[#8E8E93] font-semibold block mb-2">
-                      Foods to exclude (e.g. mushrooms, shellfish, cilantro, olives):
+                  <div className="p-4 rounded-2xl bg-sr-panel border border-sr-line">
+                    <label className="text-xs text-sr-muted font-semibold block mb-2">
+                      {t("Foods to exclude (e.g. mushrooms, shellfish, cilantro, olives):")}
                     </label>
                     <input
                       type="text"
-                      placeholder="Type foods here..."
+                      placeholder={t("Type foods here...")}
                       value={answers.dislikedFoodsText || ""}
                       onChange={(e) =>
                         updateAnswers({ dislikedFoodsText: e.target.value })
                       }
-                      className="w-full px-4 py-3 rounded-xl bg-[#141414] border border-[#262626] text-white text-sm focus:outline-none focus:border-sr-accent"
+                      className="w-full px-4 py-3 rounded-xl bg-sr-raised border border-[#262626] text-sr-ink text-sm focus:outline-none focus:border-sr-accent"
                     />
                   </div>
                 )}
@@ -2265,13 +2247,13 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  Question 22 · Section 6 · Final Question
+                  {t("Question 22 · Section 6 · Final Question")}
                 </span>
-                <h1 className="text-2xl font-extrabold text-[#FFFFFF] mt-1 tracking-tight">
-                  How many meals per day would be ideal for you?
+                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
+                  {t("How many meals per day would be ideal for you?")}
                 </h1>
-                <p className="text-xs text-[#8E8E93] mt-1">
-                  Distributes your caloric and protein targets across your preferred schedule.
+                <p className="text-xs text-sr-muted mt-1">
+                  {t("Distributes your caloric and protein targets across your preferred schedule.")}
                 </p>
               </div>
 
@@ -2289,16 +2271,16 @@ export default function AssessmentPage() {
                     onClick={() => selectAndAutoAdvance({ mealsPerDay: item.id })}
                     className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       answers.mealsPerDay === item.id
-                        ? "border-sr-accent bg-[#121212] shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
-                        : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#333333]"
+                        ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
+                        : "border-sr-line bg-sr-panel hover:border-[#333333]"
                     }`}
                   >
                     <div>
-                      <span className="font-bold text-sm text-white block">
-                        {item.label}
+                      <span className="font-bold text-sm text-sr-ink block">
+                        {t(item.label)}
                       </span>
-                      <span className="text-xs text-[#8E8E93] mt-0.5 block">
-                        {item.desc}
+                      <span className="text-xs text-sr-muted mt-0.5 block">
+                        {t(item.desc)}
                       </span>
                     </div>
                     {answers.mealsPerDay === item.id && (
@@ -2322,27 +2304,27 @@ export default function AssessmentPage() {
             >
               <div className="relative w-32 h-32 mb-8">
                 {/* Outer spinning ring */}
-                <div className="absolute inset-0 rounded-full border-4 border-[#1A1A1A]" />
+                <div className="absolute inset-0 rounded-full border-4 border-sr-line" />
                 <div
                   className="absolute inset-0 rounded-full border-4 border-sr-accent border-t-transparent animate-spin"
                   style={{ animationDuration: "1.2s" }}
                 />
                 {/* Center Percentage */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-3xl font-mono font-extrabold text-white">
+                  <span className="text-3xl font-mono font-extrabold text-sr-ink">
                     {analysisProgress}%
                   </span>
                   <span className="text-[10px] font-mono text-sr-accent tracking-widest uppercase">
-                    Analyzing
+                    {t("Analyzing")}
                   </span>
                 </div>
               </div>
 
-              <h2 className="text-2xl font-extrabold text-white mb-2 tracking-tight">
-                Calibrating Your Personalized Plan
+              <h2 className="text-2xl font-extrabold text-sr-ink mb-2 tracking-tight">
+                {t("Calibrating Your Personalized Plan")}
               </h2>
-              <p className="text-xs text-[#8E8E93] max-w-xs mb-8">
-                Evaluating your 22 assessment data points against exercise science libraries.
+              <p className="text-xs text-sr-muted max-w-xs mb-8">
+                {t("Evaluating your 22 assessment data points against exercise science libraries.")}
               </p>
 
               {/* Step Checklist */}
@@ -2358,20 +2340,20 @@ export default function AssessmentPage() {
                     key={idx}
                     className={`p-3 rounded-xl border flex items-center gap-3 transition-colors ${
                       item.isDone
-                        ? "bg-[#0E0E0E] border-sr-accent/40 text-white"
-                        : "bg-[#0A0A0A] border-[#1A1A1A] text-[#555555]"
+                        ? "bg-sr-panel border-sr-accent/40 text-sr-ink"
+                        : "bg-sr-canvas border-sr-line text-[#555555]"
                     }`}
                   >
                     <div
                       className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
                         item.isDone
                           ? "bg-sr-brand text-white"
-                          : "bg-[#1A1A1A] text-[#444444]"
+                          : "bg-sr-raised text-[#444444]"
                       }`}
                     >
                       {item.isDone ? <Check size={12} strokeWidth={3} /> : idx + 1}
                     </div>
-                    <span className="text-xs font-medium">{item.title}</span>
+                    <span className="text-xs font-medium">{t(item.title)}</span>
                   </div>
                 ))}
               </div>
@@ -2389,10 +2371,10 @@ export default function AssessmentPage() {
             >
               <span>
                 {step === 5
-                  ? "Continue"
+                  ? t("Continue")
                   : step === 23
-                  ? "Generate My Plan"
-                  : "Continue"}
+                  ? t("Generate My Plan")
+                  : t("Continue")}
               </span>
               <ChevronRight size={18} strokeWidth={3} />
             </button>

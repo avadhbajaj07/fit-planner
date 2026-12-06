@@ -1,27 +1,26 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { translate, type LanguageCode, type Translate } from "./messages";
 
 export interface LanguageOption {
-  code: string;
+  code: LanguageCode;
   name: string;
   localName: string;
   flag: string;
 }
 
 export const SUPPORTED_LANGUAGES: LanguageOption[] = [
-  { code: "en", name: "English", localName: "English", flag: "🇺🇸" },
-  { code: "es", name: "Spanish", localName: "Español", flag: "🇪🇸" },
-  { code: "fr", name: "French", localName: "Français", flag: "🇫🇷" },
+  { code: "en", name: "English", localName: "English", flag: "🇬🇧" },
+  { code: "pt-PT", name: "Portuguese (Portugal)", localName: "Português (Portugal)", flag: "🇵🇹" },
   { code: "de", name: "German", localName: "Deutsch", flag: "🇩🇪" },
-  { code: "hi", name: "Hindi", localName: "हिन्दी", flag: "🇮🇳" },
-  { code: "pt", name: "Portuguese", localName: "Português", flag: "🇧🇷" },
-  { code: "it", name: "Italian", localName: "Italiano", flag: "🇮🇹" },
-  { code: "ja", name: "Japanese", localName: "日本語", flag: "🇯🇵" }
+  { code: "fr", name: "French", localName: "Français", flag: "🇫🇷" },
+  { code: "it", name: "Italian", localName: "Italiano", flag: "🇮🇹" }
 ];
 
 interface LanguageContextType {
   currentLanguage: LanguageOption;
+  t: Translate;
   setLanguage: (lang: LanguageOption) => void;
   isLanguageModalOpen: boolean;
   setIsLanguageModalOpen: (open: boolean) => void;
@@ -38,10 +37,14 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const saved = localStorage.getItem(LANG_STORAGE_KEY);
     if (saved) {
-      const found = SUPPORTED_LANGUAGES.find((l) => l.code === saved);
+      const found = SUPPORTED_LANGUAGES.find((l) => l.code === (saved === "pt" ? "pt-PT" : saved));
       if (found) setCurrentLanguage(found);
     }
   }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = currentLanguage.code;
+  }, [currentLanguage.code]);
 
   const setLanguage = (lang: LanguageOption) => {
     setCurrentLanguage(lang);
@@ -49,10 +52,16 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     setIsLanguageModalOpen(false);
   };
 
+  const t = useCallback<Translate>(
+    (message, ...values) => translate(currentLanguage.code, message, ...values),
+    [currentLanguage.code],
+  );
+
   return (
     <LanguageContext.Provider
       value={{
         currentLanguage,
+        t,
         setLanguage,
         isLanguageModalOpen,
         setIsLanguageModalOpen

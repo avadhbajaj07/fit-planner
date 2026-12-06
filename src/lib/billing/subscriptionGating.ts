@@ -11,6 +11,10 @@ export function determineAccessLevel(user: UserProfile | null): AccessLevel {
   if (!user) return "visitor";
   if (user.role === "admin") return "admin";
 
+  if (user.membershipExpiresAt && new Date(user.membershipExpiresAt).getTime() <= Date.now()) {
+    return "expired_subscriber";
+  }
+
   if (user.membershipStatus === "active") {
     return "active_subscriber";
   }

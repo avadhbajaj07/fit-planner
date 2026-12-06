@@ -1,16 +1,24 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+const NOINDEX_PATHS = [
+  "/app",
+  "/admin",
+  "/api",
+  "/membership/payment-pending",
+  "/membership/failed",
+  "/membership/cancelled",
+  "/membership/sandbox-checkout"
+];
+
 export function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
 
-  // Check for session cookies
   const hasSessionCookie =
     req.cookies.has("fit_planner_session") ||
     Array.from(req.cookies.getAll()).some(
       (c) => c.name.startsWith("sb-") && c.name.includes("-auth-token")
     );
-  const userRole = req.cookies.get("fit_planner_role")?.value;
 
   // 1. Guard athlete app routes (/app/*)
   if (pathname.startsWith("/app")) {
@@ -21,14 +29,28 @@ export function middleware(req: NextRequest) {
     }
   }
 
-  // 2. Deprecate and redirect legacy /admin routes (system is 100% automated)
+  // 2. Deprecate legacy /admin/* URLs (real admin portal is at /app/admin/payments)
   if (pathname.startsWith("/admin")) {
     return NextResponse.redirect(new URL("/", req.url));
   }
 
-  return NextResponse.next();
+  const res = NextResponse.next();
+
+  // 3. Prevent indexing of private member portals, APIs, checkout status pages, and preview/staging deployments
+  const isStaging = process.env.VERCEL_ENV === "preview";
+  const isPrivatePath = NOINDEX_PATHS.some((prefix) => pathname.startsWith(prefix));
+  if (isStaging || isPrivatePath) {
+    res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+  }
+
+  return res;
 }
 
 export const config = {
-  matcher: ["/app/:path*", "/admin/:path*"]
+  matcher: [
+    "/app/:path*",
+    "/admin/:path*",
+    "/api/:path*",
+    "/membership/:path*"
+  ]
 };

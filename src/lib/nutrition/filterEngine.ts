@@ -4,6 +4,7 @@ import {
   PlannedDailyNutrition,
   AllergenType
 } from "./types";
+import { normalizeIngredientText, resolveIngredientAlias } from "./ingredientAliases";
 import { MEAL_DATABASE } from "./database";
 
 /**
@@ -18,16 +19,16 @@ export function filterEligibleMeals(
     (a) => a !== "none"
   ) as AllergenType[];
   const customAllergens = activeAllergens.includes("other")
-    ? (profile.otherAllergenText ?? "").split(/[,;]+/).map((value) => value.trim().toLowerCase()).filter(Boolean)
+    ? (profile.otherAllergenText ?? "").split(/[,;]+/).map(resolveIngredientAlias).filter(Boolean)
     : [];
 
   const dislikedLower = [
     ...(profile.dislikedFoods || []),
     ...(profile.excludedIngredients || [])
-  ].map((d) => d.toLowerCase().trim());
+  ].map(resolveIngredientAlias);
 
   return allMeals.filter((meal) => {
-    const ingredients = meal.ingredients.map(({ name }) => name).join(" ").toLowerCase();
+    const ingredients = normalizeIngredientText(meal.ingredients.map(({ name }) => name).join(" "));
     if (customAllergens.some((name) => ingredients.includes(name))) return false;
     // 1. HARD ALLERGEN EXCLUSION RULE
     const hasViolatedAllergen = activeAllergens.some((userAllergen) =>
@@ -56,13 +57,13 @@ export function filterEligibleMeals(
 
     // 3. DISLIKED FOODS FILTERING
     if (dislikedLower.length > 0) {
-      const mealText = (
+      const mealText = normalizeIngredientText(
         meal.name +
         " " +
         meal.description +
         " " +
         meal.ingredients.map((i) => i.name).join(" ")
-      ).toLowerCase();
+      );
 
       const containsDisliked = dislikedLower.some(
         (disliked) => disliked.length > 2 && mealText.includes(disliked)
@@ -94,10 +95,10 @@ export function localMealDate(now = new Date()) {
 }
 
 function preferenceScore(meal: MealRecipe, profile: NutritionProfile, date: string) {
-  const recipeText = [meal.name, meal.description, ...meal.ingredients.map(({ name }) => name)].join(" ").toLowerCase();
+  const recipeText = normalizeIngredientText([meal.name, meal.description, ...meal.ingredients.map(({ name }) => name)].join(" "));
   const preferences = new Set(
     [...(profile.likedFoods ?? []), ...(profile.preferredIngredients ?? []), ...(profile.cuisinePreferences ?? [])]
-      .map((value) => value.trim().toLowerCase()).filter(Boolean)
+      .map(resolveIngredientAlias).filter(Boolean)
   );
   const matches = [...preferences].filter((value) => recipeText.includes(value)).length;
   const isNonVegetarian = meal.dietaryTags.includes("non_vegetarian") || meal.dietaryTags.includes("pescatarian");

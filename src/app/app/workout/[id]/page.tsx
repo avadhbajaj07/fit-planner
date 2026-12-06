@@ -1,5 +1,7 @@
 "use client";
 
+import { useCatalogTranslation } from "@/lib/i18n/useCatalogTranslation";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import React, { useState, useEffect, Suspense } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -26,6 +28,8 @@ import {
 } from "@/lib/member/progressionService";
 
 function WorkoutSessionContent() {
+  const { t } = useLanguage();
+  const translateExercise = useCatalogTranslation("exercises");
   const params = useParams();
   const sessionId = params ? (params.id as string) : "";
   const { user } = useAuth();
@@ -76,7 +80,7 @@ function WorkoutSessionContent() {
   if (!session || !program) {
     return (
       <div className="flex-1 flex items-center justify-center p-6 text-sm text-sr-muted">
-        Loading session routine...
+        {t("Loading session routine...")}
       </div>
     );
   }
@@ -168,10 +172,10 @@ function WorkoutSessionContent() {
           className="inline-flex items-center gap-1 text-sm font-medium text-sr-accent active:opacity-70"
         >
           <ChevronLeft size={20} />
-          <span>Today</span>
+          <span>{t("Today")}</span>
         </Link>
         <span className="text-[11px] font-mono tracking-widest uppercase text-sr-muted">
-          WEEK {program.currentWeek} OF {program.totalWeeks} · TRAINING LOG
+          {t("WEEK") + " "} {program.currentWeek} {" " + t("OF") + " "} {program.totalWeeks} {" " + t("· TRAINING LOG") + " "}
         </span>
         <button
           type="button"
@@ -179,14 +183,14 @@ function WorkoutSessionContent() {
           className="flex items-center gap-1 px-3 py-1 rounded-full bg-sr-accent/15 text-sr-accent border border-sr-accent/30 text-xs font-semibold hover:bg-sr-accent/25"
         >
           <Sparkles size={12} />
-          <span>Focus Mode</span>
+          <span>{t("Focus Mode")}</span>
         </button>
       </div>
 
       {isBlockedReview && (
         <div className="p-4 rounded-2xl bg-[#FFB020]/15 border border-[#FFB020]/40 text-xs text-[#FFB020] flex items-center gap-2.5">
           <Lock size={16} className="shrink-0" />
-          <span>This session is pending coach safety review after your reported physical restriction change. Progression is paused until approved.</span>
+          <span>{t("This session is pending coach safety review after your reported physical restriction change. Progression is paused until approved.")}</span>
         </div>
       )}
 
@@ -194,7 +198,7 @@ function WorkoutSessionContent() {
         <div className="p-4 rounded-2xl bg-[#28DA8B]/15 border border-[#28DA8B]/40 text-xs text-[#28DA8B] flex items-center justify-between gap-2">
           <span>{alreadyDoneMessage}</span>
           <Link href="/app/plan" className="font-bold underline shrink-0">
-            View Plan &rarr;
+            {t("View Plan &rarr;")}
           </Link>
         </div>
       )}
@@ -204,22 +208,22 @@ function WorkoutSessionContent() {
           <div className="w-16 h-16 rounded-3xl bg-[#28DA8B]/20 text-[#28DA8B] flex items-center justify-center mx-auto mb-4 border border-[#28DA8B]/40">
             <CheckCircle2 size={32} />
           </div>
-          <h2 className="text-2xl font-extrabold text-sr-ink">Workout Completed!</h2>
+          <h2 className="text-2xl font-extrabold text-sr-ink">{t("Workout Completed!")}</h2>
           <p className="text-xs text-sr-muted mt-2 leading-relaxed">
-            Your Week {program.currentWeek} session has been saved to your training log and analytics.
+            {t("Your Week") + " "} {program.currentWeek} {" " + t("session has been saved to your training log and analytics.") + " "}
           </p>
 
           <div className="grid grid-cols-2 gap-3 mt-6 mb-6">
             <div className="bg-sr-panel p-3 rounded-2xl border border-sr-line">
-              <div className="text-[10px] text-sr-muted uppercase font-mono">Duration</div>
+              <div className="text-[10px] text-sr-muted uppercase font-mono">{t("Duration")}</div>
               <div className="text-lg font-bold num-mono text-sr-accent">
-                {session.estimatedDuration} min
+                {session.estimatedDuration} {" " + t("min") + " "}
               </div>
             </div>
             <div className="bg-sr-panel p-3 rounded-2xl border border-sr-line">
-              <div className="text-[10px] text-sr-muted uppercase font-mono">Exercises</div>
+              <div className="text-[10px] text-sr-muted uppercase font-mono">{t("Exercises")}</div>
               <div className="text-lg font-bold num-mono text-sr-ink">
-                {session.exercises.length} Logged
+                {session.exercises.length} {" " + t("Logged") + " "}
               </div>
             </div>
           </div>
@@ -229,14 +233,14 @@ function WorkoutSessionContent() {
               href="/app/plan"
               className="w-full h-12 rounded-xl bg-sr-brand text-white text-xs font-bold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,48,56,0.3)]"
             >
-              <span>Check Week {program.currentWeek} Progression</span>
+              <span>{t("Check Week") + " "} {program.currentWeek} {" " + t("Progression")}</span>
               <ArrowRight size={15} />
             </Link>
             <Link
               href="/app/today"
               className="w-full h-10 rounded-xl bg-sr-panel border border-sr-line text-sr-muted text-xs font-semibold flex items-center justify-center"
             >
-              Return to Today Dashboard
+              {t("Return to Today Dashboard")}
             </Link>
           </div>
         </div>
@@ -246,18 +250,18 @@ function WorkoutSessionContent() {
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
                 <span className="text-xs font-mono uppercase text-sr-accent">
-                  Week {program.currentWeek} · {session.dayName}
+                  {t("Week") + " "} {program.currentWeek} · {session.dayName}
                 </span>
                 <h1 className="text-2xl md:text-3xl font-extrabold text-sr-ink mt-1">
-                  {session.title}
+                  {t(session.title)}
                 </h1>
                 <div className="flex items-center gap-4 mt-2 text-xs font-mono text-sr-muted">
                   <span className="flex items-center gap-1 text-sr-accent">
-                    <Clock size={13} /> {session.estimatedDuration} min
+                    <Clock size={13} /> {session.estimatedDuration} {" " + t("min") + " "}
                   </span>
                   <span>·</span>
                   <span className="flex items-center gap-1 text-sr-ink">
-                    <Dumbbell size={13} className="text-sr-accent" /> {session.exercises.length} Exercises
+                    <Dumbbell size={13} className="text-sr-accent" /> {session.exercises.length} {" " + t("Exercises") + " "}
                   </span>
                 </div>
               </div>
@@ -268,7 +272,7 @@ function WorkoutSessionContent() {
                 className="w-full sm:w-auto px-6 h-12 rounded-xl bg-sr-brand text-white text-xs font-bold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,48,56,0.3)] active:scale-95 transition-all"
               >
                 <Play size={16} fill="currentColor" />
-                <span>Enter Focus Mode</span>
+                <span>{t("Enter Focus Mode")}</span>
               </button>
             </div>
           </div>
@@ -276,7 +280,7 @@ function WorkoutSessionContent() {
           {/* EXERCISE LOGGING LIST WITH ACTUAL WEIGHT/REPS */}
           <div className="space-y-4">
             <div className="text-xs text-sr-muted font-mono uppercase tracking-wider">
-              Working Sets &amp; Performance Recording
+              {t("Working Sets & Performance Recording")}
             </div>
 
             {session.exercises.map((item, exIdx) => (
@@ -290,7 +294,7 @@ function WorkoutSessionContent() {
                       <div className="w-14 h-14 rounded-xl bg-[#D8F1FD] border border-sr-line overflow-hidden flex items-center justify-center shrink-0">
                         <img
                           src={item.image}
-                          alt={item.exerciseName}
+                          alt={translateExercise(item.exerciseName)}
                           className="w-full h-full object-cover"
                           loading="lazy"
                         />
@@ -301,7 +305,7 @@ function WorkoutSessionContent() {
                         <span className="w-5 h-5 rounded-md bg-sr-panel text-[10px] font-mono font-bold text-sr-accent flex items-center justify-center border border-sr-line">
                           {exIdx + 1}
                         </span>
-                        <h3 className="text-base font-bold text-sr-ink">{item.exerciseName}</h3>
+                        <h3 className="text-base font-bold text-sr-ink">{translateExercise(item.exerciseName)}</h3>
                       </div>
                       <div className="text-xs text-sr-muted mt-0.5">
                         <span className="capitalize">{item.primaryMuscle}</span> ·{" "}
@@ -309,7 +313,7 @@ function WorkoutSessionContent() {
                       </div>
                     </div>
                   </div>
-                  <span className="text-xs font-mono text-sr-accent">{item.restSeconds}s rest</span>
+                  <span className="text-xs font-mono text-sr-accent">{item.restSeconds}{t("s rest")}</span>
                 </div>
 
                 <div className="space-y-2 mt-3 pt-3 border-t border-sr-line/40">
@@ -341,7 +345,7 @@ function WorkoutSessionContent() {
                             {isDone && <CheckCircle2 size={13} className="stroke-[3]" />}
                           </div>
                           <span className="text-xs font-mono font-semibold text-sr-ink">
-                            Set {setIdx + 1}
+                            {t("Set") + " "} {setIdx + 1}
                           </span>
                         </button>
 
@@ -350,7 +354,7 @@ function WorkoutSessionContent() {
                             <input
                               type="number"
                               step="0.5"
-                              placeholder="kg"
+                              placeholder={t("kg")}
                               value={setWeights[k] || ""}
                               onChange={(e) => setSetWeights({ ...setWeights, [k]: e.target.value })}
                               className="w-16 h-7 px-2 rounded-lg bg-sr-canvas border border-sr-line text-sr-ink text-center"
@@ -375,7 +379,7 @@ function WorkoutSessionContent() {
           {/* Session RPE & Notes */}
           <div className="ios-glass-card rounded-2xl p-4 border border-sr-line space-y-3">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-mono uppercase text-sr-muted">Session Effort (RPE 1–10)</span>
+              <span className="font-mono uppercase text-sr-muted">{t("Session Effort (RPE 1–10)")}</span>
               <span className="font-bold text-sr-accent">{rpeRating} / 10</span>
             </div>
             <input
@@ -390,7 +394,7 @@ function WorkoutSessionContent() {
               type="text"
               value={sessionNotes}
               onChange={(e) => setSessionNotes(e.target.value)}
-              placeholder="Optional session note (e.g., felt strong on pressing movements)"
+              placeholder={t("Optional session note (e.g., felt strong on pressing movements)")}
               className="w-full h-10 px-3 rounded-xl bg-sr-canvas border border-sr-line text-xs text-sr-ink"
             />
           </div>
@@ -405,10 +409,10 @@ function WorkoutSessionContent() {
               <CheckCircle2 size={20} className="stroke-[2.5]" />
               <span>
                 {isAlreadyCompleted
-                  ? `Already Completed (Week ${program.currentWeek})`
+                  ? t("Already Completed (Week {0})", program.currentWeek)
                   : isSubmitting
-                  ? "Saving Workout Log..."
-                  : "Complete & Log Workout Session"}
+                  ? t("Saving Workout Log...")
+                  : t("Complete & Log Workout Session")}
               </span>
             </button>
           </div>
@@ -429,8 +433,9 @@ function WorkoutSessionContent() {
 }
 
 export default function WorkoutSessionPage() {
+  const { t } = useLanguage();
   return (
-    <Suspense fallback={<div className="p-6 text-sm text-sr-muted">Loading Workout Session...</div>}>
+    <Suspense fallback={<div className="p-6 text-sm text-sr-muted">{t("Loading Workout Session...")}</div>}>
       <WorkoutSessionContent />
     </Suspense>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { BrandMark } from "@/components/brand/BrandMark";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -31,6 +32,7 @@ import { GeneratedPlan, AssessmentAnswers } from "@/lib/engine/types";
 import { BodyDiagram } from "@/components/assessment/BodyDiagram";
 
 export default function ResultsPage() {
+  const { t } = useLanguage();
   const router = useRouter();
   const [answers, setAnswers] = useState<AssessmentAnswers | null>(null);
   const [plan, setPlan] = useState<GeneratedPlan | null>(null);
@@ -59,7 +61,7 @@ export default function ResultsPage() {
       <div className="min-h-screen bg-sr-canvas flex items-center justify-center p-4">
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 border-2 border-sr-accent border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm text-[#8E8E93]">Calibrating your customized plan...</p>
+          <p className="text-sm text-sr-muted">{t("Calibrating your customized plan...")}</p>
         </div>
       </div>
     );
@@ -96,23 +98,23 @@ export default function ResultsPage() {
   return (
     <div className="min-h-[100dvh] bg-sr-canvas text-sr-ink flex flex-col justify-between selection:bg-sr-accent selection:text-[#000000]">
       {/* iOS Navigation Header */}
-      <header className="sticky top-0 z-40 bg-[#000000]/90 backdrop-blur-xl border-b border-[#1A1A1A] px-4 py-3">
+      <header className="sticky top-0 z-40 bg-sr-canvas/95 backdrop-blur-xl border-b border-sr-line px-4 py-3">
         <div className="max-w-md md:max-w-2xl mx-auto flex items-center justify-between">
           <Link
             href="/assessment"
             className="text-xs text-sr-accent font-semibold flex items-center gap-1 active:opacity-70"
           >
-            <span>← Edit Answers</span>
+            <span>{t("← Edit Answers")}</span>
           </Link>
           <div className="text-center">
             <div className="mb-1 flex justify-center"><BrandMark size={30} /></div>
-            <h1 className="text-sm font-extrabold text-[#FFFFFF]">Your Blueprint</h1>
+            <h1 className="text-sm font-extrabold text-sr-ink">{t("Your Blueprint")}</h1>
           </div>
           <Link
             href="/auth/signup"
             className="text-xs font-bold text-sr-accent hover:underline"
           >
-            Create Account
+            {t("Create Account")}
           </Link>
         </div>
       </header>
@@ -120,34 +122,34 @@ export default function ResultsPage() {
       {/* Main Content */}
       <main className="flex-1 max-w-md md:max-w-2xl w-full mx-auto px-4 py-6 space-y-6">
         {/* Step 2 Header Banner */}
-        <div className="rounded-3xl p-6 bg-[#0E0E0E] border border-[#1F1F1F] relative overflow-hidden shadow-[0_0_30px_rgba(255,48,56,0.08)]">
+        <div className="rounded-3xl p-6 bg-sr-panel border border-sr-line relative overflow-hidden shadow-[0_0_30px_rgba(255,48,56,0.08)]">
           <div className="absolute -top-12 -right-12 w-48 h-48 bg-sr-accent/15 rounded-full blur-3xl pointer-events-none" />
 
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sr-accent/15 text-sr-accent border border-sr-accent/30 text-xs font-semibold mb-2">
                 <Sparkles size={13} />
-                <span>22-Point Assessment Complete</span>
+                <span>{t("22-Point Assessment Complete")}</span>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                {splitFormatted}
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-sr-ink tracking-tight">
+                {t(splitFormatted)}
               </h2>
-              <p className="text-xs text-[#8E8E93] mt-1">
-                Calibrated for {goalName} · {answers.fitnessLevel?.replace(/_/g, " ")} level
+              <p className="text-xs text-sr-muted mt-1">
+                {t("Calibrated for") + " "} {t(goalName)} · {answers.fitnessLevel?.replace(/_/g, " ")} {" " + t("level") + " "}
               </p>
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="bg-[#141414] px-3.5 py-2.5 rounded-2xl border border-[#242424] text-center">
-                <div className="text-[10px] text-[#8E8E93] uppercase font-mono">Frequency</div>
+              <div className="bg-sr-raised px-3.5 py-2.5 rounded-2xl border border-sr-line text-center">
+                <div className="text-[10px] text-sr-muted uppercase font-mono">{t("Frequency")}</div>
                 <div className="text-lg font-bold font-mono text-sr-accent">
-                  {plan.daysPerWeek} <span className="text-xs text-[#8E8E93]">days</span>
+                  {plan.daysPerWeek} <span className="text-xs text-sr-muted">{t("days")}</span>
                 </div>
               </div>
-              <div className="bg-[#141414] px-3.5 py-2.5 rounded-2xl border border-[#242424] text-center">
-                <div className="text-[10px] text-[#8E8E93] uppercase font-mono">Duration</div>
+              <div className="bg-sr-raised px-3.5 py-2.5 rounded-2xl border border-sr-line text-center">
+                <div className="text-[10px] text-sr-muted uppercase font-mono">{t("Duration")}</div>
                 <div className="text-lg font-bold font-mono text-sr-accent">
-                  {plan.durationMinutes} <span className="text-xs text-[#8E8E93]">min</span>
+                  {plan.durationMinutes} <span className="text-xs text-sr-muted">{t("min")}</span>
                 </div>
               </div>
             </div>
@@ -158,9 +160,9 @@ export default function ResultsPage() {
             <div className="mt-5 p-3.5 rounded-2xl bg-amber-950/30 border border-amber-500/40 flex items-start gap-3">
               <ShieldAlert size={18} className="text-amber-400 shrink-0 mt-0.5" />
               <div>
-                <h4 className="text-xs font-bold text-amber-400">Restricted Mode Active</h4>
+                <h4 className="text-xs font-bold text-amber-400">{t("Restricted Mode Active")}</h4>
                 <p className="text-xs text-sr-ink mt-0.5 leading-relaxed">
-                  {plan.safetyNotice}
+                  {t(plan.safetyNotice)}
                 </p>
               </div>
             </div>
@@ -168,93 +170,93 @@ export default function ResultsPage() {
         </div>
 
         {/* Biometrics & Body Composition Card */}
-        <div className="rounded-3xl p-5 bg-[#0E0E0E] border border-[#1F1F1F]">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2 mb-3">
+        <div className="rounded-3xl p-5 bg-sr-panel border border-sr-line">
+          <h3 className="text-sm font-bold text-sr-ink flex items-center gap-2 mb-3">
             <Scale size={16} className="text-sr-accent" />
-            <span>Biometric Profile &amp; Body Composition</span>
+            <span>{t("Biometric Profile & Body Composition")}</span>
           </h3>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div className="p-3 rounded-2xl bg-[#141414] border border-[#222222]">
-              <span className="text-[10px] text-[#8E8E93] uppercase font-mono block">Height</span>
-              <span className="text-base font-bold font-mono text-white">
-                {answers.heightCm || 178} cm
+            <div className="p-3 rounded-2xl bg-sr-raised border border-sr-line">
+              <span className="text-[10px] text-sr-muted uppercase font-mono block">{t("Height")}</span>
+              <span className="text-base font-bold font-mono text-sr-ink">
+                {answers.heightCm || 178} {" " + t("cm") + " "}
               </span>
             </div>
-            <div className="p-3 rounded-2xl bg-[#141414] border border-[#222222]">
-              <span className="text-[10px] text-[#8E8E93] uppercase font-mono block">Weight</span>
-              <span className="text-base font-bold font-mono text-white">
-                {answers.weightKg || 78} kg
+            <div className="p-3 rounded-2xl bg-sr-raised border border-sr-line">
+              <span className="text-[10px] text-sr-muted uppercase font-mono block">{t("Weight")}</span>
+              <span className="text-base font-bold font-mono text-sr-ink">
+                {answers.weightKg || 78} {" " + t("kg") + " "}
               </span>
             </div>
-            <div className="p-3 rounded-2xl bg-[#141414] border border-[#222222]">
-              <span className="text-[10px] text-[#8E8E93] uppercase font-mono block">Target</span>
+            <div className="p-3 rounded-2xl bg-sr-raised border border-sr-line">
+              <span className="text-[10px] text-sr-muted uppercase font-mono block">{t("Target")}</span>
               <span className="text-base font-bold font-mono text-sr-accent">
-                {answers.targetWeightKg ? `${answers.targetWeightKg} kg` : "Maintenance"}
+                {answers.targetWeightKg ? t("{0} kg", answers.targetWeightKg) : t("Maintenance")}
               </span>
             </div>
-            <div className="p-3 rounded-2xl bg-[#141414] border border-[#222222]">
-              <span className="text-[10px] text-[#8E8E93] uppercase font-mono block">Body Shape</span>
-              <span className="text-base font-bold font-mono text-white capitalize">
-                {answers.bodyShape ? answers.bodyShape.replace(/_/g, " ") : "Average"}
+            <div className="p-3 rounded-2xl bg-sr-raised border border-sr-line">
+              <span className="text-[10px] text-sr-muted uppercase font-mono block">{t("Body Shape")}</span>
+              <span className="text-base font-bold font-mono text-sr-ink capitalize">
+                {answers.bodyShape ? answers.bodyShape.replace(/_/g, " ") : t("Average")}
               </span>
             </div>
           </div>
         </div>
 
         {/* Nutrition Guidance Card */}
-        <div className="rounded-3xl p-5 bg-[#0E0E0E] border border-[#1F1F1F]">
+        <div className="rounded-3xl p-5 bg-sr-panel border border-sr-line">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+            <h3 className="text-sm font-bold text-sr-ink flex items-center gap-2">
               <Apple size={16} className="text-sr-accent" />
-              <span>Calibrated Daily Nutrition &amp; Macros</span>
+              <span>{t("Calibrated Daily Nutrition & Macros")}</span>
             </h3>
-            <span className="text-[11px] font-mono text-[#8E8E93] capitalize">
-              {answers.dietType?.replace(/_/g, " ") || "Flexible Diet"} · {answers.mealsPerDay || 3} Meals/Day
+            <span className="text-[11px] font-mono text-sr-muted capitalize">
+              {answers.dietType?.replace(/_/g, " ") || t("Flexible Diet")} · {answers.mealsPerDay || 3} {" " + t("Meals/Day") + " "}
             </span>
           </div>
 
           <div className="grid grid-cols-4 gap-2 text-center">
-            <div className="p-3 rounded-2xl bg-[#141414] border border-[#242424]">
-              <div className="text-[10px] text-[#8E8E93] uppercase font-mono">Calories</div>
-              <div className="text-lg font-bold font-mono text-white mt-0.5">
+            <div className="p-3 rounded-2xl bg-sr-raised border border-sr-line">
+              <div className="text-[10px] text-sr-muted uppercase font-mono">{t("Calories")}</div>
+              <div className="text-lg font-bold font-mono text-sr-ink mt-0.5">
                 {targetCalories}
               </div>
-              <div className="text-[10px] text-[#8E8E93]">kcal/day</div>
+              <div className="text-[10px] text-sr-muted">{t("kcal/day")}</div>
             </div>
-            <div className="p-3 rounded-2xl bg-[#141414] border border-[#242424]">
-              <div className="text-[10px] text-[#8E8E93] uppercase font-mono">Protein</div>
+            <div className="p-3 rounded-2xl bg-sr-raised border border-sr-line">
+              <div className="text-[10px] text-sr-muted uppercase font-mono">{t("Protein")}</div>
               <div className="text-lg font-bold font-mono text-sr-accent mt-0.5">
                 {targetProteinGrams}g
               </div>
-              <div className="text-[10px] text-[#8E8E93]">2.0g/kg</div>
+              <div className="text-[10px] text-sr-muted">{t("2.0g/kg")}</div>
             </div>
-            <div className="p-3 rounded-2xl bg-[#141414] border border-[#242424]">
-              <div className="text-[10px] text-[#8E8E93] uppercase font-mono">Carbs</div>
-              <div className="text-lg font-bold font-mono text-white mt-0.5">
+            <div className="p-3 rounded-2xl bg-sr-raised border border-sr-line">
+              <div className="text-[10px] text-sr-muted uppercase font-mono">{t("Carbs")}</div>
+              <div className="text-lg font-bold font-mono text-sr-ink mt-0.5">
                 {targetCarbsGrams}g
               </div>
-              <div className="text-[10px] text-[#8E8E93]">energy</div>
+              <div className="text-[10px] text-sr-muted">{t("energy")}</div>
             </div>
-            <div className="p-3 rounded-2xl bg-[#141414] border border-[#242424]">
-              <div className="text-[10px] text-[#8E8E93] uppercase font-mono">Fats</div>
-              <div className="text-lg font-bold font-mono text-white mt-0.5">
+            <div className="p-3 rounded-2xl bg-sr-raised border border-sr-line">
+              <div className="text-[10px] text-sr-muted uppercase font-mono">{t("Fats")}</div>
+              <div className="text-lg font-bold font-mono text-sr-ink mt-0.5">
                 {targetFatsGrams}g
               </div>
-              <div className="text-[10px] text-[#8E8E93]">hormones</div>
+              <div className="text-[10px] text-sr-muted">{t("hormones")}</div>
             </div>
           </div>
         </div>
 
         {/* 7-Day Training Cadence */}
-        <div className="rounded-3xl p-5 bg-[#0E0E0E] border border-[#1F1F1F]">
+        <div className="rounded-3xl p-5 bg-sr-panel border border-sr-line">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+            <h3 className="text-sm font-bold text-sr-ink flex items-center gap-2">
               <Calendar size={16} className="text-sr-accent" />
-              <span>Proposed 7-Day Workout Cadence</span>
+              <span>{t("Proposed 7-Day Workout Cadence")}</span>
             </h3>
-            <span className="text-xs text-[#8E8E93] font-mono">
-              {plan.daysPerWeek} active / {7 - plan.daysPerWeek} rest
+            <span className="text-xs text-sr-muted font-mono">
+              {plan.daysPerWeek} {" " + t("active /") + " "} {7 - plan.daysPerWeek} {" " + t("rest") + " "}
             </span>
           </div>
 
@@ -265,7 +267,7 @@ export default function ResultsPage() {
                 className={`p-3 rounded-2xl border flex items-center justify-between transition-colors ${
                   session.isRestDay
                     ? "bg-[#0A0A0A] border-[#1C1C1C] text-[#666666]"
-                    : "bg-[#141414] border-[#262626] text-white"
+                    : "bg-sr-raised border-[#262626] text-sr-ink"
                 }`}
               >
                 <div className="flex items-center gap-3">
@@ -274,23 +276,23 @@ export default function ResultsPage() {
                   </span>
                   <div>
                     <div className="text-sm font-semibold leading-tight">
-                      {session.title}
+                      {t(session.title)}
                     </div>
-                    <div className="text-[11px] text-[#8E8E93]">
+                    <div className="text-[11px] text-sr-muted">
                       {session.isRestDay
-                        ? "Active mobility & muscle recovery"
-                        : `${session.exercises.length} Exercises · ${session.estimatedDuration} min`}
+                        ? t("Active mobility & muscle recovery")
+                        : t("{0} Exercises · {1} min", session.exercises.length, session.estimatedDuration)}
                     </div>
                   </div>
                 </div>
                 <span
                   className={`text-[10px] px-2.5 py-1 rounded-full font-mono ${
                     session.isRestDay
-                      ? "bg-[#101010] text-[#666666] border border-[#1F1F1F]"
+                      ? "bg-[#101010] text-[#666666] border border-sr-line"
                       : "bg-sr-accent/15 text-sr-accent font-bold border border-sr-accent/30"
                   }`}
                 >
-                  {session.isRestDay ? "Rest" : "Training"}
+                  {session.isRestDay ? t("Rest") : t("Training")}
                 </span>
               </div>
             ))}
@@ -298,22 +300,22 @@ export default function ResultsPage() {
         </div>
 
         {/* "Why This Plan" (Transparent Recommendation Engine) */}
-        <div className="rounded-3xl p-5 bg-[#0E0E0E] border border-[#1F1F1F]">
+        <div className="rounded-3xl p-5 bg-sr-panel border border-sr-line">
           <div className="flex items-center gap-2 mb-3">
             <HelpCircle size={16} className="text-sr-accent" />
-            <h3 className="text-sm font-bold text-white">
-              Why This Plan? (Transparent Engine Rationale)
+            <h3 className="text-sm font-bold text-sr-ink">
+              {t("Why This Plan? (Transparent Engine Rationale)")}
             </h3>
           </div>
-          <p className="text-xs text-[#8E8E93] mb-3 leading-relaxed">
-            Every parameter is calculated deterministically from your 22 assessment answers:
+          <p className="text-xs text-sr-muted mb-3 leading-relaxed">
+            {t("Every parameter is calculated deterministically from your 22 assessment answers:")}
           </p>
 
           <div className="space-y-2">
             {plan.rationale.map((point, index) => (
               <div
                 key={index}
-                className="p-3 rounded-xl bg-[#141414] border border-[#222222] flex items-start gap-2.5"
+                className="p-3 rounded-xl bg-sr-raised border border-sr-line flex items-start gap-2.5"
               >
                 <div className="w-5 h-5 rounded-full bg-sr-accent/15 text-sr-accent text-[11px] font-mono font-bold flex items-center justify-center shrink-0 mt-0.5">
                   {index + 1}
@@ -326,13 +328,13 @@ export default function ResultsPage() {
       </main>
 
       {/* iOS Sticky Thumb Action (Step 3: Create Account) */}
-      <footer className="sticky bottom-0 z-40 bg-[#000000]/90 backdrop-blur-xl border-t border-[#1F1F1F] px-4 py-3 pb-safe">
+      <footer className="sticky bottom-0 z-40 bg-[#000000]/90 backdrop-blur-xl border-t border-sr-line px-4 py-3 pb-safe">
         <div className="max-w-md md:max-w-2xl mx-auto flex items-center gap-3">
           <Link
             href="/auth/signup"
             className="w-full h-[52px] rounded-2xl bg-sr-brand text-white font-extrabold text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(255,48,56,0.35)] active:scale-[0.98] transition-all hover:bg-sr-brand-hover"
           >
-            <span>Save My Plan &amp; Create Account</span>
+            <span>{t("Save My Plan & Create Account")}</span>
             <ArrowRight size={18} strokeWidth={3} />
           </Link>
         </div>

@@ -2,6 +2,7 @@ import { BillingProvider, PaymentProviderType } from "./types";
 import { StripeBillingAdapter } from "./stripeAdapter";
 import { RazorpayBillingAdapter } from "./razorpayAdapter";
 import { SandboxBillingAdapter } from "./sandboxAdapter";
+import { EupagoBillingAdapter } from "./eupagoAdapter";
 
 class NullBillingAdapter implements BillingProvider {
   name = "none" as const;
@@ -14,7 +15,7 @@ class NullBillingAdapter implements BillingProvider {
     return {
       status: "setup_required" as const,
       errorMessage:
-        "No payment provider is currently configured. Select Stripe, Razorpay, or Sandbox in platform settings and add API keys to .env.local."
+        "No payment provider is currently configured. Select Eupago, Stripe, Razorpay, or Sandbox in platform settings and add server-side credentials."
     };
   }
 
@@ -45,6 +46,10 @@ export function getActiveBillingProvider(
 
   if (chosen === "razorpay") {
     return new RazorpayBillingAdapter();
+  }
+
+  if (chosen === "eupago") {
+    return new EupagoBillingAdapter();
   }
 
   if (chosen === "sandbox") {

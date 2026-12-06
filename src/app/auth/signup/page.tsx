@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { LanguageButton } from "@/components/navigation/LanguageButton";
 import { BrandMark } from "@/components/brand/BrandMark";
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -14,8 +16,10 @@ import {
   Database
 } from "lucide-react";
 import { useAuth } from "@/lib/auth/authContext";
+import { LegalAcceptance } from "@/components/legal/LegalAcceptance";
 
 export default function SignupPage() {
+  const { t } = useLanguage();
   const router = useRouter();
   const { signup, loginAsDemo, loginWithGoogle, loginWithFacebook, isSupabaseConfigured } = useAuth();
 
@@ -26,8 +30,12 @@ export default function SignupPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
   const [isFacebookSubmitting, setIsFacebookSubmitting] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [privacyAcknowledged, setPrivacyAcknowledged] = useState(false);
 
   const [referralCode, setReferralCode] = useState<string | null>(null);
+  const [verificationSentTo, setVerificationSentTo] = useState<string | null>(null);
+  const [isInAppBrowser, setIsInAppBrowser] = useState(false);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -42,11 +50,18 @@ export default function SignupPage() {
         localStorage.setItem("sr_pending_referral_code", cleanRef);
         setReferralCode(cleanRef);
       }
+      if (/FBAN|FBAV|Instagram|Line\/|MicroMessenger/i.test(navigator.userAgent || "")) {
+        setIsInAppBrowser(true);
+      }
     }
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!termsAccepted || !privacyAcknowledged) {
+      setError("Please accept the terms and acknowledge the privacy policy.");
+      return;
+    }
     if (!email || !password || !name) {
       setError("Please fill in all fields.");
       return;
@@ -61,7 +76,9 @@ export default function SignupPage() {
     const res = await signup(email, password, name);
     setIsSubmitting(false);
 
-    if (res.success) {
+    if (res.success && res.requiresEmailVerification) {
+      setVerificationSentTo(email.trim());
+    } else if (res.success) {
       router.push("/membership");
     } else {
       setError(res.error || "Signup failed.");
@@ -74,6 +91,10 @@ export default function SignupPage() {
   };
 
   const handleGoogleSignup = async () => {
+    if (!termsAccepted || !privacyAcknowledged) {
+      setError("Please accept the terms and acknowledge the privacy policy.");
+      return;
+    }
     try {
       setIsGoogleSubmitting(true);
       setError(null);
@@ -89,6 +110,10 @@ export default function SignupPage() {
   };
 
   const handleFacebookSignup = async () => {
+    if (!termsAccepted || !privacyAcknowledged) {
+      setError("Please accept the terms and acknowledge the privacy policy.");
+      return;
+    }
     try {
       setIsFacebookSubmitting(true);
       setError(null);
@@ -110,9 +135,12 @@ export default function SignupPage() {
           href="/results"
           className="text-xs text-sr-accent font-medium active:opacity-70"
         >
-          ← Back to Blueprint
+          {t("← Back to Blueprint")}
         </Link>
-        <BrandMark />
+        <div className="flex items-center gap-2">
+          <LanguageButton compact />
+          <BrandMark />
+        </div>
       </header>
 
       <main className="max-w-md w-full mx-auto my-auto py-6">
@@ -120,13 +148,13 @@ export default function SignupPage() {
           <div className="w-12 h-12 rounded-2xl bg-sr-panel border border-sr-accent/30 flex items-center justify-center text-sr-accent mx-auto mb-3">
             <ShieldCheck size={26} />
           </div>
-          <h1 className="text-2xl font-bold text-sr-ink">Save Your Training Plan</h1>
+          <h1 className="text-2xl font-bold text-sr-ink">{t("Save Your Training Plan")}</h1>
           <p className="text-xs text-sr-muted mt-1.5">
-            Create your account to sync your generated split, exercises, and progression logs.
+            {t("Create your account to sync your generated split, exercises, and progression logs.")}
           </p>
           {referralCode && (
             <div className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sr-accent/15 border border-sr-accent/40 text-[11px] font-mono text-sr-accent">
-              Invited via Referral Code: {referralCode}
+              {t("Invited via Referral Code:") + " "} {referralCode}
             </div>
           )}
         </div>
@@ -136,20 +164,49 @@ export default function SignupPage() {
           <div className="mb-5 p-3.5 rounded-2xl bg-sr-panel border border-[#FFB020]/40 flex items-start gap-2.5">
             <Database size={18} className="text-[#FFB020] shrink-0 mt-0.5" />
             <div className="text-xs text-sr-ink leading-relaxed">
-              <span className="font-semibold text-[#FFB020]">External Service Note:</span>{" "}
-              Supabase Auth is currently in development mode. You can test the complete app flow using a Local Demo Athlete account below.
+              <span className="font-semibold text-[#FFB020]">{t("External Service Note:")}</span>{" "}
+              {t("Supabase Auth is currently in development mode. You can test the complete app flow using a Local Demo Athlete account below.")}
             </div>
+          </div>
+        )}
+
+        {isInAppBrowser && (
+          <div className="mb-4 p-3 rounded-xl bg-[#FFB020]/15 border border-[#FFB020]/40 text-xs text-sr-muted">
+            <strong className="text-[#FFB020]">{t("In-App Browser Detected:")}</strong>{" "}
+            {t("Google Sign-Up requires opening this page in Safari or Chrome. Facebook and Email sign-up work directly here.")}
+          </div>
+        )}
+
+        {verificationSentTo && (
+          <div className="mb-4 p-4 rounded-2xl bg-[#28DA8B]/15 border border-[#28DA8B]/40 text-xs text-sr-ink space-y-1.5">
+            <div className="font-bold text-[#28DA8B]">{t("Check Your Email to Confirm Account")}</div>
+            <p className="text-sr-muted">
+              {t("We sent a verification link to")} <strong>{verificationSentTo}</strong>.{" "}
+              {t("Confirm your inbox, then log in to continue to your membership.")}
+            </p>
+            <Link href="/auth/login?next=/membership" className="inline-block font-bold text-sr-accent underline pt-1">
+              {t("Go to Login →")}
+            </Link>
           </div>
         )}
 
         {error && (
           <div className="mb-4 p-3 rounded-xl bg-[#FF5C5C]/15 border border-[#FF5C5C]/40 text-xs text-[#FF5C5C] flex items-center gap-2">
             <AlertCircle size={15} />
-            <span>{error}</span>
+            <span>{t(error)}</span>
           </div>
         )}
 
-        {/* Social Signups (Google & Facebook dummy) */}
+        <div className="mb-5">
+          <LegalAcceptance
+            termsAccepted={termsAccepted}
+            privacyAcknowledged={privacyAcknowledged}
+            onTermsChange={setTermsAccepted}
+            onPrivacyChange={setPrivacyAcknowledged}
+          />
+        </div>
+
+        {/* Social Signups (Google & Facebook) */}
         <div className="space-y-2.5 mb-5">
           <button
             type="button"
@@ -160,7 +217,7 @@ export default function SignupPage() {
             {isGoogleSubmitting ? (
               <div className="flex items-center gap-2 text-gray-700">
                 <div className="w-4 h-4 border-2 border-gray-400 border-t-gray-800 rounded-full animate-spin" />
-                <span>Connecting to Google...</span>
+                <span>{t("Connecting to Google...")}</span>
               </div>
             ) : (
               <>
@@ -182,7 +239,7 @@ export default function SignupPage() {
                     d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.36 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
                   />
                 </svg>
-                <span>Continue with Google</span>
+                <span>{t("Continue with Google")}</span>
               </>
             )}
           </button>
@@ -196,14 +253,14 @@ export default function SignupPage() {
             {isFacebookSubmitting ? (
               <div className="flex items-center gap-2 text-white">
                 <div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                <span>Connecting to Facebook...</span>
+                <span>{t("Connecting to Facebook...")}</span>
               </div>
             ) : (
               <>
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                   <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
                 </svg>
-                <span>Continue with Facebook</span>
+                <span>{t("Continue with Facebook")}</span>
               </>
             )}
           </button>
@@ -212,7 +269,7 @@ export default function SignupPage() {
         <div className="flex items-center gap-3 my-5">
           <div className="flex-1 h-px bg-white/10" />
           <span className="text-[11px] font-mono uppercase text-sr-muted tracking-wider">
-            or register with email
+            {t("or register with email")}
           </span>
           <div className="flex-1 h-px bg-white/10" />
         </div>
@@ -224,7 +281,7 @@ export default function SignupPage() {
                 <User size={18} className="text-sr-muted" />
                 <input
                   type="text"
-                  placeholder="Full Name"
+                  placeholder={t("Full Name")}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="w-full bg-transparent text-sm text-sr-ink placeholder:text-sr-muted/50 outline-none"
@@ -238,7 +295,7 @@ export default function SignupPage() {
                 <Mail size={18} className="text-sr-muted" />
                 <input
                   type="email"
-                  placeholder="Email Address"
+                  placeholder={t("Email Address")}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full bg-transparent text-sm text-sr-ink placeholder:text-sr-muted/50 outline-none"
@@ -252,7 +309,7 @@ export default function SignupPage() {
                 <Lock size={18} className="text-sr-muted" />
                 <input
                   type="password"
-                  placeholder="Password (min 6 characters)"
+                  placeholder={t("Password (min 6 characters)")}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full bg-transparent text-sm text-sr-ink placeholder:text-sr-muted/50 outline-none"
@@ -264,36 +321,38 @@ export default function SignupPage() {
 
           <button
             type="submit"
-            disabled={isSubmitting}
+            disabled={isSubmitting || !termsAccepted || !privacyAcknowledged}
             className="w-full h-[50px] rounded-[14px] bg-sr-brand text-white font-bold text-sm flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,48,56,0.3)] active:scale-[0.98] transition-all hover:bg-sr-brand-hover"
           >
-            <span>{isSubmitting ? "Creating Profile..." : "Create Account & Save Plan"}</span>
+            <span>{isSubmitting ? t("Creating Profile...") : t("Create Account & Save Plan")}</span>
             <ArrowRight size={17} />
           </button>
         </form>
 
         {/* 1-Click Demo Login option */}
         <div className="mt-4 pt-4 border-t border-sr-line/40 text-center">
-          <p className="text-xs text-sr-muted mb-2.5">Reviewing as Evaluator or Developer?</p>
+          <p className="text-xs text-sr-muted mb-2.5">{t("Reviewing as Evaluator or Developer?")}</p>
           <button
             type="button"
             onClick={handleDemo}
             className="w-full py-3 rounded-2xl bg-sr-panel border border-sr-line text-xs font-semibold text-sr-accent hover:border-sr-accent/50 transition-colors flex items-center justify-center gap-2"
           >
-            <span>Continue as Demo Athlete (Demo Data)</span>
+            <span>{t("Continue as Demo Athlete (Demo Data)")}</span>
           </button>
         </div>
 
         <div className="mt-6 text-center text-xs text-sr-muted">
-          Already have an account?{" "}
+          {t("Already have an account?")}{" "}
           <Link href="/auth/login" className="text-sr-accent font-semibold hover:underline">
-            Log In
+            {t("Log In")}
           </Link>
         </div>
       </main>
 
       <footer className="text-center text-[11px] text-sr-muted/60 pb-safe">
-        By creating an account you agree to our Terms of Service & Privacy Policy.
+        <Link href="/terms" className="underline">{t("Terms and Conditions")}</Link>
+        {" · "}
+        <Link href="/privacy" className="underline">{t("Privacy Policy")}</Link>
       </footer>
     </div>
   );

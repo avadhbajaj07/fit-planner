@@ -1,37 +1,55 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Shape Radar Core E2E Flows", () => {
-  test("1. Homepage Navigation, Anchors & AI Modal", async ({ page }) => {
+  test("1. Homepage footer navigation and account controls", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveTitle(/Shape Radar/);
 
-    // Verify main section anchors exist in DOM
-    const workoutPlan = page.locator("#workout-plan");
-    await expect(workoutPlan).toBeAttached();
+    const header = page.getByRole("banner");
+    const loginLink = header.getByRole("link", { name: "Log in", exact: true });
+    const accountMenu = header.getByRole("button", { name: "Account menu" });
+    await expect(loginLink).toBeVisible();
+    await expect(accountMenu).toHaveCount(0);
+    await expect(header.getByRole("navigation")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /open (main )?menu|ask shape radar/i })).toHaveCount(0);
 
-    const nutrition = page.locator("#nutrition");
-    await expect(nutrition).toBeAttached();
-
-    const faq = page.locator("#faq");
-    await expect(faq).toBeAttached();
-
-    // Verify FAQ accordion expands
-    const firstFaqButton = page.locator("#faq button").first();
-    await firstFaqButton.click();
-    await expect(page.locator("text=evidence-based progressive overload").first()).toBeVisible();
-
-    // Test Ask Shape Radar modal
-    const searchPill = page.locator('button[aria-label="Ask Shape Radar workout assistant"], div[aria-label="Ask Shape Radar Assistant"]').first();
-    if (await searchPill.isVisible()) {
-      await searchPill.click();
-      await expect(page.locator("h2:has-text('Ask Shape Radar')")).toBeVisible();
-      const input = page.locator('input[placeholder*="Type the workout"]');
-      await input.fill("How to add 10kg to bench");
-      await page.keyboard.press("Enter");
-      await expect(page.locator("text=Upper Body Hypertrophy").first()).toBeVisible({ timeout: 10000 });
-      // Close modal
-      await page.locator('button[aria-label="Close dialog"]').click();
+    const footerLinks = page.getByRole("navigation", { name: "Homepage sections" });
+    for (const [name, destination] of [
+      ["Workouts", "#workout-plan"],
+      ["Progressive Overload", "#progressive-overload"],
+      ["Nutrition", "#nutrition"],
+      ["Experiences of Pros", "#pros"],
+      ["FAQ", "#faq"],
+    ]) {
+      await expect(footerLinks.getByRole("link", { name, exact: true })).toHaveAttribute("href", destination);
+      await expect(page.locator(destination)).toBeAttached();
     }
+
+    await footerLinks.getByRole("link", { name: "FAQ", exact: true }).click();
+    await expect(page).toHaveURL(/#faq$/);
+    await page.getByRole("button", { name: "How does Shape Radar work?" }).click();
+    await expect(page.getByText(/Shape Radar delivers evidence-based progressive overload algorithms/)).toBeVisible();
+
+    await loginLink.click();
+    await expect(page).toHaveURL(/\/auth\/login\?next=/);
+    await page.getByRole("button", { name: "Log in as Demo Athlete" }).click();
+
+    await expect(page).toHaveURL(new URL("/", page.url()).href);
+    await expect(accountMenu).toHaveAttribute("aria-expanded", "true");
+    await expect(loginLink).toHaveCount(0);
+    await expect(page.getByText("athlete@demo.shaperadar.com", { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Fitness Profile & Preferences" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Billing & Membership" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Account navigation" }).getByRole("link", { name: "My dashboard" })).toHaveAttribute("href", "/app/today");
+
+    await page.reload();
+    await expect(accountMenu).toHaveAttribute("aria-expanded", "false");
+    await expect(page.getByRole("contentinfo").getByRole("link", { name: "My dashboard" })).toHaveAttribute("href", "/app/today");
+    await accountMenu.click();
+    await expect(accountMenu).toHaveAttribute("aria-expanded", "true");
+    await page.getByRole("button", { name: "Log out", exact: true }).click();
+    await expect(loginLink).toBeVisible();
+    await expect(accountMenu).toHaveCount(0);
   });
 
   test("2. Express 1-Minute Assessment Flow", async ({ page }) => {
@@ -144,8 +162,8 @@ test.describe("Shape Radar Core E2E Flows", () => {
 
     // Nutrition Food Library search
     await page.goto("/app/nutrition");
-    await page.locator('button:has-text("Food & Recipe Library")').click();
-    await expect(page.locator('input[placeholder*="Search European recipes"]')).toBeVisible();
+    await page.getByRole("button", { name: "Food & Recipe Library", exact: true }).click();
+    await expect(page.getByRole("textbox", { name: "Search recipes", exact: true })).toBeVisible();
 
     // Referrals dashboard
     await page.goto("/app/referrals");

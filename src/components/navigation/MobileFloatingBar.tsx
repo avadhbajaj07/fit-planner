@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import React from "react";
 import { Menu, Sparkles, Mic, ArrowUp } from "lucide-react";
 
@@ -14,6 +15,7 @@ export function MobileFloatingBar({
   onToggleProfile,
   onOpenAskRadar
 }: MobileFloatingBarProps) {
+  const { t } = useLanguage();
   return (
     <div className="lg:hidden fixed bottom-4 left-4 right-4 z-40 max-w-md mx-auto select-none pointer-events-auto">
       <div className="flex items-center gap-2.5">
@@ -28,7 +30,7 @@ export function MobileFloatingBar({
             color: "var(--tx)",
             boxShadow: "var(--shadow)"
           }}
-          aria-label="Open main menu"
+          aria-label={t("Open main menu")}
         >
           <Menu size={22} />
         </button>
@@ -50,12 +52,12 @@ export function MobileFloatingBar({
               (onOpenAskRadar || onToggleProfile)();
             }
           }}
-          aria-label="Ask Shape Radar Assistant"
+          aria-label={t("Ask Shape Radar Assistant")}
         >
           <div className="flex items-center gap-2.5 truncate">
             <Sparkles size={18} style={{ color: "var(--pr)" }} className="shrink-0" />
             <span className="truncate text-xs sm:text-sm font-medium" style={{ color: "var(--mu)" }}>
-              Ask Shape Radar
+              {t("Ask Shape Radar")}
             </span>
           </div>
 

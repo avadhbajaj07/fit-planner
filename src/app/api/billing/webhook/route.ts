@@ -1,3 +1,4 @@
+import { translate } from "@/lib/i18n/messages";
 import { NextRequest, NextResponse } from "next/server";
 import { getActiveBillingProvider } from "@/lib/billing/provider";
 import { getSupabaseAdminClient } from "@/lib/billing/sandboxSecurity";
@@ -128,11 +129,13 @@ export async function POST(req: NextRequest) {
 
           if (profile?.email) {
             const appUrl = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin;
+            const locale = verification.locale ?? "en";
             const receiptHtml = getSubscriptionReceiptEmailHtml({
               athleteEmail: profile.email,
-              planTitle: `${tierMonths}-Month Athlete Plan${isSandbox ? " (Sandbox Test)" : ""}`,
-              amountFormatted: isSandbox ? "Sandbox Test (€0.00)" : "Paid",
-              currentPeriodEnd: periodEnd.toLocaleDateString(),
+              locale,
+              planTitle: translate(locale, `${tierMonths}-Month Plan`) + (isSandbox ? " (Sandbox Test)" : ""),
+              amountFormatted: translate(locale, isSandbox ? "Sandbox Test (€0.00)" : "Paid"),
+              currentPeriodEnd: periodEnd.toLocaleDateString(locale),
               dashboardUrl: `${appUrl}/app/today`
             });
 
@@ -140,7 +143,7 @@ export async function POST(req: NextRequest) {
               to: profile.email,
               subject: isSandbox
                 ? "[SANDBOX] Shape Radar Membership Confirmation"
-                : "Shape Radar Membership Confirmation & Guarantee Terms",
+                : translate(locale, "Shape Radar Membership Confirmation & Guarantee Terms"),
               html: receiptHtml
             });
           }

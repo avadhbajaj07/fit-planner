@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Bell, CheckCheck, Sliders } from "lucide-react";
@@ -8,6 +9,7 @@ import { useAuth } from "@/lib/auth/authContext";
 import { supabase } from "@/lib/supabase/client";
 
 export default function NotificationsPage() {
+  const { t } = useLanguage();
   const { user, updateProfileFields } = useAuth();
   const [notifications, setNotifications] = useState<any[]>([]);
   const [prefs, setPrefs] = useState({
@@ -65,8 +67,8 @@ export default function NotificationsPage() {
   return (
     <div className="flex-1 max-w-4xl w-full mx-auto p-4 md:p-6 space-y-6 pb-32 sm:pb-16">
       <IosNavBar
-        title="Notifications"
-        subtitle="Actionable workout progression, subscription, and referral alerts"
+        title={t("Notifications")}
+        subtitle={t("Actionable workout progression, subscription, and referral alerts")}
         action={
           <button
             type="button"
@@ -74,7 +76,7 @@ export default function NotificationsPage() {
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sr-panel border border-sr-line text-xs font-semibold text-sr-accent"
           >
             <CheckCheck size={14} />
-            <span>Mark All Read</span>
+            <span>{t("Mark All Read")}</span>
           </button>
         }
       />
@@ -82,7 +84,7 @@ export default function NotificationsPage() {
       {/* Notification Feed */}
       <div className="ios-glass-card rounded-3xl p-5 border border-sr-line space-y-3">
         <div className="text-[11px] font-mono uppercase text-sr-accent flex items-center gap-1.5">
-          <Bell size={13} /> Event Alerts ({notifications.length})
+          <Bell size={13} /> {" " + t("Event Alerts (")}{notifications.length})
         </div>
         {notifications.length > 0 ? (
           <div className="space-y-2.5">
@@ -97,7 +99,7 @@ export default function NotificationsPage() {
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-sr-ink">{n.title}</span>
+                  <span className="text-xs font-bold text-sr-ink">{t(n.title)}</span>
                   <span className="text-[10px] font-mono text-sr-muted">
                     {new Date(n.created_at).toLocaleDateString("en-GB", { month: "short", day: "numeric" })}
                   </span>
@@ -108,7 +110,7 @@ export default function NotificationsPage() {
           </div>
         ) : (
           <p className="text-xs text-sr-muted py-4 text-center">
-            No notifications recorded yet. Real events will appear when workouts are completed, weeks unlock, or referrals qualify.
+            {t("No notifications recorded yet. Real events will appear when workouts are completed, weeks unlock, or referrals qualify.")}
           </p>
         )}
       </div>
@@ -117,9 +119,9 @@ export default function NotificationsPage() {
       <div className="ios-glass-card rounded-3xl p-5 border border-sr-line space-y-3">
         <div className="flex items-center justify-between">
           <div className="text-[11px] font-mono uppercase text-sr-accent flex items-center gap-1.5">
-            <Sliders size={13} /> Notification Preferences
+            <Sliders size={13} /> {" " + t("Notification Preferences")}
           </div>
-          {savedNotice && <span className="text-[11px] text-[#28DA8B] font-mono">Saved</span>}
+          {savedNotice && <span className="text-[11px] text-[#28DA8B] font-mono">{t("Saved")}</span>}
         </div>
 
         <div className="divide-y divide-sr-line/40 text-xs">
@@ -130,7 +132,7 @@ export default function NotificationsPage() {
             { key: "email_referral" as const, label: "Referral invitation acceptance & reward emails" }
           ].map((item) => (
             <div key={item.key} className="py-3 flex items-center justify-between gap-3">
-              <span className="text-sr-ink">{item.label}</span>
+              <span className="text-sr-ink">{t(item.label)}</span>
               <button
                 type="button"
                 onClick={() => togglePref(item.key)}
@@ -140,7 +142,7 @@ export default function NotificationsPage() {
                     : "bg-sr-canvas text-sr-muted border border-sr-line"
                 }`}
               >
-                {prefs[item.key] ? "Enabled" : "Off"}
+                {prefs[item.key] ? t("Enabled") : t("Off")}
               </button>
             </div>
           ))}

@@ -1,5 +1,7 @@
 "use client";
 
+import { useCatalogTranslation } from "@/lib/i18n/useCatalogTranslation";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import React, { useState, useEffect } from "react";
 import {
   X,
@@ -32,6 +34,8 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
   onClose,
   onCompleteSession
 }) => {
+  const { t } = useLanguage();
+  const translateExercise = useCatalogTranslation("exercises");
   const [currentIdx, setCurrentIdx] = useState(initialExerciseIndex);
   const [currentSet, setCurrentSet] = useState(1);
   const [isResting, setIsResting] = useState(false);
@@ -121,10 +125,10 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
 
         <div className="text-center">
           <span className="text-[10px] font-mono uppercase tracking-widest text-sr-accent">
-            FOCUS MODE
+            {t("FOCUS MODE")}
           </span>
           <div className="text-xs font-bold num-mono text-sr-ink">
-            Movement {currentIdx + 1} of {exercises.length}
+            {t("Movement") + " "} {currentIdx + 1} {" " + t("of") + " "} {exercises.length}
           </div>
         </div>
 
@@ -140,7 +144,7 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
           disabled={currentIdx >= exercises.length - 1}
           className="text-xs text-sr-accent disabled:opacity-30 font-semibold"
         >
-          Skip
+          {t("Skip")}
         </button>
       </div>
 
@@ -150,13 +154,13 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
         {isResting ? (
           <div className="space-y-4 animate-fade-in">
             <span className="text-xs font-mono uppercase tracking-widest text-sr-accent">
-              REST INTERVAL
+              {t("REST INTERVAL")}
             </span>
             <div className="text-7xl font-extrabold num-mono text-sr-accent drop-shadow-[0_0_24px_rgba(255,48,56,0.4)]">
               {restSecondsLeft}s
             </div>
             <p className="text-xs text-sr-muted">
-              Next up: Set {currentSet} of {ex.sets} on {ex.exerciseName}
+              {t("Next up: Set") + " "} {currentSet} {" " + t("of") + " "} {ex.sets} {" " + t("on") + " "} {translateExercise(ex.exerciseName)}
             </p>
 
             <div className="flex items-center justify-center gap-3 pt-4">
@@ -172,7 +176,7 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
                 onClick={() => setIsResting(false)}
                 className="px-6 py-2.5 rounded-xl bg-sr-brand text-white text-xs font-bold"
               >
-                Skip Rest & Lift
+                {t("Skip Rest & Lift")}
               </button>
             </div>
           </div>
@@ -184,17 +188,17 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
                 <div className="w-28 h-28 mx-auto mb-3 rounded-2xl bg-[#D8F1FD] border border-sr-line overflow-hidden flex items-center justify-center shadow-lg">
                   <img
                     src={ex.image}
-                    alt={ex.exerciseName}
+                    alt={translateExercise(ex.exerciseName)}
                     className="w-full h-full object-cover"
                   />
                 </div>
               )}
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sr-panel border border-sr-line text-xs font-mono text-sr-accent mb-3">
                 <Dumbbell size={13} />
-                <span className="capitalize">{ex.primaryMuscle} Target</span>
+                <span className="capitalize">{ex.primaryMuscle} {" " + t("Target")}</span>
               </div>
               <h2 className="text-2xl md:text-3xl font-extrabold text-sr-ink leading-tight">
-                {ex.exerciseName}
+                {translateExercise(ex.exerciseName)}
               </h2>
               {ex.safetyNote && (
                 <div className="mt-2 text-xs text-[#FFB020] flex items-center justify-center gap-1.5">
@@ -207,14 +211,14 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
             {/* Set & Rep Counter Displays */}
             <div className="grid grid-cols-2 gap-3 max-w-sm mx-auto">
               <div className="bg-sr-panel p-4 rounded-2xl border border-sr-line">
-                <div className="text-[11px] uppercase font-mono text-sr-muted">Current Set</div>
+                <div className="text-[11px] uppercase font-mono text-sr-muted">{t("Current Set")}</div>
                 <div className="text-3xl font-bold num-mono text-sr-accent mt-1">
                   {currentSet} <span className="text-xs text-sr-muted font-normal">/ {ex.sets}</span>
                 </div>
               </div>
 
               <div className="bg-sr-panel p-4 rounded-2xl border border-sr-line">
-                <div className="text-[11px] uppercase font-mono text-sr-muted">Target Reps</div>
+                <div className="text-[11px] uppercase font-mono text-sr-muted">{t("Target Reps")}</div>
                 <div className="text-3xl font-bold num-mono text-sr-ink mt-1">
                   {ex.reps}
                 </div>
@@ -224,7 +228,7 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
             {/* Quick Weight Input Field */}
             {ex.equipmentNeeded !== "bodyweight" && (
               <div className="max-w-xs mx-auto p-3 rounded-2xl bg-sr-panel border border-sr-line/70 flex items-center justify-between">
-                <span className="text-xs text-sr-muted font-medium">Load (kg):</span>
+                <span className="text-xs text-sr-muted font-medium">{t("Load (kg):")}</span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
@@ -248,9 +252,9 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
             )}
 
             {/* Form Cue */}
-            {fullDetails?.instructions && (
+            {fullDetails?.instructions?.[0] && (
               <p className="text-xs text-sr-muted italic max-w-sm mx-auto">
-                &quot;{fullDetails.instructions[0]}&quot;
+                &quot;{translateExercise(fullDetails.instructions[0])}&quot;
               </p>
             )}
           </div>
@@ -268,8 +272,8 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
             <Check size={20} className="stroke-[3]" />
             <span>
               {currentSet === ex.sets && currentIdx === exercises.length - 1
-                ? "Finish Workout"
-                : `Complete Set ${currentSet}`}
+                ? t("Finish Workout")
+                : t("Complete Set {0}", currentSet)}
             </span>
           </button>
         )}

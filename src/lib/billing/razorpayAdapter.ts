@@ -1,3 +1,5 @@
+import { isLanguageCode } from "@/lib/i18n/messages";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import {
   BillingProvider,
   CheckoutSessionParams,
@@ -47,7 +49,8 @@ export class RazorpayBillingAdapter implements BillingProvider {
           notes: {
             userId: params.userId,
             planId: params.planId,
-            tierMonths: String(params.tierMonths)
+            tierMonths: String(params.tierMonths),
+            locale: params.locale ?? "en"
           }
         })
       });
@@ -92,6 +95,17 @@ export class RazorpayBillingAdapter implements BillingProvider {
     }
 
     try {
+      const expected = createHmac("sha256", webhookSecret)
+        .update(payload.rawBody, "utf8")
+        .digest();
+      if (!/^[a-f0-9]{64}$/i.test(payload.signature)) {
+        throw new Error("Malformed Razorpay webhook signature.");
+      }
+      const actual = Buffer.from(payload.signature, "hex");
+      if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) {
+        throw new Error("Invalid Razorpay webhook signature.");
+      }
+
       const event = JSON.parse(payload.rawBody);
       const eventType = event.event || "unknown";
       const paymentEntity = event.payload?.payment?.entity;
@@ -100,6 +114,7 @@ export class RazorpayBillingAdapter implements BillingProvider {
         verified: true,
         eventType,
         userId: paymentEntity?.notes?.userId,
+        locale: isLanguageCode(paymentEntity?.notes?.locale) ? paymentEntity.notes.locale : undefined,
         tierMonths: paymentEntity?.notes?.tierMonths
           ? (parseInt(paymentEntity.notes.tierMonths) as 1 | 3 | 6)
           : undefined,

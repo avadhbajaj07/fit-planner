@@ -28,7 +28,7 @@ const DEFAULT_ANSWERS: AssessmentAnswers = {
   foodIntolerances: ["none"],
   hasDislikedFoods: false,
   mealsPerDay: "3",
-  healthConsentGiven: true
+  healthConsentGiven: false
 };
 
 export function loadSavedAssessmentProgress(): AssessmentAnswers | null {
@@ -48,16 +48,27 @@ export function loadAssessmentProgress(): AssessmentAnswers {
   return { ...DEFAULT_ANSWERS, ...loadSavedAssessmentProgress() };
 }
 
-export function saveAssessmentProgress(answers: AssessmentAnswers): void {
+export function hasCompletedLocalAssessment(): boolean {
+  return typeof window !== "undefined" && localStorage.getItem(STORAGE_KEY + "_completed") === "true";
+}
+
+export function completeAssessmentProgress(answers = loadAssessmentProgress()): void {
+  saveAssessmentProgress(answers, true);
+}
+
+export function saveAssessmentProgress(answers: AssessmentAnswers, completed = true): void {
   if (typeof window === "undefined") return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
 
-    // Optional background sync to Supabase if authenticated
+    localStorage.setItem(STORAGE_KEY + "_completed", String(completed));
+    if (!completed) return;
+
+    // Only completed answers are synchronized.
     if (supabase) {
       supabase.auth.getUser().then(({ data: { user } }) => {
         if (user) {
-          syncAssessmentToSupabase(answers, user.id);
+          return syncAssessmentToSupabase(answers, user.id);
         }
       }).catch(() => {});
     }
@@ -69,7 +80,7 @@ export function saveAssessmentProgress(answers: AssessmentAnswers): void {
 export async function syncAssessmentToSupabase(answers: AssessmentAnswers, userId: string): Promise<void> {
   if (!supabase || !userId) return;
   try {
-    await supabase.from("member_assessments").upsert(
+    const { error } = await supabase.from("member_assessments").upsert(
       {
         user_id: userId,
         version: "2.0",
@@ -95,8 +106,10 @@ export async function syncAssessmentToSupabase(answers: AssessmentAnswers, userI
       },
       { onConflict: "user_id" }
     );
+    if (error) throw error;
   } catch (err) {
-    console.warn("Background sync of assessment to Supabase failed:", err);
+    console.warn("Assessment sync failed", err);
+    throw err;
   }
 }
 
@@ -104,6 +117,7 @@ export function clearAssessmentProgress(): void {
   if (typeof window === "undefined") return;
   try {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(STORAGE_KEY + "_completed");
   } catch (e) {
     console.error("Failed to clear assessment progress", e);
   }
