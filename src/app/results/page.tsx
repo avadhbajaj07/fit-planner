@@ -71,18 +71,18 @@ export default function ResultsPage() {
 
   const splitFormatted =
     plan.split === "ab"
-      ? "AB Split · Team Garradas (2 Days)"
+      ? "AB Split (2 Days)"
       : plan.split === "abc"
-      ? "ABC Split · Team Garradas (3 Days)"
+      ? "ABC Split (3 Days)"
       : plan.split === "abcd"
-      ? "ABCD Split · Team Garradas (4 Days)"
+      ? "ABCD Split (4 Days)"
       : plan.split === "abcde"
-      ? "ABCDE Split · Team Garradas (5 Days)"
+      ? "ABCDE Split (5 Days)"
       : plan.split === "full_body"
-      ? "Full Body · Team Garradas (3 Days)"
+      ? "Full Body (3 Days)"
       : plan.split === "upper_lower"
       ? "Upper / Lower Split"
-      : "Push / Pull / Legs · Team Garradas";
+      : "Push / Pull / Legs";
 
   const canonicalGoal = normalizeMethodologyGoal(answers.goal);
   const goalName =
@@ -140,7 +140,7 @@ export default function ResultsPage() {
             <div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sr-accent/15 text-sr-accent border border-sr-accent/30 text-xs font-semibold mb-2">
                 <Sparkles size={13} />
-                <span>{t("Team Garradas Gym Assessment Complete")}</span>
+                <span>{t("Personalized Gym Assessment Complete")}</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-sr-ink tracking-tight">
                 {t(splitFormatted)}
@@ -216,7 +216,7 @@ export default function ResultsPage() {
 
           <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
             <div className="p-3 rounded-2xl bg-sr-raised border border-sr-line">
-              <span className="text-[10px] text-sr-muted uppercase font-mono block">{t("Mifflin-St Jeor BMR")}</span>
+              <span className="text-[10px] text-sr-muted uppercase font-mono block">{t("Basal Metabolic Rate (BMR)")}</span>
               <span className="font-mono font-bold text-sr-ink">{nutrition.bmr} {t("kcal/day")}</span>
             </div>
             <div className="p-3 rounded-2xl bg-sr-raised border border-sr-line">
@@ -234,7 +234,7 @@ export default function ResultsPage() {
         <div className="rounded-3xl p-5 bg-sr-panel border border-sr-line space-y-2.5">
           <h3 className="text-sm font-bold text-sr-ink flex items-center gap-2">
             <Dumbbell size={16} className="text-sr-accent" />
-            <span>{t("Team Garradas Training Protocol")}</span>
+            <span>{t("Gym Warm-Up & Execution Protocol")}</span>
           </h3>
           <ul className="text-xs text-sr-muted space-y-1.5 list-disc pl-4">
             <li>{t(TEAM_GARRADAS_METHODOLOGY.preWorkoutCardio)}</li>
@@ -355,7 +355,7 @@ export default function ResultsPage() {
             </h3>
           </div>
           <p className="text-xs text-sr-muted mb-3 leading-relaxed">
-            {t("Every parameter is calculated deterministically from your 12 gym assessment answers and Mifflin-St Jeor equations:")}
+            {t("Every parameter is calculated deterministically from your 12 gym assessment answers:")}
           </p>
 
           <div className="space-y-2">

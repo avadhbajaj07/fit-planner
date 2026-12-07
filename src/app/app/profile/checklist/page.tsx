@@ -90,7 +90,7 @@ export default function ProfileChecklistPage() {
 
         <div className="text-center">
           <span className="text-[10px] font-mono tracking-widest uppercase text-sr-muted">
-            {t("TEAM GARRADAS CHECKLIST")}
+            {t("TRAINING CHECKLIST")}
           </span>
           <div className="text-xs font-bold text-sr-ink">
             {t("Step") + " "} {step} {" " + t("of") + " "} {totalChecklistSteps}
@@ -118,7 +118,7 @@ export default function ProfileChecklistPage() {
                 {t("Confirm height and weight metrics")}
               </h2>
               <p className="text-xs text-sr-muted">
-                {t("Used for Mifflin-St Jeor BMR, TDEE, and daily 2.0 g/kg protein & 0.8 g/kg fat targets.")}
+                {t("Used for BMR, TDEE, and daily 2.0 g/kg protein & 0.8 g/kg fat targets.")}
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -163,7 +163,7 @@ export default function ProfileChecklistPage() {
             <div className="space-y-4">
               <div className="flex items-center gap-2 text-sr-accent text-xs font-mono uppercase">
                 <Activity size={14} />
-                <span>{t("2/4 · Mifflin-St Jeor Activity Factor")}</span>
+                <span>{t("2/4 · Daily Activity Factor")}</span>
               </div>
               <h2 className="text-2xl font-bold text-sr-ink">
                 {t("Daily activity multiplier")}

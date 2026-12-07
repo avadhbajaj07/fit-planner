@@ -418,13 +418,13 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  {t("Question 1 · Team Garradas Gym Intake")}
+                  {t("Question 1 · Gym Intake")}
                 </span>
                 <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
                   {t("What is your gender?")}
                 </h1>
                 <p className="text-xs text-sr-muted mt-1">
-                  {t("Calibrates male/female Ruben Garradas splits and Mifflin-St Jeor BMR.")}
+                  {t("Calibrates male/female gym splits and metabolic calculations.")}
                 </p>
               </div>
 
@@ -542,7 +542,7 @@ export default function AssessmentPage() {
                     {t("Choose your age")}
                   </h1>
                   <p className="text-xs text-sr-muted mt-1">
-                    {t("Used directly in Mifflin-St Jeor metabolic calculation.")}
+                    {t("Used directly in resting metabolic rate calculation.")}
                   </p>
                 </div>
 
@@ -684,7 +684,7 @@ export default function AssessmentPage() {
                   {t("What is your main goal?")}
                 </h1>
                 <p className="text-xs text-sr-muted mt-1">
-                  {t("Sets your Mifflin-St Jeor calorie target alongside Team Garradas gym training.")}
+                  {t("Sets your daily calorie target alongside structured gym training.")}
                 </p>
               </div>
 
@@ -756,7 +756,7 @@ export default function AssessmentPage() {
                   {t("What is your gym experience level?")}
                 </h1>
                 <p className="text-xs text-sr-muted mt-1">
-                  {t("Governs Team Garradas split assignment and advanced intensity techniques.")}
+                  {t("Governs split assignment and advanced intensity techniques.")}
                 </p>
               </div>
 
@@ -834,7 +834,7 @@ export default function AssessmentPage() {
                   {t("What is your height?")}
                 </h1>
                 <p className="text-xs text-sr-muted mt-1">
-                  {t("Required for Mifflin-St Jeor resting energy expenditure.")}
+                  {t("Required for resting energy expenditure calculation.")}
                 </p>
               </div>
 
@@ -1071,13 +1071,13 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  {t("Question 8 · Mifflin-St Jeor Activity Factor")}
+                  {t("Question 8 · Daily Activity Factor")}
                 </span>
                 <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
                   {t("How active is your typical week?")}
                 </h1>
                 <p className="text-xs text-sr-muted mt-1">
-                  {t("Multiplies your BMR by the exact Mifflin-St Jeor factor (1.2 to 1.9) for TDEE.")}
+                  {t("Multiplies your BMR by your activity factor (1.2 to 1.9) for TDEE.")}
                 </p>
               </div>
 
@@ -1119,13 +1119,13 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  {t("Question 9 · Ruben Garradas Gym Split")}
+                  {t("Question 9 · Commercial Gym Split")}
                 </span>
                 <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
                   {t("How many days per week will you train at the gym?")}
                 </h1>
                 <p className="text-xs text-sr-muted mt-1">
-                  {t("Follows Team Garradas selection rules: AB, Full Body, ABC, ABCD, or ABCDE.")}
+                  {t("Assigns AB, Full Body, ABC, ABCD, or ABCDE based on frequency and experience.")}
                 </p>
               </div>
 
@@ -1500,17 +1500,17 @@ export default function AssessmentPage() {
               </div>
 
               <h2 className="text-2xl font-extrabold text-sr-ink mb-2 tracking-tight">
-                {t("Building Your Team Garradas Blueprint")}
+                {t("Building Your Personalized Blueprint")}
               </h2>
               <p className="text-xs text-sr-muted max-w-xs mb-8">
-                {t("Matching Ruben Garradas gym programs and Mifflin-St Jeor macronutrient targets.")}
+                {t("Matching commercial gym programs and daily macronutrient targets.")}
               </p>
 
               <div className="w-full max-w-sm space-y-3 text-left">
                 {[
-                  { title: "Computing Mifflin-St Jeor BMR & TDEE", isDone: analysisStepIndex >= 0 },
+                  { title: "Computing BMR & daily TDEE", isDone: analysisStepIndex >= 0 },
                   { title: "Setting 2.0 g/kg protein & 0.8 g/kg fat targets", isDone: analysisStepIndex >= 1 },
-                  { title: "Selecting official Ruben Garradas gym program", isDone: analysisStepIndex >= 2 },
+                  { title: "Selecting structured commercial gym program", isDone: analysisStepIndex >= 2 },
                   { title: "Applying joint safety checks & rest intervals", isDone: analysisStepIndex >= 3 },
                   { title: "Preparing personalized meal & workout schedule", isDone: analysisStepIndex >= 4 }
                 ].map((item, idx) => (

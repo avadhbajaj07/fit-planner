@@ -227,7 +227,7 @@ export function evaluateDietAdjustment(
 
   if (spanDays < 14) {
     return holdBase(
-      `Only ${Math.round(spanDays)} day(s) recorded between weigh-ins. Team Garradas waits at least 14 days before adjusting ±300 kcal.`
+      `Only ${Math.round(spanDays)} day(s) recorded between weigh-ins. Wait at least 14 days before adjusting ±300 kcal.`
     );
   }
 

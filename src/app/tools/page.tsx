@@ -19,12 +19,12 @@ const TAB_CONFIG: { id: CalculatorTab; label: string; subtitle: string }[] = [
   {
     id: "bmr",
     label: "BMR Calculator",
-    subtitle: "Basal Metabolic Rate at complete rest via Mifflin-St Jeor."
+    subtitle: "Estimate your resting daily energy expenditure at complete rest."
   },
   {
     id: "tdee",
     label: "TDEE Calculator",
-    subtitle: "Total Daily Energy Expenditure using official 1.2–1.9 activity factors."
+    subtitle: "Total Daily Energy Expenditure scaled by your weekly activity factor (1.2–1.9)."
   },
   {
     id: "calories",
@@ -44,7 +44,7 @@ const TAB_CONFIG: { id: CalculatorTab; label: string; subtitle: string }[] = [
   {
     id: "macros",
     label: "Macro Calculator",
-    subtitle: "Team Garradas split: 2.0 g/kg protein, 0.8 g/kg fat, remaining carbohydrates."
+    subtitle: "Structured daily protein, fat, and carbohydrate split for gym performance."
   }
 ];
 
@@ -90,12 +90,12 @@ export default function ToolsPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    name: "ShapeRadar Mifflin-St Jeor Fitness & Nutrition Calculators",
+    name: "ShapeRadar Fitness & Nutrition Calculators",
     url: "https://www.shaperadar.com/tools",
     applicationCategory: "HealthApplication",
     operatingSystem: "Any",
     description:
-      "Free Mifflin-St Jeor BMR, TDEE, Calorie, Weight Loss, Muscle Gain, and Macronutrient Calculators aligned with Team Garradas training."
+      "Free BMR, TDEE, Calorie, Weight Loss, Muscle Gain, and Macronutrient Calculators for structured gym training."
   };
 
   return (
@@ -134,14 +134,14 @@ export default function ToolsPage() {
         <section className="text-center space-y-3 max-w-2xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#cf2234]/15 border border-[#cf2234]/40 text-[#ff858a] text-xs font-mono uppercase">
             <Calculator size={13} />
-            <span>{t("Free · No Account Required · Mifflin-St Jeor")}</span>
+            <span>{t("Free · No Account Required")}</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
             {t("BMR, TDEE, Calorie & Macro Calculators")}
           </h1>
           <p className="text-sm text-white/70 leading-relaxed">
             {t(
-              "Built on the validated Mifflin-St Jeor equation (mifflinstjeor.com) and Team Garradas macronutrient standards: 2.0 g/kg protein, 0.8 g/kg fat, and remaining carbohydrates."
+              "Calculate your daily energy expenditure, target calories, and balanced protein, fat, and carbohydrate split in seconds."
             )}
           </p>
         </section>
@@ -299,7 +299,7 @@ export default function ToolsPage() {
 
             <div>
               <label className="text-xs text-white/70 block mb-1.5">
-                {t("Activity Factor (Mifflin-St Jeor)")}
+                {t("Activity Factor")}
               </label>
               <select
                 value={activityFactor}
@@ -414,31 +414,14 @@ export default function ToolsPage() {
           </div>
         </section>
 
-        {/* Educational Explanations & Formulas (SEO/AEO/GEO) */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
-          <article className="bg-[#221619] border border-white/10 rounded-3xl p-6 space-y-3">
-            <h2 className="text-lg font-extrabold flex items-center gap-2">
-              <Scale size={18} className="text-[#ff858a]" />
-              <span>{t("How the Mifflin-St Jeor Equation Works")}</span>
-            </h2>
-            <p className="text-xs sm:text-sm text-white/75 leading-relaxed">
-              {t(
-                "Published by Mifflin & St Jeor (1990), this equation estimates resting daily energy burn using weight (kg), height (cm), age (years), and biological sex:"
-              )}
-            </p>
-            <ul className="text-xs font-mono text-white/80 space-y-1.5 bg-[#160e10] p-4 rounded-2xl border border-white/10">
-              <li>Men: BMR = (10 × kg) + (6.25 × cm) − (5 × age) + 5</li>
-              <li>Women: BMR = (10 × kg) + (6.25 × cm) − (5 × age) − 161</li>
-              <li>TDEE = BMR × Factor (1.2 · 1.375 · 1.55 · 1.725 · 1.9)</li>
-            </ul>
-          </article>
-
+        {/* Educational FAQ */}
+        <section className="pt-4">
           <article className="bg-[#221619] border border-white/10 rounded-3xl p-6 space-y-3">
             <h2 className="text-lg font-extrabold flex items-center gap-2">
               <HelpCircle size={18} className="text-[#ff858a]" />
               <span>{t("Frequently Asked Questions")}</span>
             </h2>
-            <div className="space-y-3 text-xs sm:text-sm text-white/75 leading-relaxed">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm text-white/75 leading-relaxed">
               <div>
                 <h3 className="font-bold text-white">{t("Why ±300 kcal instead of extreme cuts or bulks?")}</h3>
                 <p>

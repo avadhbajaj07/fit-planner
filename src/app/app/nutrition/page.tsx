@@ -477,7 +477,7 @@ export default function NutritionPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span className="text-[10px] font-mono uppercase tracking-widest text-sr-accent">
-                {t("Mifflin-St Jeor Daily Targets")}
+                {t("Daily Energy & Macro Targets")}
               </span>
               <h3 className="text-sm font-bold text-sr-ink">
                 BMR {mifflinNutrition.bmr} · ×{mifflinNutrition.activityFactor} · TDEE {mifflinNutrition.tdee} kcal

@@ -28,7 +28,7 @@ test.describe("Shape Radar Core E2E Flows", () => {
     await footerLinks.getByRole("link", { name: "FAQ", exact: true }).click();
     await expect(page).toHaveURL(/#faq$/);
     await page.getByRole("button", { name: "How does Shape Radar work?" }).click();
-    await expect(page.getByText(/Team Garradas commercial gym programs/)).toBeVisible();
+    await expect(page.getByText(/structured commercial gym programs/i)).toBeVisible();
 
     await loginLink.click();
     await expect(page).toHaveURL(/\/auth\/login\?next=/);
@@ -200,7 +200,7 @@ test.describe("Shape Radar Core E2E Flows", () => {
     await expect(page.locator("text=cancelled").or(page.locator("text=Sign-in was cancelled")).first()).toBeVisible();
   });
 
-  test("8. Public Tools Calculators (Mifflin-St Jeor) Work Without Login", async ({ page }) => {
+  test("8. Public Tools Calculators Work Without Login", async ({ page }) => {
     await page.goto("/tools");
     await expect(page.getByRole("heading", { name: /BMR, TDEE, Calorie & Macro Calculators/i })).toBeVisible();
     await expect(page.getByText(/Instant Metabolic Output/i)).toBeVisible();

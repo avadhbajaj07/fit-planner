@@ -21,7 +21,7 @@ export const ShareablePlanCard: React.FC<ShareablePlanCardProps> = ({ plan }) =>
   const [copied, setCopied] = useState(false);
 
   const handleShare = async () => {
-    const summaryText = `🔥 My ShapeRadar · Team Garradas Blueprint:\n• Split: ${plan.split.replace(/_/g, " ").toUpperCase()}\n• Schedule: ${plan.daysPerWeek} Days / Week\n• Environment: Commercial Gym\n\nBuilt on ShapeRadar — Team Garradas Methodology.`;
+    const summaryText = `🔥 My ShapeRadar Blueprint:\n• Split: ${plan.split.replace(/_/g, " ").toUpperCase()}\n• Schedule: ${plan.daysPerWeek} Days / Week\n• Environment: Commercial Gym\n\nBuilt on ShapeRadar — Your Goals. Your Body. Your Plan.`;
 
     if (typeof navigator !== "undefined" && navigator.clipboard) {
       await navigator.clipboard.writeText(summaryText);

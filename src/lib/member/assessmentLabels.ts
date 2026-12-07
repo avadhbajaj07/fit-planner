@@ -47,16 +47,16 @@ export const ASSESSMENT_CATEGORIES: AssessmentCategoryGroup[] = [
   {
     id: "workout",
     title: "Gym Program Preferences",
-    description: "Commercial gym schedule and Ruben Garradas split",
+    description: "Commercial gym schedule and structured training split",
     fields: [
       { key: "daysPerWeek", label: "Training Days / Week", format: (v) => (v ? `${v} days / week` : "Not answered") },
-      { key: "preferredProgramCode", label: "Preferred Split", format: (v) => (v ? String(v).replace(/_/g, " ") : "Auto-selected by Team Garradas rules") }
+      { key: "preferredProgramCode", label: "Preferred Split", format: (v) => (v ? String(v).replace(/_/g, " ") : "Auto-selected by training rules") }
     ]
   },
   {
     id: "lifestyle",
     title: "Activity & Physical Limitations",
-    description: "Mifflin-St Jeor daily activity multiplier and joint safety",
+    description: "Daily activity multiplier and joint safety",
     fields: [
       { key: "dailyActivity", label: "Daily Activity Level", format: (v) => formatEnum(v) },
       { key: "restrictions", label: "Physical Limitations / Injuries", format: (v) => formatEnum(v) },

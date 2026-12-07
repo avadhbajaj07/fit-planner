@@ -282,7 +282,7 @@ function WorkoutSessionContent() {
           {/* TEAM GARRADAS PRE-WORKOUT PROTOCOL */}
           <div className="ios-glass-card rounded-2xl p-4 border border-sr-accent/30 bg-sr-panel/70 space-y-2">
             <div className="text-[11px] font-mono uppercase tracking-wider text-sr-accent font-bold">
-              {t("Team Garradas Pre-Workout & Warm-Up Protocol")}
+              {t("Pre-Workout & Warm-Up Protocol")}
             </div>
             <ul className="text-xs text-sr-muted space-y-1 list-disc pl-4">
               <li>{t(TEAM_GARRADAS_METHODOLOGY.preWorkoutCardio)}</li>

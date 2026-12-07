@@ -122,9 +122,9 @@ export default function LandingPage() {
     },
     {
       id: 4,
-      tag: "MIFFLIN-ST JEOR NUTRITION",
+      tag: "PRECISION NUTRITION",
       shortTitle: "Macro Nutrition",
-      title: "Mifflin-St Jeor Calorie & Macro Targets Daily",
+      title: "Daily Calorie & Macro Targets",
       description: "Automatic BMR and TDEE calibration with 2.0 g/kg protein, 0.8 g/kg fat, and allergen-filtered meal options.",
       stat: "±300 kcal structured goal adjustments",
       image: "/images/home/showcase-nutrition.png",
@@ -163,7 +163,7 @@ export default function LandingPage() {
       id: "build_muscle",
       badge: "TDEE + 300 kcal",
       title: "Muscle Gain",
-      desc: "Structured 300 kcal lean surplus aligned with Team Garradas AB, Full Body, ABC, ABCD, or ABCDE gym splits.",
+      desc: "Structured 300 kcal lean surplus aligned with AB, Full Body, ABC, ABCD, or ABCDE gym splits.",
       metric: "Progressive Load · Hypertrophy",
       image: "/images/home/imgi_195_workoutgen-onboarding-objective-card-for-muscle-gain_dabfd862.png"
     }
@@ -189,11 +189,11 @@ export default function LandingPage() {
   const faqs = [
     {
       q: "How does Shape Radar work?",
-      a: "Shape Radar pairs Ruben Garradas's Team Garradas commercial gym programs (AB, Full Body, ABC, ABCD, ABCDE) with deterministic Mifflin-St Jeor nutrition calculations, hard allergen filtering, and Focus Mode rest timers."
+      a: "Shape Radar pairs structured commercial gym programs (AB, Full Body, ABC, ABCD, ABCDE) with deterministic BMR/TDEE nutrition calculations, hard allergen filtering, and Focus Mode rest timers."
     },
     {
       q: "How is my workout plan selected?",
-      a: "Based on your experience level, gender, weekly gym frequency (2–5 days), and any physical limitations, Shape Radar assigns the matching Team Garradas training split with Start-to-Peak RepDB exercise visuals."
+      a: "Based on your experience level, gender, weekly gym frequency (2–5 days), and any physical limitations, Shape Radar assigns the matching commercial gym training split with Start-to-Peak RepDB exercise visuals."
     },
     {
       q: "What happens if I have an injury or joint issue?",
@@ -205,7 +205,7 @@ export default function LandingPage() {
     },
     {
       q: "Is nutrition guidance medically certified?",
-      a: "No. Shape Radar provides general athletic nutrition targets using the Mifflin-St Jeor equation and is not clinical dietetic therapy. Consult a licensed professional if you have medical conditions."
+      a: "No. Shape Radar provides general athletic nutrition targets and is not clinical dietetic therapy. Consult a licensed professional if you have medical conditions."
     },
     {
       q: "How do free fitness calculators and billing work?",
@@ -267,7 +267,7 @@ export default function LandingPage() {
             {t("Train with a plan") + " "} <span className="text-sr-radar">{t("built for you.")}</span>
           </h1>
           <p className="max-w-xl text-pretty text-sm leading-relaxed text-sr-muted sm:mx-auto sm:text-lg">
-            {t("Follow Ruben Garradas gym programs matched to your experience, log every set, and hit daily Mifflin-St Jeor calorie and macro targets.")}
+            {t("Follow structured gym programs matched to your experience, log every set, and hit daily calorie and macro targets.")}
           </p>
           <div className="flex flex-col items-stretch gap-3 pt-1 sm:flex-row sm:justify-center">
             <Link
@@ -318,7 +318,7 @@ export default function LandingPage() {
             </div>
             <h3 className="text-lg font-bold text-sr-ink">{t("Plan every workout")}</h3>
             <p className="text-xs text-sr-muted leading-relaxed">
-              {t("Deterministic Team Garradas gym splits (AB, Full Body, ABC, ABCD, ABCDE) calibrated to your weekly schedule and experience level.")}
+              {t("Deterministic gym splits (AB, Full Body, ABC, ABCD, ABCDE) calibrated to your weekly schedule and experience level.")}
             </p>
           </div>
 
@@ -741,7 +741,7 @@ export default function LandingPage() {
               {t("THREE EVIDENCE-BASED GOAL TRACKS")}
             </h2>
             <p className="text-xs sm:text-sm text-sr-muted">
-              {t("Select Weight Loss, Maintenance, or Muscle Gain during intake to set your Mifflin-St Jeor calorie delta and gym progression.")}
+              {t("Select Weight Loss, Maintenance, or Muscle Gain during intake to set your daily calorie delta and gym progression.")}
             </p>
           </div>
 
@@ -797,7 +797,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 8. TEAM GARRADAS METHODOLOGY */}
+      {/* 8. TRAINING METHODOLOGY */}
       <section id="methodology" className="scroll-mt-20 py-16 md:py-24 px-4 md:px-8 border-t border-white/5" style={{ backgroundColor: "var(--color-sr-canvas)" }}>
         <div className="max-w-6xl mx-auto space-y-10 text-center">
           <div className="space-y-3">
@@ -805,13 +805,13 @@ export default function LandingPage() {
               className="chip-purple text-xs"
               style={{ backgroundColor: "#48121a", color: "#ff858a" }}
             >
-              {t("Approved Coaching System")}
+              {t("Structured System")}
             </span>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-sr-ink tracking-tight">
-              {t("TEAM GARRADAS TRAINING & NUTRITION")}
+              {t("TRAINING & NUTRITION METHODOLOGY")}
             </h2>
             <p className="text-xs sm:text-sm text-sr-muted max-w-2xl mx-auto">
-              {t("Structured gym sessions paired with validated Mifflin-St Jeor metabolic calculations — zero guesswork, zero random workouts.")}
+              {t("Structured gym sessions paired with validated metabolic calculations — zero guesswork, zero random workouts.")}
             </p>
           </div>
 
@@ -834,7 +834,7 @@ export default function LandingPage() {
               <div className="text-xs font-mono uppercase text-sr-accent font-bold">{t("02 · Structured Gym Splits")}</div>
               <h3 className="text-base font-bold text-sr-ink">{t("AB · Full Body · ABC · ABCD · ABCDE")}</h3>
               <p className="text-xs text-sr-muted leading-relaxed">
-                {t("Exercise sequence, sets, reps, intensity techniques, and rest times (90–120s compound, 45–60s isolation) follow Ruben Garradas's approved sheets with Start-to-Peak anatomical cues.")}
+                {t("Exercise sequence, sets, reps, intensity techniques, and rest times (90–120s compound, 45–60s isolation) follow proven periodized templates with Start-to-Peak anatomical cues.")}
               </p>
             </div>
 
@@ -842,7 +842,7 @@ export default function LandingPage() {
               className="p-6 rounded-[24px] border space-y-3"
               style={{ backgroundColor: "var(--color-sr-panel)", borderColor: "var(--color-sr-line)" }}
             >
-              <div className="text-xs font-mono uppercase text-sr-accent font-bold">{t("03 · Mifflin-St Jeor & Adjustments")}</div>
+              <div className="text-xs font-mono uppercase text-sr-accent font-bold">{t("03 · Precision Macros & Adjustments")}</div>
               <h3 className="text-base font-bold text-sr-ink">{t("2.0 g/kg Protein · 0.8 g/kg Fat · ±300 kcal")}</h3>
               <p className="text-xs text-sr-muted leading-relaxed">
                 {t("Calories use BMR × activity factor (1.2–1.9) with structured ±300 kcal goal adjustments and 14-day progress/adherence reviews rather than abrupt automatic drops.")}
@@ -915,7 +915,7 @@ export default function LandingPage() {
             {t("YOUR TRANSFORMATION STARTS TODAY")}
           </h2>
           <p className="text-sm text-sr-muted leading-relaxed">
-            {t("Complete the 12-question Team Garradas intake to receive your structured gym program and Mifflin-St Jeor nutrition plan.")}
+            {t("Complete the 12-question intake to receive your structured gym program and personalized nutrition plan.")}
           </p>
           <div>
             <Link

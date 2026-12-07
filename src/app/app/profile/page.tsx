@@ -401,7 +401,7 @@ export default function ProfilePage() {
         <div className="flex items-center justify-between px-1">
           <div>
             <div className="text-[11px] font-mono uppercase tracking-wider text-sr-muted">
-              {t("Team Garradas Intake Blueprint")}
+              {t("Personalized Intake Blueprint")}
             </div>
             <h3 className="text-base font-bold text-sr-ink">{t("My Assessment Profile")}</h3>
           </div>
@@ -650,7 +650,7 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <label className="block text-sr-muted mb-1">{t("Daily Activity Level (Mifflin-St Jeor)")}</label>
+                <label className="block text-sr-muted mb-1">{t("Daily Activity Level")}</label>
                 <select
                   value={draftAnswers.dailyActivity || "moderately_active"}
                   onChange={(e) => setDraftAnswers({ ...draftAnswers, dailyActivity: e.target.value as any })}

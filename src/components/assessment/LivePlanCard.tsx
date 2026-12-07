@@ -295,7 +295,7 @@ export const LivePlanCard: React.FC<LivePlanCardProps> = ({
               </div>
               <div className="mt-2 flex items-center gap-1.5 text-xs text-sr-muted">
                 <Dumbbell size={13} className="text-sr-accent" />
-                <span>{t("Commercial Gym · Team Garradas")}</span>
+                <span>{t("Commercial Gym · Structured Split")}</span>
               </div>
             </div>
             <div className="w-28 flex justify-center">

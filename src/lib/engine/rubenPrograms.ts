@@ -50,7 +50,7 @@ export const RUBEN_PROGRAMS: RubenProgramDefinition[] = [
   {
     "id": "ruben_full_body_3d",
     "code": "full_body",
-    "title": "Team Garradas — Full Body (3 Days / Week)",
+    "title": "Full Body (3 Days / Week)",
     "gender": "unisex",
     "levels": [
       "complete_beginner",
@@ -366,7 +366,7 @@ export const RUBEN_PROGRAMS: RubenProgramDefinition[] = [
   {
     "id": "ruben_ab_1_male",
     "code": "ab",
-    "title": "Team Garradas — AB Upper / Lower (Men)",
+    "title": "AB Upper / Lower (Men)",
     "gender": "male",
     "levels": [
       "complete_beginner",
@@ -598,7 +598,7 @@ export const RUBEN_PROGRAMS: RubenProgramDefinition[] = [
   {
     "id": "ruben_ab_2_male",
     "code": "ab",
-    "title": "Team Garradas — AB Agonist / Synergist (Men)",
+    "title": "AB Agonist / Synergist (Men)",
     "gender": "male",
     "levels": [
       "complete_beginner",
@@ -856,7 +856,7 @@ export const RUBEN_PROGRAMS: RubenProgramDefinition[] = [
   {
     "id": "ruben_ab_1_female",
     "code": "ab",
-    "title": "Team Garradas — AB Upper / Lower (Women)",
+    "title": "AB Upper / Lower (Women)",
     "gender": "female",
     "levels": [
       "complete_beginner",
@@ -1075,7 +1075,7 @@ export const RUBEN_PROGRAMS: RubenProgramDefinition[] = [
   {
     "id": "ruben_ab_2_female",
     "code": "ab",
-    "title": "Team Garradas — AB Agonist / Synergist (Women)",
+    "title": "AB Agonist / Synergist (Women)",
     "gender": "female",
     "levels": [
       "complete_beginner",
@@ -1320,7 +1320,7 @@ export const RUBEN_PROGRAMS: RubenProgramDefinition[] = [
   {
     "id": "ruben_abc_1_male",
     "code": "abc",
-    "title": "Team Garradas — ABC Classic (Men · Plan 1)",
+    "title": "ABC Classic (Men · Plan 1)",
     "gender": "male",
     "levels": [
       "intermediate"
@@ -1595,7 +1595,7 @@ export const RUBEN_PROGRAMS: RubenProgramDefinition[] = [
   {
     "id": "ruben_abc_2_male",
     "code": "abc",
-    "title": "Team Garradas — ABC Classic (Men · Plan 2)",
+    "title": "ABC Classic (Men · Plan 2)",
     "gender": "male",
     "levels": [
       "intermediate"
@@ -1883,7 +1883,7 @@ export const RUBEN_PROGRAMS: RubenProgramDefinition[] = [
   {
     "id": "ruben_abc_1_female",
     "code": "abc",
-    "title": "Team Garradas — ABC Classic (Women · Plan 1)",
+    "title": "ABC Classic (Women · Plan 1)",
     "gender": "female",
     "levels": [
       "intermediate"
@@ -2119,7 +2119,7 @@ export const RUBEN_PROGRAMS: RubenProgramDefinition[] = [
   {
     "id": "ruben_abc_2_female",
     "code": "abc",
-    "title": "Team Garradas — ABC Lower / Upper / Glutes (Women · Plan 2)",
+    "title": "ABC Lower / Upper / Glutes (Women · Plan 2)",
     "gender": "female",
     "levels": [
       "intermediate"
@@ -2368,7 +2368,7 @@ export const RUBEN_PROGRAMS: RubenProgramDefinition[] = [
   {
     "id": "ruben_abcd_1_male",
     "code": "abcd",
-    "title": "Team Garradas — ABCD Split (Men · Plan 1)",
+    "title": "ABCD Split (Men · Plan 1)",
     "gender": "male",
     "levels": [
       "intermediate",
@@ -2805,7 +2805,7 @@ export const RUBEN_PROGRAMS: RubenProgramDefinition[] = [
   {
     "id": "ruben_abcd_2_male",
     "code": "abcd",
-    "title": "Team Garradas — ABCD Split (Men · Plan 2)",
+    "title": "ABCD Split (Men · Plan 2)",
     "gender": "male",
     "levels": [
       "intermediate",
@@ -3255,7 +3255,7 @@ export const RUBEN_PROGRAMS: RubenProgramDefinition[] = [
   {
     "id": "ruben_abcd_1_female",
     "code": "abcd",
-    "title": "Team Garradas — ABCD Split (Women · Plan 1)",
+    "title": "ABCD Split (Women · Plan 1)",
     "gender": "female",
     "levels": [
       "intermediate",
@@ -3692,7 +3692,7 @@ export const RUBEN_PROGRAMS: RubenProgramDefinition[] = [
   {
     "id": "ruben_abcd_2_female",
     "code": "abcd",
-    "title": "Team Garradas — ABCD Split (Women · Plan 2)",
+    "title": "ABCD Split (Women · Plan 2)",
     "gender": "female",
     "levels": [
       "intermediate",
@@ -4090,7 +4090,7 @@ export const RUBEN_PROGRAMS: RubenProgramDefinition[] = [
   {
     "id": "ruben_abcde_1_male",
     "code": "abcde",
-    "title": "Team Garradas — ABCDE Split (Men · Plan 1)",
+    "title": "ABCDE Split (Men · Plan 1)",
     "gender": "male",
     "levels": [
       "advanced"
@@ -4674,7 +4674,7 @@ export const RUBEN_PROGRAMS: RubenProgramDefinition[] = [
   {
     "id": "ruben_abcde_2_male",
     "code": "abcde",
-    "title": "Team Garradas — ABCDE Shoulder Focus (Men · Plan 2)",
+    "title": "ABCDE Shoulder Focus (Men · Plan 2)",
     "gender": "male",
     "levels": [
       "advanced"
@@ -5284,7 +5284,7 @@ export const RUBEN_PROGRAMS: RubenProgramDefinition[] = [
   {
     "id": "ruben_abcde_1_female",
     "code": "abcde",
-    "title": "Team Garradas — ABCDE Split (Women · Plan 1)",
+    "title": "ABCDE Split (Women · Plan 1)",
     "gender": "female",
     "levels": [
       "advanced"
@@ -5829,7 +5829,7 @@ export const RUBEN_PROGRAMS: RubenProgramDefinition[] = [
   {
     "id": "ruben_abcde_2_female",
     "code": "abcde",
-    "title": "Team Garradas — ABCDE Split (Women · Plan 2)",
+    "title": "ABCDE Split (Women · Plan 2)",
     "gender": "female",
     "levels": [
       "advanced"
@@ -6439,14 +6439,14 @@ export const RUBEN_PROGRAMS: RubenProgramDefinition[] = [
   {
     "id": "ruben_ppl_reference_3d",
     "code": "ppl_reference",
-    "title": "Team Garradas — Push / Pull / Legs (Reference Program)",
+    "title": "Push / Pull / Legs (Reference Program)",
     "gender": "unisex",
     "levels": [
       "intermediate",
       "advanced"
     ],
     "daysPerWeek": 3,
-    "durationNote": "Structured Team Garradas reference Push/Pull/Legs block with advanced execution techniques.",
+    "durationNote": "Structured Push/Pull/Legs block with advanced execution techniques.",
     "sessions": [
       {
         "dayLabel": "PUSH — Chest, Shoulders, Triceps",

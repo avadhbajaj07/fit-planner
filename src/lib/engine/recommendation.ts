@@ -421,18 +421,18 @@ export function generateWorkoutPlan(input: AssessmentAnswers): GeneratedPlan {
 
   const requiresCoachReview = reviewReasons.size > 0;
   const rationale: string[] = [
-    `Selected ${selectedProgram.title} strictly following Team Garradas gym methodology (${daysPerWeek} days/week, ${fitnessLevel.replace(/_/g, " ")}, ${gender === "female" ? "Female" : "Male"} program variation).`,
-    "Exercise order, sets, repetition brackets, load percentages, and execution techniques are preserved from Ruben Garradas's approved plan.",
+    `Selected ${selectedProgram.title} (${daysPerWeek} days/week, ${fitnessLevel.replace(/_/g, " ")}, ${gender === "female" ? "Female" : "Male"} variation).`,
+    "Exercise order, sets, repetition brackets, load percentages, and execution techniques are calibrated deterministically for structured gym progression.",
     `${TEAM_GARRADAS_METHODOLOGY.compoundRestLabel} | ${TEAM_GARRADAS_METHODOLOGY.isolationRestLabel}.`,
     TEAM_GARRADAS_METHODOLOGY.progressionRule
   ];
 
   if (goal === "lose_weight") {
-    rationale.push("Paired with Mifflin-St Jeor Weight Loss target (TDEE − 300 kcal, 2 g/kg protein, 0.8 g/kg fat).");
+    rationale.push("Paired with Weight Loss calorie target (TDEE − 300 kcal, 2 g/kg protein, 0.8 g/kg fat).");
   } else if (goal === "build_muscle") {
-    rationale.push("Paired with Mifflin-St Jeor Muscle Gain target (TDEE + 300 kcal, 2 g/kg protein, 0.8 g/kg fat).");
+    rationale.push("Paired with Muscle Gain calorie target (TDEE + 300 kcal, 2 g/kg protein, 0.8 g/kg fat).");
   } else {
-    rationale.push("Paired with Mifflin-St Jeor Maintenance target (TDEE, 2 g/kg protein, 0.8 g/kg fat).");
+    rationale.push("Paired with Maintenance calorie target (TDEE, 2 g/kg protein, 0.8 g/kg fat).");
   }
 
   if (isBeginnerLevel(fitnessLevel)) {
