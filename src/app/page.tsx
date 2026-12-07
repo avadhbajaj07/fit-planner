@@ -102,7 +102,7 @@ export default function LandingPage() {
     },
     {
       id: 2,
-      tag: "TEAM GARRADAS SPLITS",
+      tag: "PROVEN GYM SPLITS",
       shortTitle: "Split Architecture",
       title: "Structured Commercial Gym Split Architecture",
       description: "Programmed from AB, Full Body, ABC, ABCD, and ABCDE templates matched to your experience and schedule.",

@@ -40,7 +40,7 @@ import { ConsentModal } from "@/components/assessment/ConsentModal";
 import { useTheme } from "@/lib/theme/ThemeContext";
 
 /**
- * Team Garradas Gym-Only Assessment
+ * Gym-Only Assessment
  * 12 streamlined questions + Step 13 analysis
  * 1 Gender · 2 Age · 3 Main Goal · 4 Experience · 5 Height · 6 Current Weight ·
  * 7 Target Weight · 8 Activity Level (1.2–1.9) · 9 Gym Frequency (2–5d) ·

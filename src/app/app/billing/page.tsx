@@ -214,16 +214,6 @@ export default function CustomerBillingPage() {
         </div>
       )}
 
-      {user?.isDemoAccount && (
-        <div className="p-4 rounded-2xl bg-sr-panel border border-sr-line text-xs text-sr-muted flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <span>{t("You are viewing the Demo Athlete account. Sign in with a member account to activate or manage live Eupago billing.")}</span>
-          <Link href="/auth/login?next=/app/billing" className="px-4 py-2 rounded-xl bg-sr-brand text-white font-bold shrink-0 text-center">
-            {t("Sign In")}
-          </Link>
-        </div>
-      )}
-
-      {/* Current Membership & Subscription Status */}
       <section className="ios-glass-card rounded-3xl p-5 md:p-6 border border-sr-line space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="space-y-2">
@@ -238,7 +228,7 @@ export default function CustomerBillingPage() {
                     : `${sub.tier_months}-${t("Month Membership")}`
                   : user?.membershipStatus === "active"
                   ? t("Active Membership")
-                  : t("Free Member")}
+                  : t("Membership Inactive")}
               </h2>
               <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono uppercase border ${statusBadgeClass(sub?.status || user?.membershipStatus || "free")}`}>
                 {sub?.cancel_at_period_end

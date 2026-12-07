@@ -107,7 +107,7 @@ export const IosTabBar: React.FC = () => {
                 {t("Welcome back,") + " "} {firstName}
               </div>
               <div className="text-[10px] font-mono text-sr-accent truncate">
-                {user.membershipStatus === "active" ? t("Active Member") : t("Free Member")}
+                {user.membershipStatus === "active" ? t("Active Member") : t("Membership Inactive")}
               </div>
             </div>
           </Link>

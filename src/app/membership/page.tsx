@@ -178,7 +178,7 @@ export default function MembershipPage() {
   };
 
   const handleCheckout = async (plan: MembershipPlan) => {
-    if (!user || user.isDemoAccount) {
+    if (!user) {
       router.push("/auth/login?next=/membership");
       return;
     }
@@ -219,7 +219,10 @@ export default function MembershipPage() {
           ...(isEupago
             ? {
                 paymentMethod: resolvedMethod,
-                phone: resolvedMethod === "mbway" ? mbwayPhone : undefined,
+                phone:
+                  resolvedMethod === "mbway" && (effectivePrice === null || effectivePrice > 0)
+                    ? mbwayPhone
+                    : undefined,
                 ...(appliedCoupon?.code ? { couponCode: appliedCoupon.code } : {})
               }
             : {}),
@@ -528,7 +531,7 @@ export default function MembershipPage() {
               )}
             </div>
 
-            {billingMode === "one_time" && paymentMethod === "mbway" && (
+            {billingMode === "one_time" && paymentMethod === "mbway" && (effectivePrice === null || effectivePrice > 0) && (
               <label className="block text-xs font-semibold">
                 {t("Phone number linked to MB WAY")}
                 <input
@@ -546,8 +549,8 @@ export default function MembershipPage() {
           </fieldset>
         )}
 
-        {/* Private Access / Promo Code Toggle (server-validated, no client-side secrets) */}
-        {user && !user.isDemoAccount && isEupago && (
+        {/* Access / Promo Code Toggle (server-validated, no client-side secrets) */}
+        {user && isEupago && (
           <div className="rounded-2xl border border-sr-line bg-sr-panel p-4 space-y-3">
             {!showPromoInput && !appliedCoupon ? (
               <button
@@ -652,8 +655,9 @@ export default function MembershipPage() {
               (isEupago &&
                 billingMode === "one_time" &&
                 paymentMethod === "mbway" &&
+                (effectivePrice === null || effectivePrice > 0) &&
                 !/^9\d{8}$/.test(mbwayPhone)) ||
-              (!!user && !user.isDemoAccount && (!termsAccepted || !privacyAcknowledged))
+              (!!user && (!termsAccepted || !privacyAcknowledged))
             }
             onClick={() => handleCheckout(selectedPlan)}
             className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-sr-brand px-5 text-sm font-bold text-white hover:bg-sr-brand-hover disabled:opacity-50 sm:w-auto"
@@ -661,14 +665,13 @@ export default function MembershipPage() {
             <Lock size={16} aria-hidden="true" />
             {isProcessing
               ? t("Opening checkout…")
-              : user?.isDemoAccount
+              : !user
               ? t("Sign in to continue")
+              : effectivePrice === 0
+              ? t("Activate with 100% Coupon")
               : t("Continue to checkout")}
             <ArrowRight size={16} aria-hidden="true" />
           </button>
-          {user?.isDemoAccount && (
-            <p className="text-xs text-sr-muted sm:col-span-2">{t("You’re using the demo. Sign in with a real account to purchase a membership.")}</p>
-          )}
           {setupNotice && <p className="text-sm text-[#FFB020] sm:col-span-2" role="alert">{setupNotice}</p>}
         </div>
       </main>

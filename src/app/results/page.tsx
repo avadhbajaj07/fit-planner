@@ -230,7 +230,7 @@ export default function ResultsPage() {
           </div>
         </div>
 
-        {/* Team Garradas Methodology Card */}
+        {/* Training Methodology Card */}
         <div className="rounded-3xl p-5 bg-sr-panel border border-sr-line space-y-2.5">
           <h3 className="text-sm font-bold text-sr-ink flex items-center gap-2">
             <Dumbbell size={16} className="text-sr-accent" />
@@ -381,7 +381,7 @@ export default function ResultsPage() {
             href="/auth/signup"
             className="w-full h-[52px] rounded-2xl bg-sr-brand text-white font-extrabold text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(255,48,56,0.35)] active:scale-[0.98] transition-all hover:bg-sr-brand-hover"
           >
-            <span>{t("Save My Plan & Create Account")}</span>
+            <span>{t("Create Account & Activate Membership")}</span>
             <ArrowRight size={18} strokeWidth={3} />
           </Link>
         </div>

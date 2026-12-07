@@ -167,10 +167,25 @@ const AdminActionSchema = z.discriminatedUnion("action", [
     action: z.literal("update_coupon"),
     code: z.string().min(2).max(64),
     isActive: z.boolean(),
+    isTestOnly: z.boolean().optional(),
+    discountPercent: z.number().int().min(1).max(100).optional(),
     allowedEmails: z.array(z.string().email()).max(50),
-    maxTotalUses: z.number().int().min(1).max(1000),
+    maxTotalUses: z.number().int().min(1).max(100000).nullable().optional(),
     expiresAt: z.string().datetime().nullable().optional(),
+    singleUsePerUser: z.boolean().optional(),
     disableAfterVerifiedPayment: z.boolean().default(true)
+  }),
+  z.object({
+    action: z.literal("create_coupon"),
+    code: z.string().min(3).max(64).regex(/^[A-Za-z0-9_-]+$/),
+    discountPercent: z.number().int().min(1).max(100),
+    isActive: z.boolean().default(true),
+    isTestOnly: z.boolean().default(false),
+    allowedEmails: z.array(z.string().email()).max(50).default([]),
+    maxTotalUses: z.number().int().min(1).max(100000).nullable().default(100),
+    expiresAt: z.string().datetime().nullable().optional(),
+    singleUsePerUser: z.boolean().default(true),
+    disableAfterVerifiedPayment: z.boolean().default(false)
   })
 ]);
 
@@ -281,16 +296,21 @@ export async function POST(req: NextRequest) {
     const normalizedCode = data.code.trim().toUpperCase();
     const cleanedEmails = [...new Set(data.allowedEmails.map((e) => e.trim().toLowerCase()))];
 
+    const patch: Record<string, unknown> = {
+      is_active: data.isActive,
+      allowed_emails: cleanedEmails,
+      max_total_uses: data.maxTotalUses ?? null,
+      expires_at: data.expiresAt ?? null,
+      disable_after_verified_payment: data.disableAfterVerifiedPayment,
+      updated_at: new Date().toISOString()
+    };
+    if (typeof data.isTestOnly === "boolean") patch.is_test_only = data.isTestOnly;
+    if (typeof data.discountPercent === "number") patch.discount_percent = data.discountPercent;
+    if (typeof data.singleUsePerUser === "boolean") patch.single_use_per_user = data.singleUsePerUser;
+
     const { error: upErr } = await admin
       .from("billing_coupons")
-      .update({
-        is_active: data.isActive,
-        allowed_emails: cleanedEmails,
-        max_total_uses: data.maxTotalUses,
-        expires_at: data.expiresAt ?? null,
-        disable_after_verified_payment: data.disableAfterVerifiedPayment,
-        updated_at: new Date().toISOString()
-      })
+      .update(patch)
       .eq("code", normalizedCode);
 
     if (upErr) {
@@ -305,11 +325,49 @@ export async function POST(req: NextRequest) {
       metadata_json: {
         isActive: data.isActive,
         allowlistedCount: cleanedEmails.length,
-        maxTotalUses: data.maxTotalUses
+        maxTotalUses: data.maxTotalUses ?? null
       }
     });
 
     return NextResponse.json({ ok: true });
+  }
+
+  if (data.action === "create_coupon") {
+    const normalizedCode = data.code.trim().toUpperCase();
+    const cleanedEmails = [...new Set(data.allowedEmails.map((e) => e.trim().toLowerCase()))];
+
+    const { error: insErr } = await admin.from("billing_coupons").insert({
+      code: normalizedCode,
+      discount_percent: data.discountPercent,
+      is_active: data.isActive,
+      is_test_only: data.isTestOnly,
+      allowed_emails: cleanedEmails,
+      max_total_uses: data.maxTotalUses,
+      expires_at: data.expiresAt ?? null,
+      single_use_per_user: data.singleUsePerUser,
+      recurring_first_payment_only: true,
+      disable_after_verified_payment: data.disableAfterVerifiedPayment,
+      created_by: user.id
+    });
+
+    if (insErr) {
+      return NextResponse.json({ error: "Failed to create coupon: " + insErr.message }, { status: 400 });
+    }
+
+    await admin.from("audit_events").insert({
+      actor_id: user.id,
+      event_type: "admin_coupon_created",
+      entity_type: "billing_coupon",
+      entity_id: normalizedCode,
+      metadata_json: {
+        discountPercent: data.discountPercent,
+        isActive: data.isActive,
+        isTestOnly: data.isTestOnly,
+        maxTotalUses: data.maxTotalUses
+      }
+    });
+
+    return NextResponse.json({ ok: true, code: normalizedCode });
   }
 
   const diagnostics = await probeEupagoChannelStatus(true);

@@ -21,7 +21,7 @@ import { LegalAcceptance } from "@/components/legal/LegalAcceptance";
 export default function SignupPage() {
   const { t } = useLanguage();
   const router = useRouter();
-  const { signup, loginAsDemo, loginWithGoogle, loginWithFacebook, isSupabaseConfigured } = useAuth();
+  const { signup, loginWithGoogle, loginWithFacebook, isSupabaseConfigured } = useAuth();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -83,11 +83,6 @@ export default function SignupPage() {
     } else {
       setError(res.error || "Signup failed.");
     }
-  };
-
-  const handleDemo = () => {
-    loginAsDemo();
-    router.push("/membership");
   };
 
   const handleGoogleSignup = async () => {
@@ -165,7 +160,7 @@ export default function SignupPage() {
             <Database size={18} className="text-[#FFB020] shrink-0 mt-0.5" />
             <div className="text-xs text-sr-ink leading-relaxed">
               <span className="font-semibold text-[#FFB020]">{t("External Service Note:")}</span>{" "}
-              {t("Supabase Auth is currently in development mode. You can test the complete app flow using a Local Demo Athlete account below.")}
+              {t("Supabase Auth is currently unavailable in this environment.")}
             </div>
           </div>
         )}
@@ -329,19 +324,11 @@ export default function SignupPage() {
           </button>
         </form>
 
-        {/* 1-Click Demo Login option */}
-        <div className="mt-4 pt-4 border-t border-sr-line/40 text-center">
-          <p className="text-xs text-sr-muted mb-2.5">{t("Reviewing as Evaluator or Developer?")}</p>
-          <button
-            type="button"
-            onClick={handleDemo}
-            className="w-full py-3 rounded-2xl bg-sr-panel border border-sr-line text-xs font-semibold text-sr-accent hover:border-sr-accent/50 transition-colors flex items-center justify-center gap-2"
-          >
-            <span>{t("Continue as Demo Athlete (Demo Data)")}</span>
-          </button>
-        </div>
+        <p className="mt-4 text-center text-xs text-sr-muted">
+          {t("No free accounts: activate your membership with full payment or a valid coupon code after creating your account.")}
+        </p>
 
-        <div className="mt-6 text-center text-xs text-sr-muted">
+        <div className="mt-5 text-center text-xs text-sr-muted">
           {t("Already have an account?")}{" "}
           <Link href="/auth/login" className="text-sr-accent font-semibold hover:underline">
             {t("Log In")}

@@ -729,6 +729,28 @@ describe("Eupago Complete Payment Gateway Integration", () => {
     });
     expect(maxed.valid).toBe(false);
     if (!maxed.valid) expect(maxed.errorCode).toBe("USAGE_LIMIT_REACHED");
+
+    // 100% full-access open coupon reduces total due to €0.00 and bypasses €1 minimum
+    expect(calculateEurCentDiscount(29, 100).finalEur).toBe(0);
+    currentCoupon = {
+      ...activeCoupon,
+      code: "VIP100",
+      discount_percent: 100,
+      is_test_only: false,
+      allowed_emails: []
+    };
+    const free100 = await previewCouponForUser({
+      code: "VIP100",
+      userId: "member-99",
+      userEmail: "member99@example.com",
+      planId: "plan_1_month",
+      paymentMethod: "mbway"
+    });
+    expect(free100.valid).toBe(true);
+    if (free100.valid) {
+      expect(free100.discountPercent).toBe(100);
+      expect(free100.finalAmount).toBe(0);
+    }
   });
 
   it("enforces admin RBAC and counts strictly active recurring subscriptions in MRR", async () => {

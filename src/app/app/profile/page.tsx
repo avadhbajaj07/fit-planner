@@ -342,7 +342,7 @@ export default function ProfilePage() {
               <p className="text-xs text-sr-muted">{user?.email}</p>
               <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px] font-mono">
                 <span className="px-2 py-0.5 rounded-full bg-sr-accent/15 text-sr-accent border border-sr-accent/30">
-                  {user?.membershipStatus === "active" ? t("Active Membership") : user?.membershipStatus === "expired" ? t("Membership Expired") : t("Free Member")}
+                  {user?.membershipStatus === "active" ? t("Active Membership") : user?.membershipStatus === "expired" ? t("Membership Expired") : t("Membership Inactive")}
                 </span>
                 {answers.goal && (
                   <span className="px-2 py-0.5 rounded-full bg-sr-panel text-sr-ink border border-sr-line capitalize">

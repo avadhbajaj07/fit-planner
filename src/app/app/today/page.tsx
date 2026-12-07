@@ -479,7 +479,7 @@ export default function DashboardPage() {
                     ? daysRemaining !== null
                       ? t("Membership active ({0}d left)", daysRemaining)
                       : t("Membership active")
-                    : t("Free preview access")}
+                    : t("Membership inactive")}
                 </span>
               </div>
               <p className="text-xs leading-relaxed" style={{ color: "var(--tx)" }}>

@@ -32,7 +32,7 @@ export const APPROVED_WORKOUT_TEMPLATES: WorkoutTemplate[] = [
     ],
     recoveryRules: ["Ensure 7-8 hours sleep for neuro-muscular adaptation."],
     reviewStatus: "approved",
-    reviewer: "Senior Exercise Physiologist (Team Garradas / ShapeRadar Exercise Science)",
+    reviewer: "Senior Exercise Physiologist (ShapeRadar Exercise Science)",
     approvedAt: "2026-11-20T10:00:00Z",
     sessions: [
       {
@@ -941,7 +941,7 @@ export const APPROVED_WORKOUT_TEMPLATES: WorkoutTemplate[] = [
       "Deload every 6-8 weeks."
     ],
     reviewStatus: "approved",
-    reviewer: "Senior Exercise Physiologist (Team Garradas / ShapeRadar Exercise Science)",
+    reviewer: "Senior Exercise Physiologist (ShapeRadar Exercise Science)",
     approvedAt: "2026-11-20T10:00:00Z",
     sessions: [
       {

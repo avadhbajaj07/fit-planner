@@ -30,8 +30,8 @@ export function calculateEurCentDiscount(
   if (!Number.isFinite(originalEur) || originalEur <= 0) {
     throw new Error("Original price must be positive.");
   }
-  if (!Number.isInteger(discountPercent) || discountPercent < 1 || discountPercent > 99) {
-    throw new Error("Discount percentage must be an integer between 1 and 99.");
+  if (!Number.isInteger(discountPercent) || discountPercent < 1 || discountPercent > 100) {
+    throw new Error("Discount percentage must be an integer between 1 and 100.");
   }
 
   const originalCents = Math.round(originalEur * 100);
@@ -163,7 +163,7 @@ export async function previewCouponForUser(params: {
 
   const calc = calculateEurCentDiscount(plan.prices.EUR, coupon.discount_percent);
   const minCents = getEupagoMethodMinimumCents(params.paymentMethod);
-  if (calc.finalCents < minCents) {
+  if (calc.finalCents > 0 && calc.finalCents < minCents) {
     const alternatives = getValidCouponTestPlans(
       coupon.discount_percent,
       params.paymentMethod,

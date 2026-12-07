@@ -192,11 +192,19 @@ export default function AdminPaymentsPage() {
 
   // Coupon editor state (populated from DB, never hardcoded)
   const [couponActive, setCouponActive] = useState(false);
+  const [couponTestOnly, setCouponTestOnly] = useState(true);
+  const [couponDiscountPercent, setCouponDiscountPercent] = useState(99);
   const [couponEmailsText, setCouponEmailsText] = useState("");
   const [couponMaxUses, setCouponMaxUses] = useState(5);
   const [couponExpiresAt, setCouponExpiresAt] = useState("");
   const [couponDisableAfterPaid, setCouponDisableAfterPaid] = useState(true);
   const [selectedCouponCode, setSelectedCouponCode] = useState<string>("");
+
+  // New coupon creation state
+  const [newCouponCode, setNewCouponCode] = useState("");
+  const [newCouponDiscount, setNewCouponDiscount] = useState(100);
+  const [newCouponMaxUses, setNewCouponMaxUses] = useState(25);
+  const [newCouponTestOnly, setNewCouponTestOnly] = useState(false);
 
   // Support setting state
   const [supportEmailInput, setSupportEmailInput] = useState("");
@@ -222,13 +230,17 @@ export default function AdminPaymentsPage() {
         }
         setData(payJson);
         if (payJson.coupons?.length > 0) {
-          const c = payJson.coupons[0];
-          setSelectedCouponCode(c.code);
-          setCouponActive(Boolean(c.is_active));
-          setCouponEmailsText((c.allowed_emails || []).join(", "));
-          setCouponMaxUses(c.max_total_uses ?? 5);
-          setCouponExpiresAt(c.expires_at ? c.expires_at.slice(0, 16) : "");
-          setCouponDisableAfterPaid(Boolean(c.disable_after_verified_payment));
+          const preferred =
+            payJson.coupons.find((item: { code: string }) => item.code === selectedCouponCode) ||
+            payJson.coupons[0];
+          setSelectedCouponCode(preferred.code);
+          setCouponActive(Boolean(preferred.is_active));
+          setCouponTestOnly(Boolean(preferred.is_test_only));
+          setCouponDiscountPercent(Number(preferred.discount_percent) || 99);
+          setCouponEmailsText((preferred.allowed_emails || []).join(", "));
+          setCouponMaxUses(preferred.max_total_uses ?? 100);
+          setCouponExpiresAt(preferred.expires_at ? preferred.expires_at.slice(0, 16) : "");
+          setCouponDisableAfterPaid(Boolean(preferred.disable_after_verified_payment));
         }
 
         if (opsRes.ok) {
@@ -635,28 +647,54 @@ export default function AdminPaymentsPage() {
         </div>
       )}
 
-      {/* TAB 2: PRIVATE TESTING COUPONS */}
+      {/* TAB 2: PROMO & ACCESS COUPONS */}
       {activeTab === "coupons" && (
         <div className="space-y-6">
           <section className="ios-glass-card rounded-3xl p-5 border border-sr-line space-y-4 text-xs">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm font-bold text-sr-ink flex items-center gap-1.5">
-                  <Tag size={15} className="text-sr-accent" /> {t("Private Payment Testing Coupon")}
+                  <Tag size={15} className="text-sr-accent" /> {t("Membership Access & Promo Coupons")}
                 </h3>
                 <p className="text-sr-muted mt-0.5">
-                  {t("Admin-only controls. Strictly single-use per allowlisted test account. Minimum €1.00 applies for MB WAY / Multibanco.")}
+                  {t("Admin-only controls. Supports 1–99% discounted checkout (Eupago €1+ minimum) and 100% full-access activation codes.")}
                 </p>
               </div>
               {selectedCouponCode && (
                 <span className="px-3 py-1 rounded-full font-mono font-bold bg-sr-canvas border border-sr-accent/40 text-sr-accent">
-                  {selectedCouponCode}
+                  {selectedCouponCode} (-{couponDiscountPercent}%)
                 </span>
               )}
             </div>
 
             {data?.coupons?.length ? (
               <div className="space-y-4">
+                <div className="flex flex-wrap gap-2">
+                  {data.coupons.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedCouponCode(c.code);
+                        setCouponActive(Boolean(c.is_active));
+                        setCouponTestOnly(Boolean(c.is_test_only));
+                        setCouponDiscountPercent(Number(c.discount_percent));
+                        setCouponEmailsText((c.allowed_emails || []).join(", "));
+                        setCouponMaxUses(c.max_total_uses ?? 100);
+                        setCouponExpiresAt(c.expires_at ? c.expires_at.slice(0, 16) : "");
+                        setCouponDisableAfterPaid(Boolean(c.disable_after_verified_payment));
+                      }}
+                      className={`px-3 py-1.5 rounded-xl border font-mono font-bold transition-colors ${
+                        selectedCouponCode === c.code
+                          ? "bg-sr-brand/20 border-sr-accent text-sr-accent"
+                          : "bg-sr-canvas border-sr-line text-sr-muted hover:text-sr-ink"
+                      }`}
+                    >
+                      {c.code} · {c.discount_percent}% ({c.current_uses}/{c.max_total_uses ?? "∞"})
+                    </button>
+                  ))}
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <label className="flex items-center gap-2 p-3 rounded-2xl bg-sr-canvas border border-sr-line">
                     <input
@@ -678,12 +716,34 @@ export default function AdminPaymentsPage() {
                     <span className="font-bold text-sr-ink">{t("Auto-Disable After Verified Payment")}</span>
                   </label>
 
+                  <label className="flex items-center gap-2 p-3 rounded-2xl bg-sr-canvas border border-sr-line">
+                    <input
+                      type="checkbox"
+                      checked={couponTestOnly}
+                      onChange={(e) => setCouponTestOnly(e.target.checked)}
+                      className="accent-sr-brand"
+                    />
+                    <span className="font-bold text-sr-ink">{t("Restrict to Allowlisted Emails Only")}</span>
+                  </label>
+
+                  <div>
+                    <label className="block text-sr-muted mb-1">{t("Discount Percentage (1–100%)")}</label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={100}
+                      value={couponDiscountPercent}
+                      onChange={(e) => setCouponDiscountPercent(Math.min(100, Math.max(1, Number(e.target.value))))}
+                      className="w-full h-10 px-3 rounded-xl bg-sr-canvas border border-sr-line text-sr-ink"
+                    />
+                  </div>
+
                   <div>
                     <label className="block text-sr-muted mb-1">{t("Max Total Redemptions")}</label>
                     <input
                       type="number"
                       min={1}
-                      max={1000}
+                      max={100000}
                       value={couponMaxUses}
                       onChange={(e) => setCouponMaxUses(Number(e.target.value))}
                       className="w-full h-10 px-3 rounded-xl bg-sr-canvas border border-sr-line text-sr-ink"
@@ -702,12 +762,12 @@ export default function AdminPaymentsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sr-muted mb-1">{t("Allowlisted Test Account Emails (comma-separated)")}</label>
+                  <label className="block text-sr-muted mb-1">{t("Allowlisted Emails (when restricted, comma-separated)")}</label>
                   <textarea
                     rows={2}
                     value={couponEmailsText}
                     onChange={(e) => setCouponEmailsText(e.target.value)}
-                    placeholder="tester@shaperadar.com"
+                    placeholder="member@example.com"
                     className="w-full p-3 rounded-xl bg-sr-canvas border border-sr-line text-sr-ink font-mono"
                   />
                 </div>
@@ -724,6 +784,8 @@ export default function AdminPaymentsPage() {
                       action: "update_coupon",
                       code: selectedCouponCode,
                       isActive: couponActive,
+                      isTestOnly: couponTestOnly,
+                      discountPercent: couponDiscountPercent,
                       allowedEmails: emails,
                       maxTotalUses: couponMaxUses,
                       expiresAt: couponExpiresAt ? new Date(couponExpiresAt).toISOString() : null,
@@ -736,8 +798,78 @@ export default function AdminPaymentsPage() {
                 </button>
               </div>
             ) : (
-              <p className="text-sr-muted">{t("Apply 20261206160000_coupons_and_admin_launch.sql migration to enable coupon management.")}</p>
+              <p className="text-sr-muted">{t("No coupons found yet. Create one below.")}</p>
             )}
+          </section>
+
+          <section className="ios-glass-card rounded-3xl p-5 border border-sr-line space-y-4 text-xs">
+            <h3 className="text-sm font-bold text-sr-ink">{t("Create New Coupon Code")}</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-sr-muted mb-1">{t("Code (A–Z, 0–9, _ or -)")}</label>
+                <input
+                  type="text"
+                  value={newCouponCode}
+                  onChange={(e) => setNewCouponCode(e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, ""))}
+                  placeholder="VIP100"
+                  className="w-full h-10 px-3 rounded-xl bg-sr-canvas border border-sr-line text-sr-ink font-mono uppercase"
+                />
+              </div>
+              <div>
+                <label className="block text-sr-muted mb-1">{t("Discount % (1–100)")}</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={newCouponDiscount}
+                  onChange={(e) => setNewCouponDiscount(Math.min(100, Math.max(1, Number(e.target.value))))}
+                  className="w-full h-10 px-3 rounded-xl bg-sr-canvas border border-sr-line text-sr-ink"
+                />
+              </div>
+              <div>
+                <label className="block text-sr-muted mb-1">{t("Max Redemptions")}</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={100000}
+                  value={newCouponMaxUses}
+                  onChange={(e) => setNewCouponMaxUses(Number(e.target.value))}
+                  className="w-full h-10 px-3 rounded-xl bg-sr-canvas border border-sr-line text-sr-ink"
+                />
+              </div>
+            </div>
+            <label className="flex items-center gap-2 text-sr-muted">
+              <input
+                type="checkbox"
+                checked={newCouponTestOnly}
+                onChange={(e) => setNewCouponTestOnly(e.target.checked)}
+                className="accent-sr-brand"
+              />
+              <span>{t("Require allowlisted email list (off = valid for any signed-in user)")}</span>
+            </label>
+            <button
+              type="button"
+              disabled={busyAction !== null || newCouponCode.trim().length < 3}
+              onClick={async () => {
+                const codeToCreate = newCouponCode.trim().toUpperCase();
+                await runPaymentAction("Create Coupon", {
+                  action: "create_coupon",
+                  code: codeToCreate,
+                  discountPercent: newCouponDiscount,
+                  isActive: true,
+                  isTestOnly: newCouponTestOnly,
+                  allowedEmails: [],
+                  maxTotalUses: newCouponMaxUses,
+                  singleUsePerUser: true,
+                  disableAfterVerifiedPayment: false
+                });
+                setSelectedCouponCode(codeToCreate);
+                setNewCouponCode("");
+              }}
+              className="px-5 py-2.5 rounded-xl bg-sr-accent text-black font-bold disabled:opacity-50"
+            >
+              {t("Create Active Coupon")}
+            </button>
           </section>
 
           <section className="ios-glass-card rounded-3xl p-5 border border-sr-line space-y-3 text-xs">

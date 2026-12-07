@@ -12,7 +12,7 @@ import { useAuth } from "@/lib/auth/authContext";
 export default function LoginPage() {
   const { t } = useLanguage();
   const router = useRouter();
-  const { login, loginAsDemo, loginWithGoogle, loginWithFacebook, isSupabaseConfigured } = useAuth();
+  const { login, loginWithGoogle, loginWithFacebook, isSupabaseConfigured } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -63,14 +63,6 @@ export default function LoginPage() {
     } else {
       setError(res.error || "Login failed.");
     }
-  };
-
-  const handleDemo = () => {
-    const nextTarget = getNextTarget();
-    const canOpenAsDemo =
-      nextTarget === "/?account=open" || nextTarget === "/app" || nextTarget.startsWith("/app/");
-    loginAsDemo();
-    window.location.replace(canOpenAsDemo ? nextTarget : "/app/today");
   };
 
   const handleGoogleLogin = async () => {
@@ -131,7 +123,7 @@ export default function LoginPage() {
             <Database size={18} className="text-[#FFB020] shrink-0 mt-0.5" />
             <div className="text-xs text-sr-ink leading-relaxed">
               <span className="font-semibold text-[#FFB020]">{t("Local Demo Mode:")}</span>{" "}
-              {t("Enter any credentials to sign in locally, or click Demo Athlete below.")}
+              {t("Supabase authentication is unavailable in this environment.")}
             </div>
           </div>
         )}
@@ -280,17 +272,6 @@ export default function LoginPage() {
             <ArrowRight size={17} />
           </button>
         </form>
-
-        <div className="mt-4 pt-4 border-t border-sr-line/40 text-center">
-          <p className="text-xs text-sr-muted mb-2.5">{t("Testing or exploring?")}</p>
-          <button
-            type="button"
-            onClick={handleDemo}
-            className="w-full py-3 rounded-2xl bg-sr-panel border border-sr-line text-xs font-semibold text-sr-accent hover:border-sr-accent/50 transition-colors"
-          >
-            {t("Log in as Demo Athlete (Demo Data)")}
-          </button>
-        </div>
 
         <div className="mt-6 text-center text-xs text-sr-muted">
           {t("Don't have a plan yet?")}{" "}

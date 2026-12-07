@@ -77,15 +77,12 @@ export class EupagoBillingAdapter implements BillingProvider {
       };
     }
 
-    let normalizedPhone: string | null = null;
-    if (method === "mbway") {
-      normalizedPhone = normalizePortuguesePhone(params.phone);
-      if (!normalizedPhone) {
-        return {
-          status: "error",
-          errorMessage: "Enter the 9-digit Portuguese phone number linked to MB WAY."
-        };
-      }
+    const normalizedPhone = method === "mbway" ? normalizePortuguesePhone(params.phone) : null;
+    if (method === "mbway" && !normalizedPhone && !params.couponCode?.trim()) {
+      return {
+        status: "error",
+        errorMessage: "Enter the 9-digit Portuguese phone number linked to MB WAY."
+      };
     }
 
     const db = getSupabaseAdminClient();
@@ -234,6 +231,80 @@ export class EupagoBillingAdapter implements BillingProvider {
     const originalEur = Number((originalCents / 100).toFixed(2));
     const discountEur = Number((discountCents / 100).toFixed(2));
     const urls = buildAppReturnUrls(params.successUrl, params.cancelUrl, purchaseId);
+
+    // 100% access coupon: settle immediately on the server without sending a €0 transaction to Eupago
+    if (finalCents === 0 && resolvedCouponCode) {
+      const couponRef = `COUPON100:${purchaseId}`;
+      const paidAt = new Date().toISOString();
+
+      await db
+        .from("eupago_purchases")
+        .update({
+          provider_reference: couponRef,
+          provider_transaction_id: couponRef,
+          updated_at: paidAt
+        })
+        .eq("id", purchaseId);
+
+      const { error: applyErr } = await db.rpc("apply_eupago_payment", {
+        p_purchase_id: purchaseId,
+        p_trid: couponRef,
+        p_reference: couponRef,
+        p_amount: 0,
+        p_paid_at: paidAt,
+        p_verified_via: "coupon_100pct",
+        p_eupago_subscription_id: null,
+        p_reference_subs: null
+      });
+
+      if (applyErr) {
+        await db.rpc("release_billing_coupon_reservation", { p_purchase_id: purchaseId });
+        await db
+          .from("eupago_purchases")
+          .update({
+            status: "failed",
+            failure_reason: applyErr.message,
+            updated_at: new Date().toISOString()
+          })
+          .eq("id", purchaseId);
+        return {
+          status: "error",
+          purchaseId,
+          errorMessage: "Could not activate 100% coupon membership: " + applyErr.message
+        };
+      }
+
+      return {
+        status: "redirect",
+        checkoutUrl: `${urls.successUrl}&coupon=100`,
+        purchaseId,
+        reference: couponRef,
+        billingMode: "one_time",
+        amount: 0,
+        originalAmount: originalEur,
+        discountAmount: discountEur,
+        couponCode: resolvedCouponCode
+      };
+    }
+
+    if (method === "mbway" && !normalizedPhone) {
+      if (resolvedCouponCode) {
+        await db.rpc("release_billing_coupon_reservation", { p_purchase_id: purchaseId });
+      }
+      await db
+        .from("eupago_purchases")
+        .update({
+          status: "failed",
+          failure_reason: "Missing MB WAY phone number.",
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", purchaseId);
+      return {
+        status: "error",
+        purchaseId,
+        errorMessage: "Enter the 9-digit Portuguese phone number linked to MB WAY."
+      };
+    }
 
     try {
       if (billingMode === "recurring") {

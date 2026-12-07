@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
       review_status: impact.requiresProfessionalReview ? "pending_review" : "approved"
     });
 
-    // Normalize answers to Team Garradas gym-only methodology
+    // Normalize answers to gym-only methodology
     const normalizedGoal =
       nextAnswers.goal === "lose_weight"
         ? "lose_weight"

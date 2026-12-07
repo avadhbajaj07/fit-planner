@@ -90,9 +90,9 @@ export function MobileDrawer({ isOpen, onClose, onOpenProfile }: MobileDrawerPro
               </div>
             </Link>
 
-            {/* Green FREE PLANS / PRODUCTS Banner */}
+            {/* Green MEMBERSHIP ACCESS Banner */}
             <Link
-              href="/assessment?mode=express"
+              href="/membership"
               onClick={onClose}
               className="block p-3.5 rounded-[16px] text-white cursor-pointer transition-transform active:scale-[0.99]"
               style={{
@@ -103,9 +103,9 @@ export function MobileDrawer({ isOpen, onClose, onOpenProfile }: MobileDrawerPro
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-[11px] font-bold tracking-wider uppercase text-white/90">
-                    {t("FREE PLANS")}
+                    {t("FULL MEMBERSHIP")}
                   </div>
-                  <div className="text-sm font-medium text-white/90 mt-0.5">{t("Grab your 2 free plans")}</div>
+                  <div className="text-sm font-medium text-white/90 mt-0.5">{t("Pay full price or apply a coupon")}</div>
                 </div>
                 <ChevronRight size={16} className="text-white/80" />
               </div>

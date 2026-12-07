@@ -30,31 +30,22 @@ export function canAccessFeature(
   user: UserProfile | null,
   feature: "view_today" | "log_workout" | "focus_mode" | "nutrition_module" | "advanced_analytics"
 ): { allowed: boolean; reason?: string } {
+  void feature;
   const level = determineAccessLevel(user);
 
-  if (level === "admin" || level === "active_subscriber") {
+  if (level === "admin" || user?.role === "coach" || level === "active_subscriber") {
     return { allowed: true };
   }
 
   if (level === "visitor") {
     return {
       allowed: false,
-      reason: "Please complete your assessment or log in to view this feature."
+      reason: "Please log in and activate a membership to view this feature."
     };
   }
 
-  // Registered free user (e.g. previewing workout)
-  if (feature === "view_today" || feature === "log_workout" || feature === "focus_mode") {
-    // Free preview granted during demo/evaluation period
-    return { allowed: true };
-  }
-
-  if (feature === "advanced_analytics" || feature === "nutrition_module") {
-    return {
-      allowed: false,
-      reason: "This feature is included in Active Memberships."
-    };
-  }
-
-  return { allowed: true };
+  return {
+    allowed: false,
+    reason: "An active paid membership or valid coupon checkout is required."
+  };
 }
