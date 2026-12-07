@@ -6,7 +6,7 @@ export const AssessmentSchema = z.object({
   gender: z.enum(["male", "female", "prefer_not_to_say"]).optional(),
   age: z
     .number()
-    .min(18, { message: "FIT Planner is designed for adults 18 and older." })
+    .min(18, { message: "Shape Radar is designed for adults 18 and older." })
     .max(100, { message: "Please enter a valid age." })
     .optional(),
   ageBracket: z.enum(["18_29", "30_39", "40_49", "50_plus"]).optional(),
@@ -67,7 +67,7 @@ export const AssessmentSchema = z.object({
 
   // Section 4
   dailyActivity: z
-    .enum(["mostly_sitting", "lightly_active", "moderately_active", "very_active"])
+    .enum(["mostly_sitting", "lightly_active", "moderately_active", "very_active", "extremely_active"])
     .optional(),
   sleepHours: z
     .enum(["less_than_6", "6_to_7", "7_to_8", "more_than_8"])
@@ -107,6 +107,10 @@ export const AssessmentSchema = z.object({
   hasDislikedFoods: z.boolean().optional(),
   dislikedFoodsText: z.string().max(300).optional(),
   mealsPerDay: z.enum(["2", "3", "4", "5_plus", "not_sure"]).optional(),
+
+  preferredProgramCode: z
+    .enum(["full_body", "ab", "abc", "abcd", "abcde", "ppl_reference"])
+    .optional(),
 
   // Consent
   healthConsentGiven: z.boolean().optional(),

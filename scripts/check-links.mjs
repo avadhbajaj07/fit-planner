@@ -5,13 +5,13 @@ const BASE_URL = process.env.BASE_URL || "http://localhost:3000";
 
 const ROUTES = [
   "/",
+  "/tools",
   "/assessment",
   "/assessment?mode=express",
   "/assessment?mode=full",
-  "/assessment?goal=hypertrophy",
-  "/assessment?goal=fat_loss",
-  "/assessment?goal=strength",
-  "/assessment?goal=longevity",
+  "/assessment?goal=lose_weight",
+  "/assessment?goal=maintain",
+  "/assessment?goal=build_muscle",
   "/membership",
   "/terms",
   "/privacy",

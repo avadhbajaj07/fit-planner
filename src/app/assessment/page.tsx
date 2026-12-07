@@ -10,72 +10,55 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronLeft,
   ChevronRight,
-  Shield,
-  ShieldAlert,
-  Flame,
-  Dumbbell,
-  Scale,
-  Zap,
-  Activity,
-  Heart,
-  User,
-  Home,
-  Building,
-  Layers,
-  Clock,
-  Calendar,
-  CheckCircle2,
   AlertTriangle,
-  RotateCcw,
-  Sparkles,
+  Zap,
   Check,
   Moon,
   Sun,
-  Coffee,
   X,
   Plus,
-  Minus
+  Minus,
+  Dumbbell
 } from "lucide-react";
 import {
   AssessmentAnswers,
   Goal,
   FitnessLevel,
-  WorkoutLocation,
-  EquipmentOption,
   RestrictionType,
-  BodyShape,
   DailyActivity,
-  SleepRange,
   DietType,
-  FitnessChallenge,
-  CurrentFrequency,
   FoodIntolerance,
-  MealsPerDay,
-  MuscleGroup
+  MealsPerDay
 } from "@/lib/engine/types";
 import {
   loadAssessmentProgress,
   completeAssessmentProgress,
   saveAssessmentProgress
 } from "@/lib/assessment/storage";
+import { ACTIVITY_LEVEL_OPTIONS, normalizeMethodologyGoal } from "@/lib/nutrition/mifflinStJeor";
 import { ConsentModal } from "@/components/assessment/ConsentModal";
 import { useTheme } from "@/lib/theme/ThemeContext";
 
-// 22 questions, one training preview and one plan analysis step
-const TOTAL_STEPS = 24;
-
+/**
+ * Team Garradas Gym-Only Assessment
+ * 12 streamlined questions + Step 13 analysis
+ * 1 Gender · 2 Age · 3 Main Goal · 4 Experience · 5 Height · 6 Current Weight ·
+ * 7 Target Weight · 8 Activity Level (1.2–1.9) · 9 Gym Frequency (2–5d) ·
+ * 10 Physical Limitations · 11 Diet & Intolerances · 12 Meals/Day & Disliked Foods · 13 Analysis
+ */
+const TOTAL_STEPS = 13;
+const QUESTION_COUNT = 12;
+const EXPRESS_STEP_CHAIN = [1, 2, 3, 4, 8, 9, 13];
 
 const STEPS_WITH_CONTINUE_BUTTON = new Set([
-  2,  // Q2 Age (Allows adjusting exact age stepper)
-  5,  // Interstitial 1 (training plan preview)
-  6,  // Q5 Height (Number input)
-  7,  // Q6 Current weight (Number input)
-  8,  // Q7 Target weight (Number input)
-  11, // Q10 Equipment (Multi-select)
-  16, // Q15 Injuries & joint restrictions (Multi-select)
-  18, // Q17 Muscle focus areas (Multi-select)
-  21, // Q20 Food intolerances (Multi-select)
-  22  // Q21 Disliked foods (Text input & Yes/No)
+  2,  // Age (exact stepper)
+  5,  // Height
+  6,  // Current Weight
+  7,  // Target Weight
+  9,  // Gym Frequency (allows optional 3-day PPL selection for Interm./Adv.)
+  10, // Physical Limitations (multi-select + ConsentModal)
+  11, // Diet Type & Intolerances (multi-select intolerances)
+  12  // Meals/Day & Disliked Foods
 ]);
 
 export interface AgeBracketConfig {
@@ -96,7 +79,7 @@ export const AGE_BRACKETS: AgeBracketConfig[] = [
     maxAge: 29,
     defaultAge: 24,
     maleImg: "/images/fit-planner/age/age_18_29.png",
-    femaleImg: "/images/fit-planner/age/female/18_29.png",
+    femaleImg: "/images/fit-planner/age/female/18_29.png"
   },
   {
     bracket: "30_39",
@@ -105,7 +88,7 @@ export const AGE_BRACKETS: AgeBracketConfig[] = [
     maxAge: 39,
     defaultAge: 34,
     maleImg: "/images/fit-planner/age/age_30_39.png",
-    femaleImg: "/images/fit-planner/age/female/30_39.png",
+    femaleImg: "/images/fit-planner/age/female/30_39.png"
   },
   {
     bracket: "40_49",
@@ -114,7 +97,7 @@ export const AGE_BRACKETS: AgeBracketConfig[] = [
     maxAge: 49,
     defaultAge: 44,
     maleImg: "/images/fit-planner/age/age_40_49.png",
-    femaleImg: "/images/fit-planner/age/female/40_49.png",
+    femaleImg: "/images/fit-planner/age/female/40_49.png"
   },
   {
     bracket: "50_plus",
@@ -123,36 +106,8 @@ export const AGE_BRACKETS: AgeBracketConfig[] = [
     maxAge: 85,
     defaultAge: 54,
     maleImg: "/images/fit-planner/age/age_50_plus.png",
-    femaleImg: "/images/fit-planner/age/female/50_plus.png",
-  },
-];
-
-export const MALE_BODY_SHAPES: {
-  id: BodyShape;
-  label: string;
-  img: string;
-  fat: number;
-}[] = [
-  { id: "slim", label: "Slim", img: "/images/fit-planner/shapes/male/slim.png", fat: 12 },
-  { id: "lean", label: "Lean", img: "/images/fit-planner/shapes/male/lean.png", fat: 15 },
-  { id: "athletic", label: "Athletic", img: "/images/fit-planner/shapes/male/athletic.png", fat: 18 },
-  { id: "average", label: "Average", img: "/images/fit-planner/shapes/male/average.png", fat: 21 },
-  { id: "heavy", label: "Heavy", img: "/images/fit-planner/shapes/male/heavy.png", fat: 26 },
-  { id: "very_heavy", label: "Very Heavy", img: "/images/fit-planner/shapes/male/very_heavy.png", fat: 32 },
-];
-
-export const FEMALE_BODY_SHAPES: {
-  id: BodyShape;
-  label: string;
-  img: string;
-  fat: number;
-}[] = [
-  { id: "petite", label: "Petite", img: "/images/fit-planner/shapes/female/petite.png", fat: 19 },
-  { id: "slim", label: "Slim", img: "/images/fit-planner/shapes/female/slim.png", fat: 22 },
-  { id: "average", label: "Average", img: "/images/fit-planner/shapes/female/average.png", fat: 25 },
-  { id: "curvy", label: "Curvy", img: "/images/fit-planner/shapes/female/curvy.png", fat: 29 },
-  { id: "plus_size", label: "Plus Size", img: "/images/fit-planner/shapes/female/plus_size.png", fat: 34 },
-  { id: "very_plus_size", label: "Very Plus Size", img: "/images/fit-planner/shapes/female/very_plus_size.png", fat: 40 },
+    femaleImg: "/images/fit-planner/age/female/50_plus.png"
+  }
 ];
 
 export default function AssessmentPage() {
@@ -162,7 +117,6 @@ export default function AssessmentPage() {
 
   const [step, setStep] = useState(1);
   const [isExpressMode, setIsExpressMode] = useState(false);
-  const EXPRESS_STEP_CHAIN = [1, 3, 10, 11, 12, 24];
 
   const [answers, setAnswers] = useState<AssessmentAnswers>({
     gender: "male",
@@ -175,19 +129,15 @@ export default function AssessmentPage() {
     weightKg: 78,
     isWeightImperial: false,
     targetWeightKg: 82,
-    bodyShape: "average",
-    estimatedBodyFat: 20,
-    location: "home",
-    equipment: ["bodyweight"],
-    daysPerWeek: 4,
-    durationMinutes: 45,
+    location: "gym",
+    equipment: ["fully_equipped_gym"],
+    daysPerWeek: 3,
+    durationMinutes: 60,
     dailyActivity: "moderately_active",
     sleepHours: "7_to_8",
     restrictions: ["none"],
     dietType: "flexible",
-    muscleFocus: ["chest", "arms", "core"],
-    fitnessChallenge: "staying_consistent",
-    currentFrequency: "1_2_days",
+    muscleFocus: [],
     foodIntolerances: ["none"],
     hasDislikedFoods: false,
     dislikedFoodsText: "",
@@ -196,6 +146,17 @@ export default function AssessmentPage() {
   });
 
   useEffect(() => {
+    const saved = loadAssessmentProgress();
+    if (Object.keys(saved).length > 0) {
+      setAnswers((prev) => ({
+        ...prev,
+        ...saved,
+        goal: normalizeMethodologyGoal(saved.goal || prev.goal),
+        location: "gym",
+        equipment: ["fully_equipped_gym"],
+        muscleFocus: []
+      }));
+    }
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       if (params.get("mode") === "express") {
@@ -203,20 +164,36 @@ export default function AssessmentPage() {
       }
       const goalParam = params.get("goal");
       if (goalParam) {
-        let mappedGoal: Goal = "build_muscle";
-        if (goalParam === "fat_loss" || goalParam === "lose_weight") mappedGoal = "lose_weight";
-        else if (goalParam === "longevity" || goalParam === "improve_fitness") mappedGoal = "improve_fitness";
-        else if (goalParam === "hypertrophy" || goalParam === "strength" || goalParam === "build_muscle") mappedGoal = "build_muscle";
+        const mappedGoal: Goal = normalizeMethodologyGoal(goalParam);
         setAnswers((prev) => ({ ...prev, goal: mappedGoal }));
       }
     }
   }, []);
 
   const [isAdvancing, setIsAdvancing] = useState(false);
+  const [showConsentModal, setShowConsentModal] = useState(false);
+  const [isUnderage, setIsUnderage] = useState(false);
+  const [analysisProgress, setAnalysisProgress] = useState(0);
+  const [analysisStepIndex, setAnalysisStepIndex] = useState(0);
 
   useEffect(() => {
     setIsAdvancing(false);
   }, [step]);
+
+  const updateAnswers = (partial: Partial<AssessmentAnswers>) => {
+    const next: AssessmentAnswers = {
+      ...answers,
+      ...partial,
+      location: "gym",
+      equipment: ["fully_equipped_gym"],
+      muscleFocus: []
+    };
+    setAnswers(next);
+    saveAssessmentProgress(
+      next.healthConsentGiven ? next : { ...next, restrictions: ["none"] },
+      false
+    );
+  };
 
   const selectAndAutoAdvance = (partial: Partial<AssessmentAnswers>) => {
     if (isAdvancing) return;
@@ -234,7 +211,6 @@ export default function AssessmentPage() {
           router.push("/results");
           return s;
         }
-
         const next = s + 1;
         if (next > TOTAL_STEPS) {
           completeAssessmentProgress();
@@ -244,63 +220,47 @@ export default function AssessmentPage() {
         return next;
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 280);
+    }, 260);
   };
 
-  const [showConsentModal, setShowConsentModal] = useState(false);
-  const [isUnderage, setIsUnderage] = useState(false);
-  const [analysisProgress, setAnalysisProgress] = useState(0);
-  const [analysisStepIndex, setAnalysisStepIndex] = useState(0);
-
   useEffect(() => {
-    const saved = loadAssessmentProgress();
-    if (Object.keys(saved).length > 0) {
-      setAnswers((prev) => ({ ...prev, ...saved }));
-    }
-  }, []);
-
-  const updateAnswers = (partial: Partial<AssessmentAnswers>) => {
-    const next = { ...answers, ...partial };
-    setAnswers(next);
-    // Keep unconsented injury information in memory until the consent step is accepted.
-    saveAssessmentProgress(next.healthConsentGiven ? next : { ...next, restrictions: ["none"] }, false);
-  };
-
-  // Automated progress bar ticker for Step 25 (Analysis)
-  useEffect(() => {
-    if (step === 24) {
+    if (step === TOTAL_STEPS) {
       const interval = setInterval(() => {
         setAnalysisProgress((prev) => {
           if (prev >= 100) {
             clearInterval(interval);
             setTimeout(() => {
-              completeAssessmentProgress();
+              completeAssessmentProgress(answers);
               router.push("/results");
-            }, 600);
+            }, 500);
             return 100;
           }
-          const next = prev + 3;
+          const next = prev + 4;
           if (next > 25 && next <= 50) setAnalysisStepIndex(1);
           else if (next > 50 && next <= 75) setAnalysisStepIndex(2);
           else if (next > 75 && next <= 90) setAnalysisStepIndex(3);
           else if (next > 90) setAnalysisStepIndex(4);
           return next;
         });
-      }, 70);
-
+      }, 65);
       return () => clearInterval(interval);
     }
-  }, [step, router]);
+  }, [step, router, answers]);
 
   const nextStep = () => {
     if (step === 2 && answers.age && answers.age < 18) {
       setIsUnderage(true);
       return;
     }
-    if (step === 16 && (!answers.restrictions || answers.restrictions.length === 0)) {
+    if (step === 10 && (!answers.restrictions || answers.restrictions.length === 0)) {
       updateAnswers({ restrictions: ["none"] });
     }
-    if (step === 16 && answers.restrictions && answers.restrictions.some(r => r !== "none") && !answers.healthConsentGiven) {
+    if (
+      step === 10 &&
+      answers.restrictions &&
+      answers.restrictions.some((r) => r !== "none") &&
+      !answers.healthConsentGiven
+    ) {
       setShowConsentModal(true);
       return;
     }
@@ -312,7 +272,7 @@ export default function AssessmentPage() {
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
-      completeAssessmentProgress();
+      completeAssessmentProgress(answers);
       router.push("/results");
       return;
     }
@@ -321,7 +281,7 @@ export default function AssessmentPage() {
       setStep((s) => s + 1);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
-      completeAssessmentProgress();
+      completeAssessmentProgress(answers);
       router.push("/results");
     }
   };
@@ -346,25 +306,23 @@ export default function AssessmentPage() {
     }
   };
 
-  // Calculate current display question number
   const getQuestionNumberDisplay = () => {
-    if (step === 24) return null;
+    if (step === TOTAL_STEPS) return null;
     if (isExpressMode) {
       const idx = EXPRESS_STEP_CHAIN.indexOf(step);
-      if (idx === -1 || idx >= 5) return null;
-      return t("{0}/5 · Express", idx + 1);
+      if (idx === -1 || idx >= EXPRESS_STEP_CHAIN.length - 1) return null;
+      return `${idx + 1}/${EXPRESS_STEP_CHAIN.length - 1} · Express`;
     }
-    if (step === 5) return null;
-    return `${step > 5 ? step - 1 : step}/22`;
+    return `${step}/${QUESTION_COUNT}`;
   };
 
+  const expressQuestionTotal = EXPRESS_STEP_CHAIN.length - 1;
   const questionProgressPct = isExpressMode
-    ? Math.min(100, Math.round(((Math.max(0, EXPRESS_STEP_CHAIN.indexOf(step)) + 1) / 5) * 100))
-    : Math.min(100, Math.round((step / TOTAL_STEPS) * 100));
+    ? Math.min(100, Math.round(((Math.max(0, EXPRESS_STEP_CHAIN.indexOf(step)) + 1) / expressQuestionTotal) * 100))
+    : Math.min(100, Math.round((Math.min(step, QUESTION_COUNT) / QUESTION_COUNT) * 100));
 
   return (
     <div className="min-h-[100dvh] bg-sr-canvas text-sr-ink flex flex-col justify-between selection:bg-sr-accent selection:text-[#000000]">
-      {/* iOS MyFitCoach Clean Header */}
       <header className="sticky top-0 z-40 bg-sr-canvas/95 backdrop-blur-xl border-b border-sr-line px-4 pt-3 pb-2.5">
         <div className="max-w-md mx-auto flex items-center justify-between">
           <button
@@ -406,46 +364,50 @@ export default function AssessmentPage() {
         </div>
       </header>
 
-      {/* Mode Switcher Pill */}
-      {step !== 24 && (
+      {step !== TOTAL_STEPS && (
         <div className="bg-sr-canvas border-b border-sr-line py-1.5 px-4">
-          <div className="max-w-md mx-auto flex items-center justify-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setIsExpressMode(true);
-                if (!EXPRESS_STEP_CHAIN.includes(step)) {
-                  setStep(1);
-                }
-              }}
-              className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all flex items-center gap-1.5 ${
-                isExpressMode
-                  ? "bg-sr-brand text-white shadow-[0_0_12px_rgba(255,48,56,0.35)]"
-                  : "bg-sr-raised text-sr-muted hover:text-sr-ink"
-              }`}
-            >
-              <Zap size={11} className={isExpressMode ? "fill-black" : ""} />
-              <span>{t("1-Min Express (5 Qs)")}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsExpressMode(false)}
-              className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all flex items-center gap-1.5 ${
-                !isExpressMode
-                  ? "bg-sr-brand text-white shadow-[0_0_12px_rgba(255,48,56,0.35)]"
-                  : "bg-sr-raised text-sr-muted hover:text-sr-ink"
-              }`}
-            >
-              <span>{t("Full Precision (22 Qs)")}</span>
-            </button>
+          <div className="max-w-md mx-auto flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsExpressMode(true);
+                  if (!EXPRESS_STEP_CHAIN.includes(step)) {
+                    setStep(1);
+                  }
+                }}
+                className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all flex items-center gap-1.5 ${
+                  isExpressMode
+                    ? "bg-sr-brand text-white shadow-[0_0_12px_rgba(255,48,56,0.35)]"
+                    : "bg-sr-raised text-sr-muted hover:text-sr-ink"
+                }`}
+              >
+                <Zap size={11} className={isExpressMode ? "fill-black" : ""} />
+                <span>{t("Express (6 Qs)")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsExpressMode(false)}
+                className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all flex items-center gap-1.5 ${
+                  !isExpressMode
+                    ? "bg-sr-brand text-white shadow-[0_0_12px_rgba(255,48,56,0.35)]"
+                    : "bg-sr-raised text-sr-muted hover:text-sr-ink"
+                }`}
+              >
+                <span>{t("Full Precision (12 Qs)")}</span>
+              </button>
+            </div>
+            <span className="text-[10px] font-mono text-sr-accent flex items-center gap-1">
+              <Dumbbell size={11} />
+              {t("Gym Only")}
+            </span>
           </div>
         </div>
       )}
 
-      {/* Main Content Area */}
       <main className="flex-1 max-w-md w-full mx-auto px-4 py-6 flex flex-col justify-between">
         <AnimatePresence mode="wait">
-          {/* STEP 1: Q1 Gender */}
+          {/* STEP 1: Gender */}
           {step === 1 && (
             <motion.div
               key="step-1"
@@ -456,18 +418,17 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  {t("Section 1 · Personal Details & Goals")}
+                  {t("Question 1 · Team Garradas Gym Intake")}
                 </span>
                 <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
                   {t("What is your gender?")}
                 </h1>
                 <p className="text-xs text-sr-muted mt-1">
-                  {t("We use biological markers to calibrate lean muscle calculations.")}
+                  {t("Calibrates male/female Ruben Garradas splits and Mifflin-St Jeor BMR.")}
                 </p>
               </div>
 
               <div className="grid grid-cols-2 gap-3.5 my-auto">
-                {/* Male Card */}
                 <button
                   type="button"
                   onClick={() => selectAndAutoAdvance({ gender: "male" })}
@@ -497,7 +458,6 @@ export default function AssessmentPage() {
                   </div>
                 </button>
 
-                {/* Female Card */}
                 <button
                   type="button"
                   onClick={() => selectAndAutoAdvance({ gender: "female" })}
@@ -528,7 +488,6 @@ export default function AssessmentPage() {
                 </button>
               </div>
 
-              {/* Prefer not to say option */}
               <button
                 type="button"
                 onClick={() => selectAndAutoAdvance({ gender: "prefer_not_to_say" })}
@@ -557,7 +516,7 @@ export default function AssessmentPage() {
             </motion.div>
           )}
 
-          {/* STEP 2: Q2 Age */}
+          {/* STEP 2: Age */}
           {step === 2 && (() => {
             const isFemale = answers.gender === "female";
             const currentBracket =
@@ -577,22 +536,20 @@ export default function AssessmentPage() {
               >
                 <div className="text-center mb-6">
                   <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                    {t("Question 2 · Section 1")}
+                    {t("Question 2 · Biometrics")}
                   </span>
                   <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
                     {t("Choose your age")}
                   </h1>
                   <p className="text-xs text-sr-muted mt-1">
-                    {t("Age determines baseline recovery rate and volume tolerance.")}
+                    {t("Used directly in Mifflin-St Jeor metabolic calculation.")}
                   </p>
                 </div>
 
-                {/* Visual Age Cards matching Gender */}
                 <div className="grid grid-cols-2 gap-3 mb-5">
                   {AGE_BRACKETS.map((item) => {
                     const isSelected = answers.ageBracket === item.bracket;
                     const imageSrc = isFemale ? item.femaleImg : item.maleImg;
-
                     return (
                       <button
                         key={item.bracket}
@@ -602,10 +559,8 @@ export default function AssessmentPage() {
                           if (!newAge || newAge < item.minAge || newAge > item.maxAge) {
                             newAge = item.defaultAge;
                           }
-                          updateAnswers({
-                            ageBracket: item.bracket,
-                            age: newAge
-                          });
+                          setIsUnderage(false);
+                          updateAnswers({ ageBracket: item.bracket, age: newAge });
                         }}
                         className={`group relative overflow-hidden rounded-2xl border transition-all text-left flex flex-col justify-end p-3 h-40 ${
                           isSelected
@@ -622,9 +577,7 @@ export default function AssessmentPage() {
                           <div className="absolute inset-0 bg-gradient-to-t from-[#000000] via-[#000000]/40 to-transparent" />
                         </div>
                         <div className="relative z-10 flex items-center justify-between w-full">
-                          <span className="font-bold text-sm text-sr-ink">
-                            {t(item.label)}
-                          </span>
+                          <span className="font-bold text-sm text-sr-ink">{t(item.label)}</span>
                           {isSelected && (
                             <div className="w-5 h-5 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
                               <Check size={12} strokeWidth={3} />
@@ -636,34 +589,26 @@ export default function AssessmentPage() {
                   })}
                 </div>
 
-                {/* Exact Age Stepper - Dynamically bound to Selected Age Bracket */}
                 <div className="p-4 rounded-2xl bg-sr-panel border border-sr-line flex items-center justify-between">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-sr-muted font-medium block">
-                        {t("Exact Age")}
-                      </span>
+                      <span className="text-xs text-sr-muted font-medium block">{t("Exact Age")}</span>
                       <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-sr-raised text-sr-accent border border-sr-accent/30">
                         {currentBracket.bracket === "50_plus"
                           ? t("50+ years")
-                          : t("{0}–{1} years", currentBracket.minAge, currentBracket.maxAge)}
+                          : `${currentBracket.minAge}–${currentBracket.maxAge} ${t("years")}`}
                       </span>
                     </div>
                     <span className="text-2xl font-mono font-bold text-sr-ink mt-1 block">
-                      {currentAge}{" "}
-                      <span className="text-sm font-normal text-sr-muted">{t("years")}</span>
+                      {currentAge} <span className="text-sm font-normal text-sr-muted">{t("years")}</span>
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       disabled={currentAge <= currentBracket.minAge}
-                      onClick={() =>
-                        updateAnswers({
-                          age: Math.max(currentBracket.minAge, currentAge - 1)
-                        })
-                      }
-                      className="w-11 h-11 rounded-xl bg-sr-raised border border-sr-line disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-sr-ink active:scale-95 transition-all hover:border-sr-accent"
+                      onClick={() => updateAnswers({ age: Math.max(currentBracket.minAge, currentAge - 1) })}
+                      className="w-11 h-11 rounded-xl bg-sr-raised border border-sr-line disabled:opacity-30 flex items-center justify-center text-sr-ink"
                       aria-label={t("Decrease age")}
                     >
                       <Minus size={18} />
@@ -671,12 +616,8 @@ export default function AssessmentPage() {
                     <button
                       type="button"
                       disabled={currentAge >= currentBracket.maxAge}
-                      onClick={() =>
-                        updateAnswers({
-                          age: Math.min(currentBracket.maxAge, currentAge + 1)
-                        })
-                      }
-                      className="w-11 h-11 rounded-xl bg-sr-raised border border-sr-line disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-sr-ink active:scale-95 transition-all hover:border-sr-accent"
+                      onClick={() => updateAnswers({ age: Math.min(currentBracket.maxAge, currentAge + 1) })}
+                      className="w-11 h-11 rounded-xl bg-sr-raised border border-sr-line disabled:opacity-30 flex items-center justify-center text-sr-ink"
                       aria-label={t("Increase age")}
                     >
                       <Plus size={18} />
@@ -684,31 +625,17 @@ export default function AssessmentPage() {
                   </div>
                 </div>
 
-                {/* Quick Continue button */}
-                <div className="mt-3">
-                  <button
-                    type="button"
-                    onClick={nextStep}
-                    className="w-full py-2.5 rounded-xl bg-sr-raised hover:bg-sr-raised border border-sr-accent/30 text-xs font-bold text-sr-accent flex items-center justify-center gap-1.5 transition-all"
-                  >
-                    <span>{t("Continue with age") + " "} {currentAge}</span>
-                    <ChevronRight size={14} />
-                  </button>
-                </div>
-
                 {isUnderage && (
                   <div className="mt-4 p-3.5 rounded-xl bg-red-950/40 border border-red-500/40 text-xs text-red-200 flex items-center gap-2.5">
                     <AlertTriangle size={18} className="text-red-400 shrink-0" />
-                    <span>
-                      {t("FIT Planner is calibrated for adults 18 and older. Please verify your age.")}
-                    </span>
+                    <span>{t("ShapeRadar is calibrated for adults 18 and older. Please verify your age.")}</span>
                   </div>
                 )}
               </motion.div>
             );
           })()}
 
-          {/* STEP 3: Q3 Main Goal */}
+          {/* STEP 3: Main Goal (Strictly 3 Goals) */}
           {step === 3 && (
             <motion.div
               key="step-3"
@@ -719,47 +646,35 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  {t("Question 3 · Section 1")}
+                  {t("Question 3 · Primary Objective")}
                 </span>
                 <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
                   {t("What is your main goal?")}
                 </h1>
                 <p className="text-xs text-sr-muted mt-1">
-                  {t("Select your primary outcome to calibrate rep targets and volume.")}
+                  {t("Sets your Mifflin-St Jeor calorie target alongside Team Garradas gym training.")}
                 </p>
               </div>
 
               <div className="space-y-3 my-auto">
                 {[
                   {
-                    id: "build_muscle" as Goal,
-                    title: "Build muscle",
-                    subtitle: "Hypertrophy focus, progressive overload & lean mass",
-                    img: "/images/fit-planner/build_muscle.png"
-                  },
-                  {
                     id: "lose_weight" as Goal,
-                    title: "Lose weight & body fat",
-                    subtitle: "High caloric expenditure, deficit support & definition",
+                    title: "Weight Loss",
+                    subtitle: "TDEE − 300 kcal deficit · preserve lean strength in the gym",
                     img: "/images/fit-planner/lose_weight_body_fat.png"
                   },
                   {
-                    id: "gain_weight" as Goal,
-                    title: "Gain weight & mass",
-                    subtitle: "Caloric surplus, compound strength & size foundation",
-                    img: "/images/fit-planner/gain_weight.png"
-                  },
-                  {
-                    id: "improve_fitness" as Goal,
-                    title: "Improve fitness & stamina",
-                    subtitle: "Athletic conditioning, work capacity & functional health",
-                    img: "/images/fit-planner/improve_fitness_stamina.png"
-                  },
-                  {
                     id: "maintain" as Goal,
-                    title: "Maintain fitness",
-                    subtitle: "Sustain strength, joint mobility & long-term health",
+                    title: "Weight Maintenance",
+                    subtitle: "Exact TDEE calories · sustainable strength and body recomposition",
                     img: "/images/fit-planner/maintain_fitness.png"
+                  },
+                  {
+                    id: "build_muscle" as Goal,
+                    title: "Muscle Gain",
+                    subtitle: "TDEE + 300 kcal surplus · structured hypertrophy progression",
+                    img: "/images/fit-planner/build_muscle.png"
                   }
                 ].map((item) => (
                   <button
@@ -774,19 +689,11 @@ export default function AssessmentPage() {
                   >
                     <div className="flex items-center gap-3.5">
                       <div className="w-12 h-12 rounded-xl overflow-hidden bg-sr-raised border border-[#262626] shrink-0">
-                        <img
-                          src={item.img}
-                          alt={t(item.title)}
-                          className="w-full h-full object-cover"
-                        />
+                        <img src={item.img} alt={t(item.title)} className="w-full h-full object-cover" />
                       </div>
                       <div>
-                        <span className="font-bold text-sm text-sr-ink block">
-                          {t(item.title)}
-                        </span>
-                        <p className="text-[11px] text-sr-muted mt-0.5">
-                          {t(item.subtitle)}
-                        </p>
+                        <span className="font-bold text-sm text-sr-ink block">{t(item.title)}</span>
+                        <p className="text-[11px] text-sr-muted mt-0.5">{t(item.subtitle)}</p>
                       </div>
                     </div>
                     {answers.goal === item.id && (
@@ -800,7 +707,7 @@ export default function AssessmentPage() {
             </motion.div>
           )}
 
-          {/* STEP 4: Q4 Fitness Level */}
+          {/* STEP 4: Experience */}
           {step === 4 && (
             <motion.div
               key="step-4"
@@ -811,13 +718,13 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  {t("Question 4 · Section 1")}
+                  {t("Question 4 · Training Experience")}
                 </span>
                 <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
-                  {t("What is your current fitness level?")}
+                  {t("What is your gym experience level?")}
                 </h1>
                 <p className="text-xs text-sr-muted mt-1">
-                  {t("Sets appropriate starting volume to prevent overtraining.")}
+                  {t("Governs Team Garradas split assignment and advanced intensity techniques.")}
                 </p>
               </div>
 
@@ -826,25 +733,25 @@ export default function AssessmentPage() {
                   {
                     id: "complete_beginner" as FitnessLevel,
                     title: "Complete Beginner",
-                    desc: "Never trained consistently, learning basic movement patterns",
+                    desc: "New to commercial gym machines and free weights; straight sets focus",
                     img: "/images/fit-planner/complete_beginner_fitness_level.png"
                   },
                   {
                     id: "beginner" as FitnessLevel,
                     title: "Beginner",
-                    desc: "Working out for a few months, building consistency",
+                    desc: "Training for a few months; assigns AB (2d) or Full Body (3d)",
                     img: "/images/fit-planner/beginner_fitness_level.png"
                   },
                   {
                     id: "intermediate" as FitnessLevel,
                     title: "Intermediate",
-                    desc: "1–2 years of consistent strength training with good form",
+                    desc: "1–2 years consistent lifting; unlocks Full Body / ABC (3d) or ABCD (4d)",
                     img: "/images/fit-planner/intermediate_fitness_level.png"
                   },
                   {
                     id: "advanced" as FitnessLevel,
                     title: "Advanced",
-                    desc: "3+ years of progressive overload training and periodization",
+                    desc: "3+ years structured lifting; unlocks ABCD (4d) or ABCDE (5d)",
                     img: "/images/fit-planner/advanced_fitness_level.png"
                   }
                 ].map((item) => (
@@ -860,19 +767,11 @@ export default function AssessmentPage() {
                   >
                     <div className="flex items-center gap-3.5">
                       <div className="w-12 h-12 rounded-xl overflow-hidden bg-sr-raised border border-[#262626] shrink-0">
-                        <img
-                          src={item.img}
-                          alt={t(item.title)}
-                          className="w-full h-full object-cover"
-                        />
+                        <img src={item.img} alt={t(item.title)} className="w-full h-full object-cover" />
                       </div>
                       <div>
-                        <span className="font-bold text-sm text-sr-ink block">
-                          {t(item.title)}
-                        </span>
-                        <span className="text-[11px] text-sr-muted mt-0.5 block">
-                          {t(item.desc)}
-                        </span>
+                        <span className="font-bold text-sm text-sr-ink block">{t(item.title)}</span>
+                        <span className="text-[11px] text-sr-muted mt-0.5 block">{t(item.desc)}</span>
                       </div>
                     </div>
                     {answers.fitnessLevel === item.id && (
@@ -886,37 +785,10 @@ export default function AssessmentPage() {
             </motion.div>
           )}
 
-          {/* STEP 5: Motivational Interstitial 1 (training plan preview) */}
+          {/* STEP 5: Height */}
           {step === 5 && (
             <motion.div
-              key="step-5-interstitial"
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              className="flex flex-col items-center gap-5 py-2 text-center"
-            >
-              <div>
-                <h1 className="text-3xl font-extrabold tracking-tight text-sr-ink">{t("Training built around you")}</h1>
-                <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-sr-muted">
-                  {t("Your answers help Shape Radar tailor your workouts to your goals, experience, and training setup.")}
-                </p>
-              </div>
-              <div className="relative h-[min(44svh,360px)] min-h-52 w-full overflow-hidden rounded-2xl border border-sr-line bg-[radial-gradient(ellipse_at_50%_65%,#451218,transparent_75%)]">
-                <Image
-                  src="/images/fit-planner/interstitials/training-athletes.png"
-                  alt={t("Three Shape Radar athletes standing together")}
-                  fill
-                  sizes="(max-width: 448px) calc(100vw - 32px), 416px"
-                  className="object-contain p-3"
-                />
-              </div>
-            </motion.div>
-          )}
-
-          {/* STEP 6: Q5 Height */}
-          {step === 6 && (
-            <motion.div
-              key="step-6"
+              key="step-5"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
@@ -924,26 +796,23 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  {t("Question 5 · Section 2")}
+                  {t("Question 5 · Biometrics")}
                 </span>
                 <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
                   {t("What is your height?")}
                 </h1>
                 <p className="text-xs text-sr-muted mt-1">
-                  {t("Required for BMI and metabolic rate calculation.")}
+                  {t("Required for Mifflin-St Jeor resting energy expenditure.")}
                 </p>
               </div>
 
-              {/* Unit Toggle */}
               <div className="flex justify-center mb-8">
                 <div className="p-1 rounded-xl bg-sr-panel border border-sr-line flex gap-1">
                   <button
                     type="button"
                     onClick={() => updateAnswers({ isHeightImperial: false })}
                     className={`px-5 py-2 rounded-lg text-xs font-bold transition-all ${
-                      !answers.isHeightImperial
-                        ? "bg-sr-brand text-white"
-                        : "text-sr-muted hover:text-sr-ink"
+                      !answers.isHeightImperial ? "bg-sr-brand text-white" : "text-sr-muted hover:text-sr-ink"
                     }`}
                   >
                     {t("Centimeters (cm)")}
@@ -952,9 +821,7 @@ export default function AssessmentPage() {
                     type="button"
                     onClick={() => updateAnswers({ isHeightImperial: true })}
                     className={`px-5 py-2 rounded-lg text-xs font-bold transition-all ${
-                      answers.isHeightImperial
-                        ? "bg-sr-brand text-white"
-                        : "text-sr-muted hover:text-sr-ink"
+                      answers.isHeightImperial ? "bg-sr-brand text-white" : "text-sr-muted hover:text-sr-ink"
                     }`}
                   >
                     {t("Feet & Inches (ft/in)")}
@@ -962,33 +829,24 @@ export default function AssessmentPage() {
                 </div>
               </div>
 
-              {/* Input Display */}
               <div className="p-8 rounded-3xl bg-sr-panel border border-sr-line text-center my-auto">
                 {!answers.isHeightImperial ? (
                   <>
                     <span className="text-6xl font-mono font-extrabold text-sr-ink tracking-tight">
-                      {answers.heightCm || 178}
+                      {Math.round(answers.heightCm || 178)}
                     </span>
                     <span className="text-lg font-bold text-sr-accent ml-2">{t("cm")}</span>
                     <div className="flex justify-center gap-3 mt-6">
                       <button
                         type="button"
-                        onClick={() =>
-                          updateAnswers({
-                            heightCm: Math.max(120, (answers.heightCm || 178) - 1)
-                          })
-                        }
+                        onClick={() => updateAnswers({ heightCm: Math.max(120, Math.round((answers.heightCm || 178) - 1)) })}
                         className="w-12 h-12 rounded-2xl bg-sr-raised border border-sr-line flex items-center justify-center text-sr-ink active:scale-95"
                       >
                         <Minus size={20} />
                       </button>
                       <button
                         type="button"
-                        onClick={() =>
-                          updateAnswers({
-                            heightCm: Math.min(230, (answers.heightCm || 178) + 1)
-                          })
-                        }
+                        onClick={() => updateAnswers({ heightCm: Math.min(230, Math.round((answers.heightCm || 178) + 1)) })}
                         className="w-12 h-12 rounded-2xl bg-sr-raised border border-sr-line flex items-center justify-center text-sr-ink active:scale-95"
                       >
                         <Plus size={20} />
@@ -1014,22 +872,14 @@ export default function AssessmentPage() {
                     <div className="flex justify-center gap-3 mt-6">
                       <button
                         type="button"
-                        onClick={() =>
-                          updateAnswers({
-                            heightCm: Math.max(120, (answers.heightCm || 178) - 2.54)
-                          })
-                        }
+                        onClick={() => updateAnswers({ heightCm: Math.max(120, (answers.heightCm || 178) - 2.54) })}
                         className="w-12 h-12 rounded-2xl bg-sr-raised border border-sr-line flex items-center justify-center text-sr-ink active:scale-95"
                       >
                         <Minus size={20} />
                       </button>
                       <button
                         type="button"
-                        onClick={() =>
-                          updateAnswers({
-                            heightCm: Math.min(230, (answers.heightCm || 178) + 2.54)
-                          })
-                        }
+                        onClick={() => updateAnswers({ heightCm: Math.min(230, (answers.heightCm || 178) + 2.54) })}
                         className="w-12 h-12 rounded-2xl bg-sr-raised border border-sr-line flex items-center justify-center text-sr-ink active:scale-95"
                       >
                         <Plus size={20} />
@@ -1041,10 +891,10 @@ export default function AssessmentPage() {
             </motion.div>
           )}
 
-          {/* STEP 7: Q6 Current Weight */}
-          {step === 7 && (
+          {/* STEP 6: Current Weight */}
+          {step === 6 && (
             <motion.div
-              key="step-7"
+              key="step-6"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
@@ -1052,26 +902,23 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  {t("Question 6 · Section 2")}
+                  {t("Question 6 · Biometrics")}
                 </span>
                 <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
                   {t("What is your current weight?")}
                 </h1>
                 <p className="text-xs text-sr-muted mt-1">
-                  {t("We use this for precise daily caloric & macronutrient guidance.")}
+                  {t("Sets your 2.0 g/kg protein and 0.8 g/kg fat daily macronutrient anchors.")}
                 </p>
               </div>
 
-              {/* Unit Toggle */}
               <div className="flex justify-center mb-8">
                 <div className="p-1 rounded-xl bg-sr-panel border border-sr-line flex gap-1">
                   <button
                     type="button"
                     onClick={() => updateAnswers({ isWeightImperial: false })}
                     className={`px-5 py-2 rounded-lg text-xs font-bold transition-all ${
-                      !answers.isWeightImperial
-                        ? "bg-sr-brand text-white"
-                        : "text-sr-muted hover:text-sr-ink"
+                      !answers.isWeightImperial ? "bg-sr-brand text-white" : "text-sr-muted hover:text-sr-ink"
                     }`}
                   >
                     {t("Kilograms (kg)")}
@@ -1080,9 +927,7 @@ export default function AssessmentPage() {
                     type="button"
                     onClick={() => updateAnswers({ isWeightImperial: true })}
                     className={`px-5 py-2 rounded-lg text-xs font-bold transition-all ${
-                      answers.isWeightImperial
-                        ? "bg-sr-brand text-white"
-                        : "text-sr-muted hover:text-sr-ink"
+                      answers.isWeightImperial ? "bg-sr-brand text-white" : "text-sr-muted hover:text-sr-ink"
                     }`}
                   >
                     {t("Pounds (lbs)")}
@@ -1090,7 +935,6 @@ export default function AssessmentPage() {
                 </div>
               </div>
 
-              {/* Weight Display */}
               <div className="p-8 rounded-3xl bg-sr-panel border border-sr-line text-center my-auto">
                 <span className="text-6xl font-mono font-extrabold text-sr-ink tracking-tight">
                   {!answers.isWeightImperial
@@ -1104,22 +948,14 @@ export default function AssessmentPage() {
                 <div className="flex justify-center gap-3 mt-6">
                   <button
                     type="button"
-                    onClick={() =>
-                      updateAnswers({
-                        weightKg: Math.max(35, (answers.weightKg || 78) - 1)
-                      })
-                    }
+                    onClick={() => updateAnswers({ weightKg: Math.max(35, (answers.weightKg || 78) - 1) })}
                     className="w-12 h-12 rounded-2xl bg-sr-raised border border-sr-line flex items-center justify-center text-sr-ink active:scale-95"
                   >
                     <Minus size={20} />
                   </button>
                   <button
                     type="button"
-                    onClick={() =>
-                      updateAnswers({
-                        weightKg: Math.min(250, (answers.weightKg || 78) + 1)
-                      })
-                    }
+                    onClick={() => updateAnswers({ weightKg: Math.min(250, (answers.weightKg || 78) + 1) })}
                     className="w-12 h-12 rounded-2xl bg-sr-raised border border-sr-line flex items-center justify-center text-sr-ink active:scale-95"
                   >
                     <Plus size={20} />
@@ -1129,7 +965,70 @@ export default function AssessmentPage() {
             </motion.div>
           )}
 
-          {/* STEP 8: Q7 Target Weight (Optional) */}
+          {/* STEP 7: Target Weight */}
+          {step === 7 && (
+            <motion.div
+              key="step-7"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="flex-1 flex flex-col"
+            >
+              <div className="text-center mb-6">
+                <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
+                  {t("Question 7 · Goal Target")}
+                </span>
+                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
+                  {t("What is your target weight?")}
+                </h1>
+                <p className="text-xs text-sr-muted mt-1">
+                  {t("Helps track your progress checkpoints in the dashboard.")}
+                </p>
+              </div>
+
+              <div className="p-8 rounded-3xl bg-sr-panel border border-sr-line text-center my-auto">
+                <span className="text-6xl font-mono font-extrabold text-sr-ink tracking-tight">
+                  {!answers.isWeightImperial
+                    ? answers.targetWeightKg || 78
+                    : Math.round((answers.targetWeightKg || 78) * 2.20462)}
+                </span>
+                <span className="text-lg font-bold text-sr-accent ml-2">
+                  {!answers.isWeightImperial ? t("kg") : t("lbs")}
+                </span>
+
+                <div className="mt-2 text-xs text-sr-muted">
+                  {answers.weightKg && answers.targetWeightKg ? (
+                    <span>
+                      {answers.targetWeightKg > answers.weightKg
+                        ? `+${answers.targetWeightKg - answers.weightKg} kg (${t("Muscle Gain Focus")})`
+                        : answers.targetWeightKg < answers.weightKg
+                        ? `-${answers.weightKg - answers.targetWeightKg} kg (${t("Weight Loss Focus")})`
+                        : t("Weight Maintenance Focus")}
+                    </span>
+                  ) : null}
+                </div>
+
+                <div className="flex justify-center gap-3 mt-6">
+                  <button
+                    type="button"
+                    onClick={() => updateAnswers({ targetWeightKg: Math.max(35, (answers.targetWeightKg || 78) - 1) })}
+                    className="w-12 h-12 rounded-2xl bg-sr-raised border border-sr-line flex items-center justify-center text-sr-ink active:scale-95"
+                  >
+                    <Minus size={20} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => updateAnswers({ targetWeightKg: Math.min(250, (answers.targetWeightKg || 78) + 1) })}
+                    className="w-12 h-12 rounded-2xl bg-sr-raised border border-sr-line flex items-center justify-center text-sr-ink active:scale-95"
+                  >
+                    <Plus size={20} />
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* STEP 8: Activity Level (1.2 - 1.9) */}
           {step === 8 && (
             <motion.div
               key="step-8"
@@ -1140,476 +1039,31 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  {t("Question 7 · Section 2")}
+                  {t("Question 8 · Mifflin-St Jeor Activity Factor")}
                 </span>
                 <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
-                  {t("What is your target weight?")}
+                  {t("How active is your typical week?")}
                 </h1>
                 <p className="text-xs text-sr-muted mt-1">
-                  {t("Optional goal weight to plan your caloric pacing.")}
-                </p>
-              </div>
-
-              <div className="p-8 rounded-3xl bg-sr-panel border border-sr-line text-center my-auto">
-                <span className="text-6xl font-mono font-extrabold text-sr-ink tracking-tight">
-                  {!answers.isWeightImperial
-                    ? answers.targetWeightKg || 80
-                    : Math.round((answers.targetWeightKg || 80) * 2.20462)}
-                </span>
-                <span className="text-lg font-bold text-sr-accent ml-2">
-                  {!answers.isWeightImperial ? t("kg") : t("lbs")}
-                </span>
-
-                <div className="mt-2 text-xs text-sr-muted">
-                  {answers.weightKg && answers.targetWeightKg ? (
-                    <span>
-                      {answers.targetWeightKg > answers.weightKg
-                        ? t("Target: +{0} kg (Lean Surplus)", answers.targetWeightKg - answers.weightKg)
-                        : answers.targetWeightKg < answers.weightKg
-                        ? t("Target: -{0} kg (Fat Loss Deficit)", answers.weightKg - answers.targetWeightKg)
-                        : t("Target: Maintenance & Recomposition")}
-                    </span>
-                  ) : null}
-                </div>
-
-                <div className="flex justify-center gap-3 mt-6">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      updateAnswers({
-                        targetWeightKg: Math.max(35, (answers.targetWeightKg || 80) - 1)
-                      })
-                    }
-                    className="w-12 h-12 rounded-2xl bg-sr-raised border border-sr-line flex items-center justify-center text-sr-ink active:scale-95"
-                  >
-                    <Minus size={20} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      updateAnswers({
-                        targetWeightKg: Math.min(250, (answers.targetWeightKg || 80) + 1)
-                      })
-                    }
-                    className="w-12 h-12 rounded-2xl bg-sr-raised border border-sr-line flex items-center justify-center text-sr-ink active:scale-95"
-                  >
-                    <Plus size={20} />
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          )}
-
-          {/* STEP 9: Q8 Body Shape (Visual Cards Only, Strictly Gender-Adaptive) */}
-          {step === 9 && (() => {
-            const isFemale = answers.gender === "female";
-            const shapeList = isFemale ? FEMALE_BODY_SHAPES : MALE_BODY_SHAPES;
-            return (
-              <motion.div
-                key="step-9"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                className="flex-1 flex flex-col"
-              >
-                <div className="text-center mb-6">
-                  <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                    {t("Question 8 · Section 2")}
-                  </span>
-                  <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
-                    {t("Choose your current body shape")}
-                  </h1>
-                  <p className="text-xs text-sr-muted mt-1">
-                    {t("Select the visual profile that best represents your build.")}
-                  </p>
-                </div>
-
-                {/* 6 Visual Body Shape Cards - Filtered Strictly by Gender */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5">
-                  {shapeList.map((item) => {
-                    const isSelected = answers.bodyShape === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() =>
-                          selectAndAutoAdvance({
-                            bodyShape: item.id,
-                            estimatedBodyFat: item.fat
-                          })
-                        }
-                        className={`group relative overflow-hidden rounded-2xl border transition-all text-left flex flex-col justify-end p-3 h-52 sm:h-56 ${
-                          isSelected
-                            ? "border-sr-accent bg-sr-panel shadow-[0_0_18px_rgba(255,48,56,0.25)] ring-1 ring-sr-accent"
-                            : "border-sr-line bg-sr-panel hover:border-[#333333]"
-                        }`}
-                      >
-                        <div className="absolute inset-0 z-0 bg-[#0B0B0B]">
-                          <img
-                            src={item.img}
-                            alt={t(item.label)}
-                            className="w-full h-full object-cover object-top opacity-90 group-hover:scale-105 transition-transform duration-500"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#000000] via-[#000000]/30 to-transparent" />
-                        </div>
-                        <div className="relative z-10 flex items-center justify-between w-full">
-                          <span className="font-bold text-sm text-white block leading-tight">
-                            {t(item.label)}
-                          </span>
-                          {isSelected && (
-                            <div className="w-5 h-5 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
-                              <Check size={12} strokeWidth={3} />
-                            </div>
-                          )}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </motion.div>
-            );
-          })()}
-
-          {/* STEP 10: Q9 Workout Location */}
-          {step === 10 && (
-            <motion.div
-              key="step-10"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="flex-1 flex flex-col"
-            >
-              <div className="text-center mb-6">
-                <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  {t("Question 9 · Section 3")}
-                </span>
-                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
-                  {t("Where do you want to work out?")}
-                </h1>
-                <p className="text-xs text-sr-muted mt-1">
-                  {t("We customize exercise selection according to your training environment.")}
-                </p>
-              </div>
-
-              <div className="space-y-3.5 my-auto">
-                {[
-                  {
-                    id: "home" as WorkoutLocation,
-                    title: "At Home",
-                    desc: "Training with minimal or no equipment",
-                    img: "/images/fit-planner/location-home-gym.webp"
-                  },
-                  {
-                    id: "gym" as WorkoutLocation,
-                    title: "Gym",
-                    desc: "Training with machines, cable pulleys, and free weights",
-                    img: "/images/fit-planner/location-commercial-gym.webp"
-                  },
-                  {
-                    id: "both" as WorkoutLocation,
-                    title: "Hybrid (Home & Gym)",
-                    desc: "Combination of gym and home workouts based on schedule",
-                    img: "/images/fit-planner/both_home_and_gym_workout.png"
-                  }
-                ].map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => selectAndAutoAdvance({ location: item.id })}
-                    className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
-                      answers.location === item.id
-                        ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
-                        : "border-sr-line bg-sr-panel hover:border-[#333333]"
-                    }`}
-                  >
-                    <div className="flex-1 pr-3">
-                      <span className="font-bold text-base text-sr-ink block">
-                        {t(item.title)}
-                      </span>
-                      <span className="text-xs text-sr-muted mt-1 block">
-                        {t(item.desc)}
-                      </span>
-                    </div>
-                    <div className="w-16 h-16 rounded-xl overflow-hidden bg-sr-raised shrink-0 border border-sr-line">
-                      <img
-                        src={item.img}
-                        alt={t(item.title)}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </motion.div>
-          )}
-
-          {/* STEP 11: Q10 Equipment */}
-          {step === 11 && (
-            <motion.div
-              key="step-11"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="flex-1 flex flex-col"
-            >
-              <div className="text-center mb-6">
-                <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  {t("Question 10 · Section 3")}
-                </span>
-                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
-                  {t("What equipment do you have?")}
-                </h1>
-                <p className="text-xs text-sr-muted mt-1">
-                  {t("Choose all gear available to you (multi-select).")}
+                  {t("Multiplies your BMR by the exact Mifflin-St Jeor factor (1.2 to 1.9) for TDEE.")}
                 </p>
               </div>
 
               <div className="space-y-2.5 my-auto">
-                {[
-                  { id: "bodyweight" as EquipmentOption, label: "Bodyweight Only", img: "/images/fit-planner/equipment_bodyweight_only.png" },
-                  { id: "dumbbells" as EquipmentOption, label: "Dumbbells", img: "/images/fit-planner/equipment_dumbbells.png" },
-                  { id: "resistance_bands" as EquipmentOption, label: "Resistance Bands", img: "/images/fit-planner/equipment_resistance_bands.png" },
-                  { id: "basic_home_gym" as EquipmentOption, label: "Basic Home Gym (Bench, Bar)", img: "/images/fit-planner/equipment_basic_home_gym.png" },
-                  { id: "fully_equipped_gym" as EquipmentOption, label: "Fully Equipped Gym", img: "/images/fit-planner/equipment_fully_equipped_gym.png" }
-                ].map((item) => {
-                  const isSelected = answers.equipment?.includes(item.id);
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        const current = answers.equipment || [];
-                        let next: EquipmentOption[];
-                        if (item.id === "bodyweight") {
-                          next = isSelected ? [] : ["bodyweight"];
-                        } else {
-                          const withoutBw = current.filter((x) => x !== "bodyweight");
-                          if (isSelected) {
-                            next = withoutBw.filter((x) => x !== item.id);
-                          } else {
-                            next = [...withoutBw, item.id];
-                          }
-                        }
-                        if (next.length === 0) next = ["bodyweight"];
-                        updateAnswers({ equipment: next });
-                      }}
-                      className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition-all ${
-                        isSelected
-                          ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.15)] ring-1 ring-sr-accent"
-                          : "border-sr-line bg-sr-panel hover:border-[#333333]"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="w-11 h-11 rounded-xl overflow-hidden bg-sr-raised border border-[#262626] shrink-0">
-                          <img
-                            src={item.img}
-                            alt={t(item.label)}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        <span className="font-semibold text-sm text-sr-ink">
-                          {t(item.label)}
-                        </span>
-                      </div>
-                      <div
-                        className={`w-6 h-6 rounded-lg border flex items-center justify-center transition-colors ${
-                          isSelected
-                            ? "bg-sr-brand border-sr-accent text-white"
-                            : "border-[#333333] bg-sr-raised"
-                        }`}
-                      >
-                        {isSelected && <Check size={14} strokeWidth={3} />}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </motion.div>
-          )}
-
-          {/* STEP 12: Q11 Days per week */}
-          {step === 12 && (
-            <motion.div
-              key="step-12"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="flex-1 flex flex-col"
-            >
-              <div className="text-center mb-6">
-                <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  {t("Question 11 · Section 3")}
-                </span>
-                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
-                  {t("How many days per week can you train?")}
-                </h1>
-                <p className="text-xs text-sr-muted mt-1">
-                  {t("Determines your training split (Full Body, Upper/Lower, or PPL).")}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 gap-3 my-auto">
-                {[
-                  { days: 2, label: "2 Days / Week", split: "Full Body A & B" },
-                  { days: 3, label: "3 Days / Week", split: "Full Body Rotation (Optimal for busy schedules)" },
-                  { days: 4, label: "4 Days / Week", split: "Upper / Lower Split (Maximum balance)" },
-                  { days: 5, label: "5 Days / Week", split: "Upper / Lower + Weak-point focus" },
-                  { days: 6, label: "6 Days / Week", split: "Push / Pull / Legs (High athletic volume)" }
-                ].map((item) => (
-                  <button
-                    key={item.days}
-                    type="button"
-                    onClick={() => selectAndAutoAdvance({ daysPerWeek: item.days })}
-                    className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
-                      answers.daysPerWeek === item.days
-                        ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
-                        : "border-sr-line bg-sr-panel hover:border-[#333333]"
-                    }`}
-                  >
-                    <div>
-                      <span className="font-bold text-base text-sr-ink block">
-                        {t(item.label)}
-                      </span>
-                      <span className="text-xs text-sr-muted mt-0.5 block">
-                        {t(item.split)}
-                      </span>
-                    </div>
-                    {answers.daysPerWeek === item.days && (
-                      <div className="w-6 h-6 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
-                        <Check size={14} strokeWidth={3} />
-                      </div>
-                    )}
-                  </button>
-                ))}
-              </div>
-            </motion.div>
-          )}
-
-          {/* STEP 13: Q12 Workout duration */}
-          {step === 13 && (
-            <motion.div
-              key="step-13"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="flex-1 flex flex-col"
-            >
-              <div className="text-center mb-6">
-                <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  {t("Question 12 · Section 3")}
-                </span>
-                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
-                  {t("How long can each workout be?")}
-                </h1>
-                <p className="text-xs text-sr-muted mt-1">
-                  {t("Determines exercise density, set count, and rest periods.")}
-                </p>
-              </div>
-
-              <div className="space-y-3 my-auto">
-                {[
-                  { min: 25, label: "20–30 minutes", desc: "High efficiency, supersets, 3 exercises" },
-                  { min: 40, label: "30–45 minutes", desc: "Standard hypertrophy, 4 exercises" },
-                  { min: 50, label: "45–60 minutes", desc: "Comprehensive compound & isolation, 5 exercises" },
-                  { min: 70, label: "60+ minutes", desc: "High volume power & hypertrophy, 6 exercises" }
-                ].map((item) => (
-                  <button
-                    key={item.min}
-                    type="button"
-                    onClick={() => selectAndAutoAdvance({ durationMinutes: item.min })}
-                    className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
-                      answers.durationMinutes === item.min
-                        ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
-                        : "border-sr-line bg-sr-panel hover:border-[#333333]"
-                    }`}
-                  >
-                    <div>
-                      <span className="font-bold text-base text-sr-ink block">
-                        {t(item.label)}
-                      </span>
-                      <span className="text-xs text-sr-muted mt-0.5 block">
-                        {t(item.desc)}
-                      </span>
-                    </div>
-                    {answers.durationMinutes === item.min && (
-                      <div className="w-6 h-6 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
-                        <Check size={14} strokeWidth={3} />
-                      </div>
-                    )}
-                  </button>
-                ))}
-              </div>
-            </motion.div>
-          )}
-
-          {/* STEP 14: Q13 Daily Activity Level */}
-          {step === 14 && (
-            <motion.div
-              key="step-14"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="flex-1 flex flex-col"
-            >
-              <div className="text-center mb-6">
-                <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  {t("Question 13 · Section 4 · Lifestyle")}
-                </span>
-                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
-                  {t("How active are you during a typical day?")}
-                </h1>
-                <p className="text-xs text-sr-muted mt-1">
-                  {t("Calculates Non-Exercise Activity Thermogenesis (NEAT).")}
-                </p>
-              </div>
-
-              <div className="space-y-3 my-auto">
-                {[
-                  {
-                    id: "mostly_sitting" as DailyActivity,
-                    title: "Mostly Sitting",
-                    desc: "Desk or remote office job, mostly sedentary throughout the day",
-                    icon: "🪑"
-                  },
-                  {
-                    id: "lightly_active" as DailyActivity,
-                    title: "Lightly Active",
-                    desc: "Desk job with frequent breaks, light daily walking (5k-7k steps)",
-                    icon: "🚶"
-                  },
-                  {
-                    id: "moderately_active" as DailyActivity,
-                    title: "Moderately Active",
-                    desc: "On your feet much of the day (teaching, retail, hospitality)",
-                    icon: "🏃"
-                  },
-                  {
-                    id: "very_active" as DailyActivity,
-                    title: "Very Active",
-                    desc: "Heavy physical labor, construction, high-intensity daily movement",
-                    icon: "⚡"
-                  }
-                ].map((item) => (
+                {ACTIVITY_LEVEL_OPTIONS.map((item) => (
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => selectAndAutoAdvance({ dailyActivity: item.id })}
-                    className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
+                    onClick={() => selectAndAutoAdvance({ dailyActivity: item.id as DailyActivity })}
+                    className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       answers.dailyActivity === item.id
                         ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
                         : "border-sr-line bg-sr-panel hover:border-[#333333]"
                     }`}
                   >
                     <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-lg">{item.icon}</span>
-                        <span className="font-bold text-base text-sr-ink">
-                          {t(item.title)}
-                        </span>
-                      </div>
-                      <p className="text-xs text-sr-muted mt-1 ml-7">
-                        {t(item.desc)}
-                      </p>
+                      <span className="font-bold text-sm text-sr-ink block">{t(item.label)}</span>
+                      <p className="text-[11px] text-sr-muted mt-0.5">{t(item.description)}</p>
                     </div>
                     {answers.dailyActivity === item.id && (
                       <div className="w-6 h-6 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold shrink-0 ml-3">
@@ -1622,10 +1076,10 @@ export default function AssessmentPage() {
             </motion.div>
           )}
 
-          {/* STEP 15: Q14 Sleep Hours */}
-          {step === 15 && (
+          {/* STEP 9: Gym Training Frequency (2-5 days) */}
+          {step === 9 && (
             <motion.div
-              key="step-15"
+              key="step-9"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
@@ -1633,59 +1087,109 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  {t("Question 14 · Section 4")}
+                  {t("Question 9 · Ruben Garradas Gym Split")}
                 </span>
                 <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
-                  {t("How much do you usually sleep?")}
+                  {t("How many days per week will you train at the gym?")}
                 </h1>
                 <p className="text-xs text-sr-muted mt-1">
-                  {t("Sleep directly influences muscular protein synthesis and CNS recovery.")}
+                  {t("Follows Team Garradas selection rules: AB, Full Body, ABC, ABCD, or ABCDE.")}
                 </p>
               </div>
 
               <div className="space-y-3 my-auto">
                 {[
-                  { id: "less_than_6" as SleepRange, label: "Less than 6 hours", icon: "😴", desc: "Lower recovery reserve" },
-                  { id: "6_to_7" as SleepRange, label: "6–7 hours", icon: "🛏️", desc: "Moderate recovery" },
-                  { id: "7_to_8" as SleepRange, label: "7–8 hours", icon: "⚡", desc: "Optimal athlete recovery" },
-                  { id: "more_than_8" as SleepRange, label: "More than 8 hours", icon: "🌙", desc: "High recovery capacity" }
+                  {
+                    days: 2,
+                    label: "2 Days / Week",
+                    split: "AB Split (Beginner upper/lower & full foundation)"
+                  },
+                  {
+                    days: 3,
+                    label: "3 Days / Week",
+                    split:
+                      answers.fitnessLevel === "intermediate" || answers.fitnessLevel === "advanced"
+                        ? "ABC Split or Full Body / Push-Pull-Legs"
+                        : "Full Body Split (Beginner & Intermediate)"
+                  },
+                  {
+                    days: 4,
+                    label: "4 Days / Week",
+                    split: "ABCD Split (Intermediate & Advanced 4-day structure)"
+                  },
+                  {
+                    days: 5,
+                    label: "5 Days / Week",
+                    split: "ABCDE Split (Advanced high-specialization gym split)"
+                  }
                 ].map((item) => (
                   <button
-                    key={item.id}
+                    key={item.days}
                     type="button"
-                    onClick={() => selectAndAutoAdvance({ sleepHours: item.id })}
+                    onClick={() =>
+                      updateAnswers({
+                        daysPerWeek: item.days,
+                        preferredProgramCode: item.days === 3 ? answers.preferredProgramCode : undefined
+                      })
+                    }
                     className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
-                      answers.sleepHours === item.id
+                      answers.daysPerWeek === item.days
                         ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
                         : "border-sr-line bg-sr-panel hover:border-[#333333]"
                     }`}
                   >
-                    <div className="flex items-center gap-3">
-                      <span className="text-xl">{item.icon}</span>
-                      <div>
-                        <span className="font-bold text-sm text-sr-ink block">
-                          {t(item.label)}
-                        </span>
-                        <span className="text-xs text-sr-muted block">
-                          {t(item.desc)}
-                        </span>
-                      </div>
+                    <div>
+                      <span className="font-bold text-base text-sr-ink block">{t(item.label)}</span>
+                      <span className="text-xs text-sr-muted mt-0.5 block">{t(item.split)}</span>
                     </div>
-                    {answers.sleepHours === item.id && (
+                    {answers.daysPerWeek === item.days && (
                       <div className="w-6 h-6 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
                         <Check size={14} strokeWidth={3} />
                       </div>
                     )}
                   </button>
                 ))}
+
+                {answers.daysPerWeek === 3 &&
+                  (answers.fitnessLevel === "intermediate" || answers.fitnessLevel === "advanced") && (
+                    <div className="p-3.5 rounded-2xl bg-sr-panel border border-sr-accent/30 space-y-2">
+                      <div className="text-[11px] font-mono uppercase text-sr-accent">
+                        {t("3-Day Split Preference (Optional)")}
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => updateAnswers({ preferredProgramCode: undefined })}
+                          className={`p-2 rounded-xl border text-xs font-bold ${
+                            answers.preferredProgramCode !== "ppl_reference"
+                              ? "bg-sr-brand text-white border-sr-accent"
+                              : "bg-sr-canvas text-sr-muted border-sr-line"
+                          }`}
+                        >
+                          {t("ABC Classic")}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => updateAnswers({ preferredProgramCode: "ppl_reference" })}
+                          className={`p-2 rounded-xl border text-xs font-bold ${
+                            answers.preferredProgramCode === "ppl_reference"
+                              ? "bg-sr-brand text-white border-sr-accent"
+                              : "bg-sr-canvas text-sr-muted border-sr-line"
+                          }`}
+                        >
+                          {t("Push / Pull / Legs")}
+                        </button>
+                      </div>
+                    </div>
+                  )}
               </div>
             </motion.div>
           )}
 
-          {/* STEP 16: Q15 Exercise Injuries / Restrictions (with red glowing spots) */}
-          {step === 16 && (
+          {/* STEP 10: Physical Limitations */}
+          {step === 10 && (
             <motion.div
-              key="step-16"
+              key="step-10"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
@@ -1693,18 +1197,17 @@ export default function AssessmentPage() {
             >
               <div className="text-center mb-5">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  {t("Question 15 · Section 4")}
+                  {t("Question 10 · Joint Safety")}
                 </span>
                 <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
-                  {t("Do you have issues with one of the following areas?")}
+                  {t("Do you have any physical limitations?")}
                 </h1>
                 <p className="text-xs text-sr-muted mt-1">
-                  {t("Choose all that apply. Activates Restricted Mode for joint protection.")}
+                  {t("Substitutes contraindicated lifts and flags high-risk cases for coach review.")}
                 </p>
               </div>
 
               <div className="space-y-2.5 my-auto">
-                {/* No issues option */}
                 <button
                   type="button"
                   onClick={() => updateAnswers({ restrictions: ["none"] })}
@@ -1727,36 +1230,34 @@ export default function AssessmentPage() {
                   )}
                 </button>
 
-                {/* Specific Restrictions with real cropped photo thumbnails */}
                 {[
                   {
                     id: "back" as RestrictionType,
                     label: "Sensitive back",
                     img: "/images/assets/injury_back.png",
-                    note: "Filters deadlifts & heavy axial spinal loading"
+                    note: "Swaps heavy axial lumbar loading for machine/supported variations"
                   },
                   {
                     id: "knee" as RestrictionType,
                     label: "Sensitive knees",
                     img: "/images/assets/injury_knees.png",
-                    note: "Filters deep jumping squats & patella strain"
+                    note: "Replaces deep high-shear knee flexion with controlled alternatives"
                   },
                   {
                     id: "shoulder" as RestrictionType,
                     label: "Sensitive shoulders",
                     img: "/images/assets/injury_shoulders.png",
-                    note: "Filters behind-the-neck presses & impingements"
+                    note: "Substitutes high-impingement overhead & behind-neck paths"
                   },
                   {
                     id: "other" as RestrictionType,
-                    label: "Sensitive elbows / other",
+                    label: "Other limitation / wrist / elbow",
                     img: "/images/assets/injury_elbows.png",
-                    note: "Substitutes neutral grip variations"
+                    note: "Flags your program for coach adjustment & review"
                   }
                 ].map((item) => {
                   const isSelected =
-                    answers.restrictions?.includes(item.id) &&
-                    !answers.restrictions?.includes("none");
+                    answers.restrictions?.includes(item.id) && !answers.restrictions?.includes("none");
                   return (
                     <button
                       key={item.id}
@@ -1780,23 +1281,15 @@ export default function AssessmentPage() {
                     >
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl overflow-hidden bg-sr-raised border border-sr-line shrink-0">
-                          <img
-                            src={item.img}
-                            alt={t(item.label)}
-                            className="w-full h-full object-cover"
-                          />
+                          <img src={item.img} alt={t(item.label)} className="w-full h-full object-cover" />
                         </div>
                         <div>
-                          <span className="font-bold text-sm text-sr-ink block">
-                            {t(item.label)}
-                          </span>
-                          <span className="text-[11px] text-sr-muted block">
-                            {t(item.note)}
-                          </span>
+                          <span className="font-bold text-sm text-sr-ink block">{t(item.label)}</span>
+                          <span className="text-[11px] text-sr-muted">{t(item.note)}</span>
                         </div>
                       </div>
                       {isSelected && (
-                        <div className="w-5 h-5 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold shrink-0 ml-2">
+                        <div className="w-5 h-5 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold shrink-0">
                           <Check size={12} strokeWidth={3} />
                         </div>
                       )}
@@ -1807,513 +1300,167 @@ export default function AssessmentPage() {
             </motion.div>
           )}
 
-          {/* STEP 17: Q16 Diet Type */}
-          {step === 17 && (
+          {/* STEP 11: Diet Type & Food Intolerances */}
+          {step === 11 && (
             <motion.div
-              key="step-17"
+              key="step-11"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
-              className="flex-1 flex flex-col"
+              className="flex-1 flex flex-col space-y-5"
             >
-              <div className="text-center mb-6">
+              <div className="text-center">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  {t("Question 16 · Section 4")}
+                  {t("Question 11 · Dietary Preferences")}
                 </span>
                 <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
-                  {t("What type of diet do you follow?")}
+                  {t("Diet preference & intolerances")}
                 </h1>
-                <p className="text-xs text-sr-muted mt-1">
-                  {t("Filters our 300+ recipe database and macro protein source recommendations.")}
-                </p>
               </div>
 
-              <div className="space-y-3 my-auto">
+              <div className="space-y-2">
                 {[
-                  {
-                    id: "flexible" as DietType,
-                    title: "Flexible / Mixed Diet",
-                    desc: "No specific restrictions, all whole foods",
-                    img: "/images/fit-planner/diet/diet_flexible_mixed_diet.png"
-                  },
-                  {
-                    id: "non_vegetarian" as DietType,
-                    title: "Non-Vegetarian",
-                    desc: "Chicken, beef, fish, eggs, and dairy",
-                    img: "/images/fit-planner/diet/diet_non_vegetarian.png"
-                  },
-                  {
-                    id: "pescatarian" as DietType,
-                    title: "Pescatarian",
-                    desc: "Plant-based plus fish and seafood",
-                    img: "/images/fit-planner/diet/diet_pescatarian.png"
-                  },
-                  {
-                    id: "vegetarian" as DietType,
-                    title: "Vegetarian",
-                    desc: "Plant-based with dairy and eggs",
-                    img: "/images/fit-planner/diet/diet_vegetarian.png"
-                  },
-                  {
-                    id: "vegan" as DietType,
-                    title: "Vegan",
-                    desc: "100% plant-based, no animal products",
-                    img: "/images/fit-planner/diet/diet_vegan.png"
-                  }
+                  { id: "flexible" as DietType, title: "Flexible / Mixed Diet" },
+                  { id: "non_vegetarian" as DietType, title: "High-Protein Omnivore" },
+                  { id: "pescatarian" as DietType, title: "Pescatarian" },
+                  { id: "vegetarian" as DietType, title: "Vegetarian" },
+                  { id: "vegan" as DietType, title: "Vegan" }
                 ].map((item) => (
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => selectAndAutoAdvance({ dietType: item.id })}
-                    className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition-all ${
+                    onClick={() => updateAnswers({ dietType: item.id })}
+                    className={`w-full p-3 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       answers.dietType === item.id
-                        ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
+                        ? "border-sr-accent bg-sr-panel ring-1 ring-sr-accent"
                         : "border-sr-line bg-sr-panel hover:border-[#333333]"
                     }`}
                   >
-                    <div className="flex items-center gap-3.5">
-                      <div className="w-12 h-12 rounded-xl overflow-hidden bg-sr-raised border border-sr-line shrink-0">
-                        <img
-                          src={item.img}
-                          alt={t(item.title)}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                      <div>
-                        <span className="font-bold text-sm text-sr-ink block">
-                          {t(item.title)}
-                        </span>
-                        <p className="text-xs text-sr-muted mt-0.5">
-                          {t(item.desc)}
-                        </p>
-                      </div>
-                    </div>
-                    {answers.dietType === item.id && (
-                      <div className="w-6 h-6 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold shrink-0 ml-2">
-                        <Check size={14} strokeWidth={3} />
-                      </div>
-                    )}
+                    <span className="font-bold text-sm text-sr-ink">{t(item.title)}</span>
+                    {answers.dietType === item.id && <Check size={16} className="text-sr-accent" />}
                   </button>
                 ))}
               </div>
-            </motion.div>
-          )}
 
-          {/* STEP 18: Q17 Muscle Focus Areas */}
-          {step === 18 && (
-            <motion.div
-              key="step-18"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="flex-1 flex flex-col"
-            >
-              <div className="text-center mb-5">
-                <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  {t("Question 17 · Section 5 · Focus")}
-                </span>
-                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
-                  {t("Which muscles are most important to you?")}
-                </h1>
-                <p className="text-xs text-sr-muted mt-1">
-                  {t("Choose all that apply. Extra sets are prioritized for these muscle groups.")}
-                </p>
-              </div>
-
-              <div className="space-y-2.5 my-auto">
-                {[
-                  { id: "chest" as MuscleGroup, label: "Chest", img: "/images/fit-planner/muscles/chest.jpeg" },
-                  { id: "shoulders" as MuscleGroup, label: "Shoulders", img: "/images/fit-planner/muscles/shoulders.jpeg" },
-                  { id: "arms" as MuscleGroup, label: "Arms (Biceps & Triceps)", img: "/images/fit-planner/muscles/arm.jpeg" },
-                  { id: "core" as MuscleGroup, label: "Abs & Core", img: "/images/fit-planner/muscles/abs.jpeg" },
-                  { id: "back" as MuscleGroup, label: "Back (Lats & Rhomboids)", img: "/images/fit-planner/muscles/back.jpeg" },
-                  { id: "legs" as MuscleGroup, label: "Legs (Quads & Hamstrings)", img: "/images/fit-planner/muscles/legs.jpeg" },
-                  { id: "full_body" as MuscleGroup, label: "All equally important", img: "/images/fit-planner/muscles/all.jpeg" }
-                ].map((item) => {
-                  const isSelected = answers.muscleFocus?.includes(item.id);
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        if (item.id === "full_body") {
-                          updateAnswers({ muscleFocus: ["full_body"] });
-                        } else {
-                          const current = (answers.muscleFocus || []).filter((m) => m !== "full_body");
-                          const isAlreadySelected = current.includes(item.id);
-                          let next: MuscleGroup[];
-                          if (isAlreadySelected) {
-                            next = current.filter((m) => m !== item.id);
-                            if (next.length === 0) next = ["full_body"];
-                          } else {
-                            next = [...current, item.id];
-                          }
-                          updateAnswers({ muscleFocus: next });
-                        }
-                      }}
-                      className={`w-full p-3 rounded-2xl border text-left flex items-center justify-between transition-all ${
-                        isSelected
-                          ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.18)] ring-1 ring-sr-accent"
-                          : "border-sr-line bg-sr-panel hover:border-[#333333]"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-xl overflow-hidden bg-sr-raised border border-sr-line shrink-0">
-                          <img
-                            src={item.img}
-                            alt={t(item.label)}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        <span className="font-bold text-sm text-sr-ink">
-                          {t(item.label)}
-                        </span>
-                      </div>
-                      {isSelected && (
-                        <div className="w-6 h-6 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
-                          <Check size={14} strokeWidth={3} />
-                        </div>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </motion.div>
-          )}
-
-          {/* STEP 19: Q18 Fitness Challenge */}
-          {step === 19 && (
-            <motion.div
-              key="step-19"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="flex-1 flex flex-col"
-            >
-              <div className="text-center mb-6">
-                <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  {t("Question 18 · Section 5")}
-                </span>
-                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
-                  {t("What is your biggest fitness challenge?")}
-                </h1>
-                <p className="text-xs text-sr-muted mt-1">
-                  {t("We customize app reminders and progression pace around your obstacle.")}
-                </p>
-              </div>
-
-              <div className="space-y-3 my-auto">
-                {[
-                  { id: "lack_of_time" as FitnessChallenge, label: "Lack of Time", desc: "Short, ultra-effective workouts with zero wasted minutes" },
-                  { id: "staying_consistent" as FitnessChallenge, label: "Difficulty Staying Consistent", desc: "Habit streaks, calendar sync & intelligent recovery pacing" },
-                  { id: "no_plan" as FitnessChallenge, label: "No Proper Workout Plan", desc: "Automated progression, daily guidance & exercise video form tips" },
-                  { id: "lack_of_knowledge" as FitnessChallenge, label: "Lack of Knowledge", desc: "Science explanations, RPE guidance & transparent exercise rationales" },
-                  { id: "lack_of_motivation" as FitnessChallenge, label: "Lack of Motivation", desc: "Milestone badges, visual progression curves & personal records" }
-                ].map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => selectAndAutoAdvance({ fitnessChallenge: item.id })}
-                    className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
-                      answers.fitnessChallenge === item.id
-                        ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
-                        : "border-sr-line bg-sr-panel hover:border-[#333333]"
-                    }`}
-                  >
-                    <div>
-                      <span className="font-bold text-sm text-sr-ink block">
-                        {t(item.label)}
-                      </span>
-                      <span className="text-xs text-sr-muted mt-0.5 block">
-                        {t(item.desc)}
-                      </span>
-                    </div>
-                    {answers.fitnessChallenge === item.id && (
-                      <div className="w-6 h-6 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold shrink-0 ml-3">
-                        <Check size={14} strokeWidth={3} />
-                      </div>
-                    )}
-                  </button>
-                ))}
-              </div>
-            </motion.div>
-          )}
-
-          {/* STEP 20: Q19 Current Exercise Frequency */}
-          {step === 20 && (
-            <motion.div
-              key="step-20"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="flex-1 flex flex-col"
-            >
-              <div className="text-center mb-6">
-                <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  {t("Question 19 · Section 5")}
-                </span>
-                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
-                  {t("How often do you currently exercise?")}
-                </h1>
-                <p className="text-xs text-sr-muted mt-1">
-                  {t("Helps adjust the initial deload and ramp-up cycle.")}
-                </p>
-              </div>
-
-              <div className="space-y-3 my-auto">
-                {[
-                  { id: "never" as CurrentFrequency, label: "Never" },
-                  { id: "occasionally" as CurrentFrequency, label: "Occasionally (Once every few weeks)" },
-                  { id: "1_2_days" as CurrentFrequency, label: "1–2 Days per Week" },
-                  { id: "3_4_days" as CurrentFrequency, label: "3–4 Days per Week" },
-                  { id: "5_plus_days" as CurrentFrequency, label: "5+ Days per Week" }
-                ].map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => selectAndAutoAdvance({ currentFrequency: item.id })}
-                    className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
-                      answers.currentFrequency === item.id
-                        ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
-                        : "border-sr-line bg-sr-panel hover:border-[#333333]"
-                    }`}
-                  >
-                    <span className="font-bold text-sm text-sr-ink">
-                      {t(item.label)}
-                    </span>
-                    {answers.currentFrequency === item.id && (
-                      <div className="w-6 h-6 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
-                        <Check size={14} strokeWidth={3} />
-                      </div>
-                    )}
-                  </button>
-                ))}
-              </div>
-            </motion.div>
-          )}
-
-          {/* STEP 21: Q20 Food Intolerances */}
-          {step === 21 && (
-            <motion.div
-              key="step-21"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="flex-1 flex flex-col"
-            >
-              <div className="text-center mb-6">
-                <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  {t("Question 20 · Section 6 · Nutrition")}
-                </span>
-                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
-                  {t("Do you have any food intolerances?")}
-                </h1>
-                <p className="text-xs text-sr-muted mt-1">
-                  {t("Applies allergen filters to automatically suggested recipes.")}
-                </p>
-              </div>
-
-              <div className="space-y-2.5 my-auto">
-                {[
-                  { id: "none" as FoodIntolerance, label: "No / None" },
-                  { id: "lactose" as FoodIntolerance, label: "Lactose / Dairy Intolerance" },
-                  { id: "gluten" as FoodIntolerance, label: "Gluten / Celiac" },
-                  { id: "nuts" as FoodIntolerance, label: "Tree Nuts & Peanuts" },
-                  { id: "other" as FoodIntolerance, label: "Other" },
-                  { id: "not_sure" as FoodIntolerance, label: "Not Sure" }
-                ].map((item) => {
-                  const isSelected = answers.foodIntolerances?.includes(item.id);
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        const current = answers.foodIntolerances || [];
-                        let next: FoodIntolerance[];
-                        if (item.id === "none") {
-                          next = ["none"];
-                        } else {
-                          if (isSelected) {
-                            next = current.filter((x) => x !== item.id);
+              <div>
+                <div className="text-xs font-bold text-sr-muted mb-2">{t("Allergies / Intolerances")}</div>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { id: "none" as FoodIntolerance, label: "None" },
+                    { id: "lactose" as FoodIntolerance, label: "Lactose" },
+                    { id: "gluten" as FoodIntolerance, label: "Gluten" },
+                    { id: "nuts" as FoodIntolerance, label: "Nuts" },
+                    { id: "other" as FoodIntolerance, label: "Other" }
+                  ].map((item) => {
+                    const selected = answers.foodIntolerances?.includes(item.id);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          const cur = answers.foodIntolerances || [];
+                          let next: FoodIntolerance[];
+                          if (item.id === "none") next = ["none"];
+                          else if (selected) {
+                            next = cur.filter((x) => x !== item.id);
                             if (next.length === 0) next = ["none"];
                           } else {
-                            next = current.filter((x) => x !== "none").concat(item.id);
+                            next = [...cur.filter((x) => x !== "none"), item.id];
                           }
-                        }
-                        updateAnswers({ foodIntolerances: next });
-                      }}
-                      className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
-                        isSelected
-                          ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.15)] ring-1 ring-sr-accent"
-                          : "border-sr-line bg-sr-panel hover:border-[#333333]"
-                      }`}
-                    >
-                      <span className="font-semibold text-sm text-sr-ink">
-                        {t(item.label)}
-                      </span>
-                      <div
-                        className={`w-6 h-6 rounded-lg border flex items-center justify-center transition-colors ${
-                          isSelected
-                            ? "bg-sr-brand border-sr-accent text-white"
-                            : "border-[#333333] bg-sr-raised"
+                          updateAnswers({ foodIntolerances: next });
+                        }}
+                        className={`px-3.5 py-2 rounded-xl border text-xs font-bold transition-all ${
+                          selected
+                            ? "border-sr-accent bg-sr-brand text-white"
+                            : "border-sr-line bg-sr-panel text-sr-muted"
                         }`}
                       >
-                        {isSelected && <Check size={14} strokeWidth={3} />}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </motion.div>
-          )}
-
-          {/* STEP 22: Q21 Disliked Foods */}
-          {step === 22 && (
-            <motion.div
-              key="step-22"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="flex-1 flex flex-col"
-            >
-              <div className="text-center mb-6">
-                <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  {t("Question 21 · Section 6")}
-                </span>
-                <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
-                  {t("Are there any foods you don't like?")}
-                </h1>
-                <p className="text-xs text-sr-muted mt-1">
-                  {t("We will exclude or substitute these ingredients from your meal plan.")}
-                </p>
-              </div>
-
-              <div className="space-y-4 my-auto">
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      selectAndAutoAdvance({ hasDislikedFoods: false, dislikedFoodsText: "" })
-                    }
-                    className={`p-4 rounded-2xl border text-center font-bold text-sm transition-all ${
-                      !answers.hasDislikedFoods
-                        ? "border-sr-accent bg-sr-panel text-sr-accent"
-                        : "border-sr-line bg-sr-panel text-sr-muted"
-                    }`}
-                  >
-                    {t("No, I eat everything")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => updateAnswers({ hasDislikedFoods: true })}
-                    className={`p-4 rounded-2xl border text-center font-bold text-sm transition-all ${
-                      answers.hasDislikedFoods
-                        ? "border-sr-accent bg-sr-panel text-sr-accent"
-                        : "border-sr-line bg-sr-panel text-sr-muted"
-                    }`}
-                  >
-                    {t("Yes, exclude some")}
-                  </button>
+                        {t(item.label)}
+                      </button>
+                    );
+                  })}
                 </div>
-
-                {answers.hasDislikedFoods && (
-                  <div className="p-4 rounded-2xl bg-sr-panel border border-sr-line">
-                    <label className="text-xs text-sr-muted font-semibold block mb-2">
-                      {t("Foods to exclude (e.g. mushrooms, shellfish, cilantro, olives):")}
-                    </label>
-                    <input
-                      type="text"
-                      placeholder={t("Type foods here...")}
-                      value={answers.dislikedFoodsText || ""}
-                      onChange={(e) =>
-                        updateAnswers({ dislikedFoodsText: e.target.value })
-                      }
-                      className="w-full px-4 py-3 rounded-xl bg-sr-raised border border-[#262626] text-sr-ink text-sm focus:outline-none focus:border-sr-accent"
-                    />
-                  </div>
-                )}
               </div>
             </motion.div>
           )}
 
-          {/* STEP 23: Q22 Ideal Meals Per Day */}
-          {step === 23 && (
+          {/* STEP 12: Meals per day & Disliked Foods */}
+          {step === 12 && (
             <motion.div
-              key="step-23"
+              key="step-12"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
-              className="flex-1 flex flex-col"
+              className="flex-1 flex flex-col space-y-5"
             >
-              <div className="text-center mb-6">
+              <div className="text-center">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-sr-accent">
-                  {t("Question 22 · Section 6 · Final Question")}
+                  {t("Question 12 · Final Nutrition Details")}
                 </span>
                 <h1 className="text-2xl font-extrabold text-sr-ink mt-1 tracking-tight">
-                  {t("How many meals per day would be ideal for you?")}
+                  {t("Meals per day & food exclusions")}
                 </h1>
-                <p className="text-xs text-sr-muted mt-1">
-                  {t("Distributes your caloric and protein targets across your preferred schedule.")}
-                </p>
               </div>
 
-              <div className="space-y-3 my-auto">
+              <div className="space-y-2">
                 {[
-                  { id: "2" as MealsPerDay, label: "2 Meals", desc: "Intermittent fasting friendly (Lunch & Dinner)" },
-                  { id: "3" as MealsPerDay, label: "3 Meals (Recommended)", desc: "Standard breakfast, lunch, and dinner" },
-                  { id: "4" as MealsPerDay, label: "4 Meals", desc: "3 main meals plus an afternoon high-protein snack" },
-                  { id: "5_plus" as MealsPerDay, label: "5+ Meals", desc: "Frequent smaller meals for high-metabolism bodybuilding" },
-                  { id: "not_sure" as MealsPerDay, label: "Not Sure", desc: "Start with 3 balanced meals" }
+                  { id: "3" as MealsPerDay, label: "3 Meals / Day" },
+                  { id: "4" as MealsPerDay, label: "4 Meals / Day" },
+                  { id: "5_plus" as MealsPerDay, label: "5+ Meals / Day" },
+                  { id: "2" as MealsPerDay, label: "2 Meals / Day" }
                 ].map((item) => (
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => selectAndAutoAdvance({ mealsPerDay: item.id })}
-                    className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
+                    onClick={() => updateAnswers({ mealsPerDay: item.id })}
+                    className={`w-full p-3 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       answers.mealsPerDay === item.id
-                        ? "border-sr-accent bg-sr-panel shadow-[0_0_16px_rgba(255,48,56,0.2)] ring-1 ring-sr-accent"
-                        : "border-sr-line bg-sr-panel hover:border-[#333333]"
+                        ? "border-sr-accent bg-sr-panel ring-1 ring-sr-accent"
+                        : "border-sr-line bg-sr-panel"
                     }`}
                   >
-                    <div>
-                      <span className="font-bold text-sm text-sr-ink block">
-                        {t(item.label)}
-                      </span>
-                      <span className="text-xs text-sr-muted mt-0.5 block">
-                        {t(item.desc)}
-                      </span>
-                    </div>
-                    {answers.mealsPerDay === item.id && (
-                      <div className="w-6 h-6 rounded-full bg-sr-brand text-white flex items-center justify-center font-bold">
-                        <Check size={14} strokeWidth={3} />
-                      </div>
-                    )}
+                    <span className="font-bold text-sm text-sr-ink">{t(item.label)}</span>
+                    {answers.mealsPerDay === item.id && <Check size={16} className="text-sr-accent" />}
                   </button>
                 ))}
+              </div>
+
+              <div className="p-4 rounded-2xl bg-sr-panel border border-sr-line space-y-2">
+                <label className="text-xs text-sr-muted font-semibold block">
+                  {t("Foods to exclude (optional, e.g. mushrooms, shellfish, olives):")}
+                </label>
+                <input
+                  type="text"
+                  placeholder={t("Leave blank if none...")}
+                  value={answers.dislikedFoodsText || ""}
+                  onChange={(e) =>
+                    updateAnswers({
+                      hasDislikedFoods: e.target.value.trim().length > 0,
+                      dislikedFoodsText: e.target.value
+                    })
+                  }
+                  className="w-full px-4 py-2.5 rounded-xl bg-sr-raised border border-[#262626] text-sr-ink text-sm focus:outline-none focus:border-sr-accent"
+                />
               </div>
             </motion.div>
           )}
 
-          {/* STEP 24: Step 1 After Q22 - Analyze Answers Sequence */}
-          {step === 24 && (
+          {/* STEP 13: Analysis */}
+          {step === TOTAL_STEPS && (
             <motion.div
-              key="step-24-analysis"
+              key="step-13-analysis"
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               className="flex-1 flex flex-col justify-center items-center text-center py-6"
             >
               <div className="relative w-32 h-32 mb-8">
-                {/* Outer spinning ring */}
                 <div className="absolute inset-0 rounded-full border-4 border-sr-line" />
                 <div
                   className="absolute inset-0 rounded-full border-4 border-sr-accent border-t-transparent animate-spin"
                   style={{ animationDuration: "1.2s" }}
                 />
-                {/* Center Percentage */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-3xl font-mono font-extrabold text-sr-ink">
-                    {analysisProgress}%
-                  </span>
+                  <span className="text-3xl font-mono font-extrabold text-sr-ink">{analysisProgress}%</span>
                   <span className="text-[10px] font-mono text-sr-accent tracking-widest uppercase">
                     {t("Analyzing")}
                   </span>
@@ -2321,20 +1468,19 @@ export default function AssessmentPage() {
               </div>
 
               <h2 className="text-2xl font-extrabold text-sr-ink mb-2 tracking-tight">
-                {t("Calibrating Your Personalized Plan")}
+                {t("Building Your Team Garradas Blueprint")}
               </h2>
               <p className="text-xs text-sr-muted max-w-xs mb-8">
-                {t("Evaluating your 22 assessment data points against exercise science libraries.")}
+                {t("Matching Ruben Garradas gym programs and Mifflin-St Jeor macronutrient targets.")}
               </p>
 
-              {/* Step Checklist */}
               <div className="w-full max-w-sm space-y-3 text-left">
                 {[
-                  { title: "Validating body metrics & body fat ratio", isDone: analysisStepIndex >= 0 },
-                  { title: "Checking joint contraindications & safe substitutions", isDone: analysisStepIndex >= 1 },
-                  { title: "Calculating optimal weekly volume per muscle group", isDone: analysisStepIndex >= 2 },
-                  { title: "Structuring 4-week progressive overload split", isDone: analysisStepIndex >= 3 },
-                  { title: "Calibrating daily calories & allergen-filtered nutrition", isDone: analysisStepIndex >= 4 }
+                  { title: "Computing Mifflin-St Jeor BMR & TDEE", isDone: analysisStepIndex >= 0 },
+                  { title: "Setting 2.0 g/kg protein & 0.8 g/kg fat targets", isDone: analysisStepIndex >= 1 },
+                  { title: "Selecting official Ruben Garradas gym program", isDone: analysisStepIndex >= 2 },
+                  { title: "Applying joint safety checks & rest intervals", isDone: analysisStepIndex >= 3 },
+                  { title: "Preparing personalized meal & workout schedule", isDone: analysisStepIndex >= 4 }
                 ].map((item, idx) => (
                   <div
                     key={idx}
@@ -2346,9 +1492,7 @@ export default function AssessmentPage() {
                   >
                     <div
                       className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
-                        item.isDone
-                          ? "bg-sr-brand text-white"
-                          : "bg-sr-raised text-[#444444]"
+                        item.isDone ? "bg-sr-brand text-white" : "bg-sr-raised text-[#444444]"
                       }`}
                     >
                       {item.isDone ? <Check size={12} strokeWidth={3} /> : idx + 1}
@@ -2361,7 +1505,6 @@ export default function AssessmentPage() {
           )}
         </AnimatePresence>
 
-        {/* Sticky iOS Bottom Action Bar - Only shown for multi-select, number inputs, text, interstitials */}
         {STEPS_WITH_CONTINUE_BUTTON.has(step) && (
           <div className="pt-4 pb-2">
             <button
@@ -2369,20 +1512,13 @@ export default function AssessmentPage() {
               onClick={nextStep}
               className="w-full py-4 rounded-2xl bg-sr-brand hover:bg-sr-brand-hover active:scale-[0.98] text-white font-extrabold text-base tracking-wide shadow-[0_0_24px_rgba(255,48,56,0.35)] transition-all flex items-center justify-center gap-2"
             >
-              <span>
-                {step === 5
-                  ? t("Continue")
-                  : step === 23
-                  ? t("Generate My Plan")
-                  : t("Continue")}
-              </span>
+              <span>{step === QUESTION_COUNT ? t("Generate My Plan") : t("Continue")}</span>
               <ChevronRight size={18} strokeWidth={3} />
             </button>
           </div>
         )}
       </main>
 
-      {/* GDPR / Health Consent Modal */}
       <ConsentModal
         isOpen={showConsentModal}
         onConsent={() => {

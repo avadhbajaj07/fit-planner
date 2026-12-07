@@ -87,27 +87,16 @@ test("switching language mid-assessment keeps the selected answer", async ({ pag
 const fullAssessment = [
   ["What is your gender?", "Male"],
   ["Choose your age", "Continue"],
-  ["What is your main goal?", "Build muscle"],
-  ["What is your current fitness level?", "Beginner"],
-  ["Training built around you", "Continue"],
+  ["What is your main goal?", "Muscle Gain"],
+  ["What is your gym experience level?", "Beginner"],
   ["What is your height?", "Continue"],
   ["What is your current weight?", "Continue"],
   ["What is your target weight?", "Continue"],
-  ["Choose your current body shape", "Average"],
-  ["Where do you want to work out?", "At Home"],
-  ["What equipment do you have?", "Continue"],
-  ["How many days per week can you train?", "3 Days / Week"],
-  ["How long can each workout be?", "30–45 minutes"],
-  ["How active are you during a typical day?", "Mostly Sitting"],
-  ["How much do you usually sleep?", "7–8 hours"],
-  ["Do you have issues with one of the following areas?", "Continue"],
-  ["What type of diet do you follow?", "Vegetarian"],
-  ["Which muscles are most important to you?", "Continue"],
-  ["What is your biggest fitness challenge?", "Lack of Time"],
-  ["How often do you currently exercise?", "Never"],
-  ["Do you have any food intolerances?", "Continue"],
-  ["Are there any foods you don't like?", "No, I eat everything"],
-  ["How many meals per day would be ideal for you?", "3 Meals (Recommended)"],
+  ["How active is your typical week?", "Moderately Active (1.55)"],
+  ["How many days per week will you train at the gym?", "Continue"],
+  ["Do you have any physical limitations?", "Continue"],
+  ["Diet preference & intolerances", "Continue"],
+  ["Meals per day & food exclusions", "Generate My Plan"]
 ] as const;
 
 for (const { code } of languages) {
@@ -120,23 +109,31 @@ for (const { code } of languages) {
       await page.goto(`/assessment?mode=${mode}`);
       await expect(page.locator("html")).toHaveAttribute("lang", code);
 
-      const questions = full ? fullAssessment : [0, 2, 9, 10, 11].map((i) => fullAssessment[i]);
+      const questions = full ? fullAssessment : [0, 1, 2, 3, 7, 8].map((i) => fullAssessment[i]);
       for (const [question, choice] of questions) {
         await expect(page.getByRole("heading", { name: t(question), exact: true })).toBeVisible();
-        if (full && question.startsWith("Do you have issues")) {
+        if (question.startsWith("How many days per week")) {
+          await page.locator("main button").getByText(t("3 Days / Week"), { exact: true }).first().click();
+        }
+        if (full && question.startsWith("Do you have any physical limitations")) {
           await page.locator("main button").getByText(t("Sensitive knees"), { exact: true }).click();
         }
-        if (full && question === "Do you have any food intolerances?") {
-          await page.locator("main button").getByText(t("Lactose / Dairy Intolerance"), { exact: true }).click();
+        if (full && question === "Diet preference & intolerances") {
+          await page.locator("main button").getByText(t("Vegetarian"), { exact: true }).click();
+          await page.locator("main button").getByText(t("Lactose"), { exact: true }).click();
         }
-        const action = choice === "Continue"
-          ? page.getByRole("button", { name: t(choice), exact: true })
-          : page.locator("main button").getByText(t(choice), { exact: true }).first();
+        if (full && question === "Meals per day & food exclusions") {
+          await page.locator("main button").getByText(t("3 Meals / Day"), { exact: true }).click();
+        }
+        const action =
+          choice === "Continue" || choice === "Generate My Plan"
+            ? page.getByRole("button", { name: t(choice), exact: true })
+            : page.locator("main button").getByText(t(choice), { exact: true }).first();
         await action.click();
-        if (full && question.startsWith("Do you have issues")) {
+        if (full && question.startsWith("Do you have any physical limitations")) {
           await expect(page.getByRole("heading", { name: t("Health Data & Medical Consent") })).toBeVisible();
           const restrictions = await page.evaluate(() =>
-            JSON.parse(localStorage.getItem("fit_planner_assessment_state") ?? "{}").restrictions,
+            JSON.parse(localStorage.getItem("fit_planner_assessment_state") ?? "{}").restrictions
           );
           expect(restrictions).toEqual(["none"]);
           await page.getByRole("checkbox").nth(0).check({ force: true });
@@ -150,12 +147,12 @@ for (const { code } of languages) {
       const answers = await page.evaluate(() => JSON.parse(localStorage.getItem("fit_planner_assessment_state") ?? "{}"));
       expect(answers).toMatchObject({
         goal: "build_muscle",
-        location: "home",
+        location: "gym",
         daysPerWeek: 3,
         dietType: full ? "vegetarian" : "flexible",
         restrictions: full ? ["knee"] : ["none"],
         foodIntolerances: full ? ["lactose"] : ["none"],
-        healthConsentGiven: full,
+        healthConsentGiven: full
       });
     });
   }

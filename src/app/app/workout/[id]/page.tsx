@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 import { loadAssessmentProgress } from "@/lib/assessment/storage";
 import { PlannedSession } from "@/lib/engine/types";
+import { getExerciseById } from "@/lib/data/exerciseLibrary";
+import { TEAM_GARRADAS_METHODOLOGY } from "@/lib/engine/rubenPrograms";
 import { FocusModeModal } from "@/components/workout/FocusModeModal";
 import { useAuth } from "@/lib/auth/authContext";
 import {
@@ -277,46 +279,114 @@ function WorkoutSessionContent() {
             </div>
           </div>
 
+          {/* TEAM GARRADAS PRE-WORKOUT PROTOCOL */}
+          <div className="ios-glass-card rounded-2xl p-4 border border-sr-accent/30 bg-sr-panel/70 space-y-2">
+            <div className="text-[11px] font-mono uppercase tracking-wider text-sr-accent font-bold">
+              {t("Team Garradas Pre-Workout & Warm-Up Protocol")}
+            </div>
+            <ul className="text-xs text-sr-muted space-y-1 list-disc pl-4">
+              <li>{t(TEAM_GARRADAS_METHODOLOGY.preWorkoutCardio)}</li>
+              <li>{t(TEAM_GARRADAS_METHODOLOGY.jointMobility)}</li>
+              <li>{t("Warm-up ramp: 1x 40–50% (12–15 reps) · 1x 60–70% (8–10 reps) · 1x 80% (4–6 reps)")}</li>
+              <li>{t(TEAM_GARRADAS_METHODOLOGY.compoundRestLabel)} · {t(TEAM_GARRADAS_METHODOLOGY.isolationRestLabel)}</li>
+            </ul>
+          </div>
+
           {/* EXERCISE LOGGING LIST WITH ACTUAL WEIGHT/REPS */}
           <div className="space-y-4">
             <div className="text-xs text-sr-muted font-mono uppercase tracking-wider">
               {t("Working Sets & Performance Recording")}
             </div>
 
-            {session.exercises.map((item, exIdx) => (
+            {session.exercises.map((item, exIdx) => {
+              const libEx = getExerciseById(item.exerciseId);
+              const startImg = item.startImage || libEx?.startImage || item.image || libEx?.mainImage;
+              const peakImg = item.peakImage || libEx?.peakImage;
+              const cue = item.instructions?.[0] || libEx?.instructions?.[0];
+              return (
               <div
                 key={item.exerciseId}
-                className="ios-glass-card rounded-2xl p-4 md:p-5 border border-sr-line"
+                className="ios-glass-card rounded-2xl p-4 md:p-5 border border-sr-line space-y-3"
               >
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex items-start gap-3">
-                    {item.image && (
-                      <div className="w-14 h-14 rounded-xl bg-[#D8F1FD] border border-sr-line overflow-hidden flex items-center justify-center shrink-0">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                    <span className="w-7 h-7 rounded-lg bg-sr-brand text-white text-xs font-mono font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                      {exIdx + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="text-base font-bold text-sr-ink leading-tight">
+                        {translateExercise(item.exerciseName)}
+                      </h3>
+                      <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px]">
+                        <span className="px-2 py-0.5 rounded-md bg-sr-panel border border-sr-line text-sr-accent font-medium capitalize">
+                          {item.primaryMuscle}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-sr-panel border border-sr-line text-sr-ink font-mono font-bold">
+                          {item.sets} × {item.reps}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-sr-panel border border-sr-line text-sr-muted font-mono">
+                          {item.restSeconds}{t("s rest")}
+                        </span>
+                        {item.loadPercent && (
+                          <span className="px-2 py-0.5 rounded-md bg-sr-accent/10 border border-sr-accent/30 text-sr-accent font-mono">
+                            {item.loadPercent}
+                          </span>
+                        )}
+                        {item.technique && (
+                          <span className="px-2 py-0.5 rounded-md bg-sr-raised border border-sr-line text-sr-muted">
+                            {item.technique}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Start -> Peak Dual Anatomical Image Strip */}
+                {(startImg || peakImg) && (
+                  <div className="grid grid-cols-2 gap-2 max-w-sm">
+                    {startImg && (
+                      <div className="rounded-xl bg-[#D8F1FD] border border-sr-line overflow-hidden">
+                        <div className="px-2 py-0.5 bg-black/70 text-[9px] font-mono uppercase text-white">
+                          {t("Start")}
+                        </div>
                         <img
-                          src={item.image}
-                          alt={translateExercise(item.exerciseName)}
-                          className="w-full h-full object-cover"
+                          src={startImg}
+                          alt={`${translateExercise(item.exerciseName)} Start`}
+                          className="w-full h-24 object-contain"
                           loading="lazy"
                         />
                       </div>
                     )}
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-md bg-sr-panel text-[10px] font-mono font-bold text-sr-accent flex items-center justify-center border border-sr-line">
-                          {exIdx + 1}
-                        </span>
-                        <h3 className="text-base font-bold text-sr-ink">{translateExercise(item.exerciseName)}</h3>
+                    {peakImg && (
+                      <div className="rounded-xl bg-[#D8F1FD] border border-sr-line overflow-hidden">
+                        <div className="px-2 py-0.5 bg-black/70 text-[9px] font-mono uppercase text-white">
+                          {t("Peak")}
+                        </div>
+                        <img
+                          src={peakImg}
+                          alt={`${translateExercise(item.exerciseName)} Peak`}
+                          className="w-full h-24 object-contain"
+                          loading="lazy"
+                        />
                       </div>
-                      <div className="text-xs text-sr-muted mt-0.5">
-                        <span className="capitalize">{item.primaryMuscle}</span> ·{" "}
-                        <span className="capitalize">{item.equipmentNeeded.replace(/_/g, " ")}</span>
-                      </div>
-                    </div>
+                    )}
                   </div>
-                  <span className="text-xs font-mono text-sr-accent">{item.restSeconds}{t("s rest")}</span>
-                </div>
+                )}
 
-                <div className="space-y-2 mt-3 pt-3 border-t border-sr-line/40">
+                {cue && (
+                  <p className="text-xs text-sr-muted leading-relaxed">
+                    {translateExercise(cue)}
+                  </p>
+                )}
+
+                {(item.mappingStatus === "unresolved" || item.safetyNote) && (
+                  <p className="text-xs text-amber-300 bg-amber-950/30 border border-amber-500/30 rounded-xl px-3 py-2">
+                    {item.safetyNote || t("Coach verification noted for this exercise mapping.")}
+                  </p>
+                )}
+
+                <div className="space-y-2 pt-2 border-t border-sr-line/40">
                   {Array.from({ length: item.sets }).map((_, setIdx) => {
                     const k = `${item.exerciseId}_${setIdx}`;
                     const isDone = completedSets[k];
@@ -373,7 +443,13 @@ function WorkoutSessionContent() {
                   })}
                 </div>
               </div>
-            ))}
+              );
+            })}
+          </div>
+
+          <div className="ios-glass-card rounded-2xl p-4 border border-sr-line text-xs text-sr-muted">
+            <strong className="text-sr-ink block mb-1">{t("Post-Workout Recovery")}</strong>
+            <span>{t(TEAM_GARRADAS_METHODOLOGY.postWorkoutGuidance)} · {t(TEAM_GARRADAS_METHODOLOGY.progressionRule)}</span>
           </div>
 
           {/* Session RPE & Notes */}

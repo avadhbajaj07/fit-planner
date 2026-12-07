@@ -396,14 +396,14 @@ export default function ProfilePage() {
         )}
       </div>
 
-      {/* SECTION B: ALL 22 ASSESSMENT ANSWERS */}
+      {/* SECTION B: ASSESSMENT PROFILE */}
       <div className="space-y-3">
         <div className="flex items-center justify-between px-1">
           <div>
             <div className="text-[11px] font-mono uppercase tracking-wider text-sr-muted">
-              {t("Initial Onboarding Blueprint")}
+              {t("Team Garradas Intake Blueprint")}
             </div>
-            <h3 className="text-base font-bold text-sr-ink">{t("My 22 Assessment Answers")}</h3>
+            <h3 className="text-base font-bold text-sr-ink">{t("My Assessment Profile")}</h3>
           </div>
           <button
             type="button"
@@ -611,38 +611,38 @@ export default function ProfilePage() {
               <div>
                 <label className="block text-sr-muted mb-1">{t("Primary Goal")}</label>
                 <select
-                  value={draftAnswers.goal || "build_muscle"}
+                  value={draftAnswers.goal === "lose_weight" || draftAnswers.goal === "maintain" ? draftAnswers.goal : "build_muscle"}
                   onChange={(e) => setDraftAnswers({ ...draftAnswers, goal: e.target.value as Goal })}
                   className="w-full h-10 px-3 rounded-xl bg-sr-canvas border border-sr-line text-sr-ink"
                 >
-                  <option value="build_muscle">{t("Build Muscle")}</option>
-                  <option value="lose_weight">{t("Lose Weight")}</option>
-                  <option value="improve_fitness">{t("Improve Fitness / Longevity")}</option>
-                  <option value="maintain">{t("Maintain")}</option>
+                  <option value="lose_weight">{t("Weight Loss (-300 kcal)")}</option>
+                  <option value="maintain">{t("Weight Maintenance (TDEE)")}</option>
+                  <option value="build_muscle">{t("Muscle Gain (+300 kcal)")}</option>
                 </select>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sr-muted mb-1">{t("Location")}</label>
+                  <label className="block text-sr-muted mb-1">{t("Experience Level")}</label>
                   <select
-                    value={draftAnswers.location || "home"}
-                    onChange={(e) => setDraftAnswers({ ...draftAnswers, location: e.target.value as any })}
+                    value={draftAnswers.fitnessLevel || "beginner"}
+                    onChange={(e) => setDraftAnswers({ ...draftAnswers, fitnessLevel: e.target.value as any })}
                     className="w-full h-10 px-3 rounded-xl bg-sr-canvas border border-sr-line text-sr-ink"
                   >
-                    <option value="home">{t("Home")}</option>
-                    <option value="gym">{t("Commercial Gym")}</option>
-                    <option value="both">{t("Both")}</option>
+                    <option value="complete_beginner">{t("Complete Beginner")}</option>
+                    <option value="beginner">{t("Beginner")}</option>
+                    <option value="intermediate">{t("Intermediate")}</option>
+                    <option value="advanced">{t("Advanced")}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sr-muted mb-1">{t("Days / Week")}</label>
+                  <label className="block text-sr-muted mb-1">{t("Gym Days / Week")}</label>
                   <select
-                    value={draftAnswers.daysPerWeek || 4}
+                    value={Math.min(5, Math.max(2, draftAnswers.daysPerWeek || 3))}
                     onChange={(e) => setDraftAnswers({ ...draftAnswers, daysPerWeek: Number(e.target.value) })}
                     className="w-full h-10 px-3 rounded-xl bg-sr-canvas border border-sr-line text-sr-ink"
                   >
-                    {[2, 3, 4, 5, 6].map((d) => (
+                    {[2, 3, 4, 5].map((d) => (
                       <option key={d} value={d}>{d} {" " + t("days / week")}</option>
                     ))}
                   </select>
@@ -650,28 +650,18 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <label className="block text-sr-muted mb-1">{t("Available Equipment")}</label>
-                <div className="flex flex-wrap gap-1.5">
-                  {(["bodyweight", "dumbbells", "resistance_bands", "basic_home_gym", "fully_equipped_gym"] as EquipmentOption[]).map((eq) => {
-                    const active = (draftAnswers.equipment || []).includes(eq);
-                    return (
-                      <button
-                        key={eq}
-                        type="button"
-                        onClick={() => {
-                          const cur = draftAnswers.equipment || [];
-                          const next = active ? cur.filter((x) => x !== eq) : [...cur, eq];
-                          setDraftAnswers({ ...draftAnswers, equipment: next.length ? next : ["bodyweight"] });
-                        }}
-                        className={`px-2.5 py-1 rounded-lg capitalize border ${
-                          active ? "bg-sr-brand text-white border-sr-accent font-bold" : "bg-sr-canvas text-sr-muted border-sr-line"
-                        }`}
-                      >
-                        {eq.replace(/_/g, " ")}
-                      </button>
-                    );
-                  })}
-                </div>
+                <label className="block text-sr-muted mb-1">{t("Daily Activity Level (Mifflin-St Jeor)")}</label>
+                <select
+                  value={draftAnswers.dailyActivity || "moderately_active"}
+                  onChange={(e) => setDraftAnswers({ ...draftAnswers, dailyActivity: e.target.value as any })}
+                  className="w-full h-10 px-3 rounded-xl bg-sr-canvas border border-sr-line text-sr-ink"
+                >
+                  <option value="mostly_sitting">{t("Sedentary (×1.2)")}</option>
+                  <option value="lightly_active">{t("Lightly Active (×1.375)")}</option>
+                  <option value="moderately_active">{t("Moderately Active (×1.55)")}</option>
+                  <option value="very_active">{t("Very Active (×1.725)")}</option>
+                  <option value="extremely_active">{t("Extremely Active (×1.9)")}</option>
+                </select>
               </div>
 
               <div>

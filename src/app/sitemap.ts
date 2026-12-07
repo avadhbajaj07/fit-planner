@@ -6,6 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const routes = [
     "",
+    "/tools",
     "/assessment",
     "/membership",
     "/contact",
@@ -19,7 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return routes.map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: now,
-    changeFrequency: route === "" ? "daily" : "weekly",
-    priority: route === "" ? 1.0 : route === "/assessment" ? 0.9 : 0.7
+    changeFrequency: route === "" || route === "/tools" ? "daily" : "weekly",
+    priority: route === "" ? 1.0 : route === "/tools" || route === "/assessment" ? 0.9 : 0.7
   }));
 }

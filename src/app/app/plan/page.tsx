@@ -159,10 +159,11 @@ export default function PlanPage() {
     setProgram(nextState);
     saveLocalProgramState(user?.id, nextState);
 
-    const labels = {
-      short_time: "Adjusted for 20-min express duration (2 sets, short rest).",
-      low_energy: "Adjusted for low energy / deload (reduced volume & extra rest).",
-      bodyweight_only: "Adjusted for bodyweight only (substituted all weights)."
+    const labels: Record<AdjustmentType, string> = {
+      short_time: "Adjusted for 30-min express gym session (top movements, shorter rest).",
+      low_energy: "Adjusted for controlled recovery (reduced working sets, extended rest).",
+      machine_only: "Swapped to guided gym machines and cables.",
+      bodyweight_only: "Swapped to guided gym machines and cables."
     };
     setAdjustmentNotice(labels[type]);
     setShowAdjustSheet(false);
@@ -684,9 +685,16 @@ export default function PlanPage() {
                           <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-sr-raised text-sr-accent border border-sr-line/40 capitalize">
                             {item.primaryMuscle}
                           </span>
-                          <span className="px-2 py-0.5 rounded-md text-[10px] text-sr-muted bg-sr-canvas border border-sr-line/30 capitalize">
-                            {item.equipmentNeeded.replace(/_/g, " ")}
-                          </span>
+                          {item.loadPercent && (
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-mono text-sr-accent bg-sr-accent/10 border border-sr-accent/30">
+                              {item.loadPercent}
+                            </span>
+                          )}
+                          {item.technique && (
+                            <span className="px-2 py-0.5 rounded-md text-[10px] text-sr-muted bg-sr-canvas border border-sr-line/30">
+                              {item.technique}
+                            </span>
+                          )}
                           {item.safetyNote && (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#FFB020]/15 text-amber-700 dark:text-amber-300 border border-[#FFB020]/30">
                               <ShieldAlert size={10} /> {" " + t("Safe Form") + " "}
@@ -827,11 +835,11 @@ export default function PlanPage() {
                   <div className="text-xs text-sr-muted">{t("Deload protocol: reduces sets to 2 and extends rest intervals.")}</div>
                 </div>
               </button>
-              <button type="button" onClick={() => handleApplyAdjustment("bodyweight_only")} className="w-full p-4 rounded-2xl bg-sr-raised border border-sr-line hover:border-sr-accent text-left flex items-center gap-3.5">
+              <button type="button" onClick={() => handleApplyAdjustment("machine_only")} className="w-full p-4 rounded-2xl bg-sr-raised border border-sr-line hover:border-sr-accent text-left flex items-center gap-3.5">
                 <Dumbbell size={20} className="text-[var(--ok)]" />
                 <div>
-                  <div className="text-sm font-semibold text-sr-ink">{t("\"No equipment today\"")}</div>
-                  <div className="text-xs text-sr-muted">{t("Swaps weighted movements for bodyweight regressions.")}</div>
+                  <div className="text-sm font-semibold text-sr-ink">{t("\"Racks are busy / Machines Only\"")}</div>
+                  <div className="text-xs text-sr-muted">{t("Switches movements to guided gym machines and cables.")}</div>
                 </div>
               </button>
             </div>

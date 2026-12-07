@@ -38,12 +38,11 @@ const MUSCLE_OPTIONS: { id: MuscleGroup | "all"; label: string }[] = [
 ];
 
 const EQUIPMENT_OPTIONS: { id: EquipmentOption | "all"; label: string }[] = [
-  { id: "all", label: "All Equipment" },
-  { id: "bodyweight", label: "Bodyweight Only" },
+  { id: "all", label: "All Gym Equipment" },
+  { id: "fully_equipped_gym", label: "Machines, Cables & Barbells" },
   { id: "dumbbells", label: "Dumbbells" },
-  { id: "resistance_bands", label: "Bands" },
-  { id: "basic_home_gym", label: "Home Gym" },
-  { id: "fully_equipped_gym", label: "Full Gym / Machines" }
+  { id: "resistance_bands", label: "Resistance Bands" },
+  { id: "bodyweight", label: "Bodyweight / Calisthenics" }
 ];
 
 const CATEGORY_OPTIONS = [
@@ -61,7 +60,6 @@ export default function ExerciseLibraryPage() {
   const [selectedMuscle, setSelectedMuscle] = useState<MuscleGroup | "all">("all");
   const [selectedEquipment, setSelectedEquipment] = useState<EquipmentOption | "all">("all");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const [homeOnly, setHomeOnly] = useState(false);
   const [activeExercise, setActiveExercise] = useState<Exercise | null>(null);
   const [activeImageTab, setActiveImageTab] = useState<"start" | "peak" | "main">("start");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -77,9 +75,9 @@ export default function ExerciseLibraryPage() {
       primaryMuscle: selectedMuscle,
       equipment: selectedEquipment,
       category: selectedCategory,
-      isHomeOnly: homeOnly
+      isHomeOnly: false
     });
-  }, [search, selectedMuscle, selectedEquipment, selectedCategory, homeOnly, translateExercise]);
+  }, [search, selectedMuscle, selectedEquipment, selectedCategory, translateExercise]);
 
   const totalPages = Math.ceil(filteredExercises.length / pageSize);
   const paginatedExercises = useMemo(() => {
@@ -165,23 +163,8 @@ export default function ExerciseLibraryPage() {
             )}
           </div>
 
-          {/* Quick Filters: Location Toggle + Category Pills */}
+          {/* Quick Filters: Muscle Group Chips */}
           <div className="flex flex-wrap items-center gap-2">
-            {/* Home Only Toggle Pill */}
-            <button
-              type="button"
-              onClick={() => handleFilterChange(setHomeOnly, !homeOnly)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all border ${
-                homeOnly
-                  ? "bg-[#008361] text-white border-[#008361]"
-                  : "bg-[var(--card)] text-[var(--mu)] border-[var(--bd)] hover:text-[var(--tx)]"
-              }`}
-            >
-              <Home size={14} />
-              <span>{t("Home-Friendly Only")}</span>
-            </button>
-
-            {/* Muscle Group Chips */}
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
               {MUSCLE_OPTIONS.map((opt) => (
                 <button
@@ -240,7 +223,7 @@ export default function ExerciseLibraryPage() {
             {t("Showing") + " "} <strong className="text-[var(--tx)]">{paginatedExercises.length}</strong> {" " + t("of")}{" "}
             <strong className="text-[var(--tx)]">{filteredExercises.length}</strong> {" " + t("exercises") + " "}
           </span>
-          {(search || selectedMuscle !== "all" || selectedEquipment !== "all" || selectedCategory !== "all" || homeOnly) && (
+          {(search || selectedMuscle !== "all" || selectedEquipment !== "all" || selectedCategory !== "all") && (
             <button
               type="button"
               onClick={() => {
@@ -248,7 +231,6 @@ export default function ExerciseLibraryPage() {
                 setSelectedMuscle("all");
                 setSelectedEquipment("all");
                 setSelectedCategory("all");
-                setHomeOnly(false);
                 setPage(1);
               }}
               className="text-[var(--prx)] hover:underline font-medium"

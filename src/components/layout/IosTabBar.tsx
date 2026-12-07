@@ -136,6 +136,18 @@ export const IosTabBar: React.FC = () => {
 
           <div className="pt-3 mt-3 border-t border-sr-line space-y-1.5">
             <Link
+              href="/tools"
+              className={`flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all ${
+                pathname.startsWith("/tools")
+                  ? "bg-sr-raised text-sr-accent border border-sr-accent/30 font-semibold"
+                  : "text-sr-muted hover:text-sr-ink hover:bg-sr-raised/50"
+              }`}
+            >
+              <LineChart size={18} />
+              <span>{t("Tools & Calculators")}</span>
+            </Link>
+
+            <Link
               href="/app/referrals"
               className={`flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all ${
                 pathname.startsWith("/app/referrals")

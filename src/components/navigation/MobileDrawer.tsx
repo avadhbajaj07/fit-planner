@@ -140,6 +140,18 @@ export function MobileDrawer({ isOpen, onClose, onOpenProfile }: MobileDrawerPro
             </Link>
 
             <Link
+              href="/tools"
+              onClick={onClose}
+              className="flex items-center justify-between px-3 py-2.5 rounded-[12px] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <LineChart size={18} style={{ color: "var(--prx)" }} />
+                <span>{t("Tools & Calculators")}</span>
+              </div>
+              <ChevronRight size={15} style={{ color: "var(--mu)" }} />
+            </Link>
+
+            <Link
               href="/app/exercises"
               onClick={onClose}
               className="flex items-center justify-between px-3 py-2.5 rounded-[12px] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"

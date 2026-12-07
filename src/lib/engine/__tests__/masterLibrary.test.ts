@@ -97,43 +97,24 @@ describe("Master Exercise Library & RepDB Integration", () => {
   });
 });
 
-describe("Approved Workout Templates & Personalization Matching", () => {
-  it("has clinically vetted approved templates for home and gym splits", () => {
-    expect(APPROVED_WORKOUT_TEMPLATES.length).toBeGreaterThanOrEqual(6);
+describe("Approved Workout Templates & Commercial Gym Matching", () => {
+  it("has clinically vetted approved templates for commercial gym training", () => {
+    expect(APPROVED_WORKOUT_TEMPLATES.length).toBeGreaterThanOrEqual(5);
     expect(
       APPROVED_WORKOUT_TEMPLATES.every((t) => t.reviewStatus === "approved")
     ).toBe(true);
   });
 
-  it("matches home bodyweight profile to beginner calisthenics template", () => {
+  it("matches commercial gym beginner profile cleanly even with legacy inputs", () => {
     const template = matchApprovedTemplate({
-      goal: "improve_fitness",
+      goal: "maintain",
       fitnessLevel: "beginner",
-      location: "home",
-      equipment: ["bodyweight"],
       daysPerWeek: 3,
       restrictions: ["none"]
     });
 
-    expect(template.id).toBe("template_beginner_home_bodyweight");
-    expect(template.requiredEquipment).toContain("bodyweight");
-    // Verify no gym machinery in template exercises
-    const allEx = template.sessions.flatMap((s) => s.exercises);
-    expect(allEx.every((e) => e.equipmentNeeded === "bodyweight")).toBe(true);
-  });
-
-  it("matches home dumbbells profile to dumbbell full-body template", () => {
-    const template = matchApprovedTemplate({
-      goal: "build_muscle",
-      fitnessLevel: "intermediate",
-      location: "home",
-      equipment: ["dumbbells"],
-      daysPerWeek: 3,
-      restrictions: ["none"]
-    });
-
-    expect(template.id).toBe("template_beginner_home_dumbbells");
-    expect(template.requiredEquipment).toContain("dumbbells");
+    expect(template.id).toBe("template_beginner_gym_full_body");
+    expect(template.location).toBe("gym");
   });
 
   it("matches commercial gym profile to gym full-body or PPL template", () => {
@@ -150,30 +131,13 @@ describe("Approved Workout Templates & Personalization Matching", () => {
     expect(templatePpl.split).toBe("push_pull_legs");
   });
 
-  it("matches resistance bands profile to dedicated resistance band template", () => {
-    const template = matchApprovedTemplate({
-      goal: "improve_fitness",
-      fitnessLevel: "beginner",
-      location: "home",
-      equipment: ["resistance_bands"],
-      daysPerWeek: 3,
-      restrictions: ["none"]
-    });
-
-    expect(template.id).toBe("template_home_resistance_bands");
-    expect(template.requiredEquipment).toContain("resistance_bands");
-    const allEx = template.sessions.flatMap((s) => s.exercises);
-    expect(allEx.every((e) => e.equipmentNeeded === "resistance_bands")).toBe(true);
-  });
-
-  it("generates resistance band plan with WebP illustrations when user chooses only resistance bands", () => {
+  it("generates Team Garradas commercial gym plan with RepDB exercises across levels", () => {
     const answers: AssessmentAnswers = {
-      goal: "improve_fitness",
+      goal: "maintain",
       fitnessLevel: "beginner",
-      location: "home",
-      equipment: ["resistance_bands"],
+      location: "gym",
+      equipment: ["fully_equipped_gym"],
       daysPerWeek: 3,
-      durationMinutes: 40,
       restrictions: ["none"]
     };
 
@@ -183,9 +147,7 @@ describe("Approved Workout Templates & Personalization Matching", () => {
 
     for (const session of activeSessions) {
       expect(session.exercises.length).toBeGreaterThanOrEqual(4);
-      // Verify that every single exercise in the session uses resistance bands
       for (const ex of session.exercises) {
-        expect(ex.equipmentNeeded).toBe("resistance_bands");
         expect(ex.image).toBeDefined();
         expect(ex.image?.endsWith(".webp")).toBe(true);
         expect(ex.attribution).toBe("Exercise data by RepDB (repdb.co)");

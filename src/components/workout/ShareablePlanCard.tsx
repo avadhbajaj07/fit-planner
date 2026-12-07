@@ -21,7 +21,7 @@ export const ShareablePlanCard: React.FC<ShareablePlanCardProps> = ({ plan }) =>
   const [copied, setCopied] = useState(false);
 
   const handleShare = async () => {
-    const summaryText = `🔥 My FIT Planner Blueprint:\n• Split: ${plan.split.replace(/_/g, " ").toUpperCase()}\n• Schedule: ${plan.daysPerWeek} Days / Week\n• Session Length: ${plan.durationMinutes} min\n• Program: Double Progression Strength\n\nBuilt on FIT Planner — Your Goals. Your Body. Your Plan.`;
+    const summaryText = `🔥 My ShapeRadar · Team Garradas Blueprint:\n• Split: ${plan.split.replace(/_/g, " ").toUpperCase()}\n• Schedule: ${plan.daysPerWeek} Days / Week\n• Environment: Commercial Gym\n\nBuilt on ShapeRadar — Team Garradas Methodology.`;
 
     if (typeof navigator !== "undefined" && navigator.clipboard) {
       await navigator.clipboard.writeText(summaryText);
@@ -31,7 +31,15 @@ export const ShareablePlanCard: React.FC<ShareablePlanCardProps> = ({ plan }) =>
   };
 
   const splitFormatted =
-    plan.split === "full_body"
+    plan.split === "ab"
+      ? "AB Split (2 Days)"
+      : plan.split === "abc"
+      ? "ABC Split (3 Days)"
+      : plan.split === "abcd"
+      ? "ABCD Split (4 Days)"
+      : plan.split === "abcde"
+      ? "ABCDE Split (5 Days)"
+      : plan.split === "full_body"
       ? "Full Body Strength"
       : plan.split === "upper_lower"
       ? "Upper / Lower Split"

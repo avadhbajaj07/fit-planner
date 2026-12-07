@@ -286,7 +286,7 @@ export function StrengthProgressChart({
             <div className="flex items-center gap-2">
               <span className="w-3.5 h-[2.5px] rounded-full bg-[#ff5963]" />
               <span className="text-white font-medium">
-                {mode === "demo" ? "FIT Planner" : "Personal PB"}
+                {mode === "demo" ? "ShapeRadar" : "Personal PB"}
               </span>
             </div>
             {cleanComparison && (

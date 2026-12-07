@@ -31,43 +31,36 @@ export const ASSESSMENT_CATEGORIES: AssessmentCategoryGroup[] = [
       { key: "age", label: "Age", format: (v) => (v ? `${v} years` : "Not answered") },
       { key: "ageBracket", label: "Age Bracket", format: (v) => formatEnum(v) },
       { key: "heightCm", label: "Height", format: (v) => (v ? `${v} cm` : "Not answered") },
-      { key: "weightKg", label: "Starting Weight", format: (v) => (v ? `${v} kg` : "Not answered") },
-      { key: "bodyShape", label: "Selected Body Silhouette", format: (v) => formatEnum(v) }
+      { key: "weightKg", label: "Starting Weight", format: (v) => (v ? `${v} kg` : "Not answered") }
     ]
   },
   {
     id: "goals",
     title: "Fitness Goals",
-    description: "Primary training objective and target zones",
+    description: "Primary training objective and gym experience",
     fields: [
       { key: "goal", label: "Primary Goal", format: (v) => formatEnum(v) },
       { key: "targetWeightKg", label: "Target Weight", format: (v) => (v ? `${v} kg` : "Not answered") },
-      { key: "fitnessLevel", label: "Training Experience", format: (v) => formatEnum(v) },
-      { key: "muscleFocus", label: "Muscle Focus Areas", format: (v) => formatEnum(v) },
-      { key: "currentFrequency", label: "Prior Workout Frequency", format: (v) => formatEnum(v) }
+      { key: "fitnessLevel", label: "Training Experience", format: (v) => formatEnum(v) }
     ]
   },
   {
     id: "workout",
-    title: "Workout Preferences",
-    description: "Schedule, environment, and equipment constraints",
+    title: "Gym Program Preferences",
+    description: "Commercial gym schedule and Ruben Garradas split",
     fields: [
-      { key: "location", label: "Training Location", format: (v) => formatEnum(v) },
-      { key: "equipment", label: "Available Equipment", format: (v) => formatEnum(v) },
       { key: "daysPerWeek", label: "Training Days / Week", format: (v) => (v ? `${v} days / week` : "Not answered") },
-      { key: "durationMinutes", label: "Target Session Duration", format: (v) => (v ? `${v} min` : "Not answered") }
+      { key: "preferredProgramCode", label: "Preferred Split", format: (v) => (v ? String(v).replace(/_/g, " ") : "Auto-selected by Team Garradas rules") }
     ]
   },
   {
     id: "lifestyle",
-    title: "Lifestyle & Recovery",
-    description: "Daily movement, sleep, injuries, and obstacles",
+    title: "Activity & Physical Limitations",
+    description: "Mifflin-St Jeor daily activity multiplier and joint safety",
     fields: [
       { key: "dailyActivity", label: "Daily Activity Level", format: (v) => formatEnum(v) },
-      { key: "sleepHours", label: "Sleep Duration", format: (v) => formatEnum(v) },
       { key: "restrictions", label: "Physical Limitations / Injuries", format: (v) => formatEnum(v) },
-      { key: "restrictionNotes", label: "Injury Notes", format: (v) => (v ? String(v) : "None reported") },
-      { key: "fitnessChallenge", label: "Main Fitness Challenge", format: (v) => formatEnum(v) }
+      { key: "restrictionNotes", label: "Injury Notes", format: (v) => (v ? String(v) : "None reported") }
     ]
   },
   {

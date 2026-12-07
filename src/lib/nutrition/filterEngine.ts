@@ -80,6 +80,8 @@ export function filterEligibleMeals(
 export interface DailyMealTargets {
   calories: number;
   proteinG: number;
+  carbsG?: number;
+  fatG?: number;
 }
 
 const schedules: Record<NutritionProfile["mealsPerDay"], MealRecipe["category"][]> = {
@@ -110,8 +112,8 @@ function preferenceScore(meal: MealRecipe, profile: NutritionProfile, date: stri
 
 export function mealTargetDistance(calories: number, proteinG: number, targets: DailyMealTargets | null) {
   if (!targets) return 0;
-  const calorieDistance = Math.abs(calories - targets.calories) / targets.calories;
-  const proteinShortfall = Math.max(0, targets.proteinG - proteinG) / targets.proteinG;
+  const calorieDistance = Math.abs(calories - targets.calories) / Math.max(1, targets.calories);
+  const proteinShortfall = Math.max(0, targets.proteinG - proteinG) / Math.max(1, targets.proteinG);
   return calorieDistance + proteinShortfall;
 }
 

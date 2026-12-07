@@ -53,22 +53,26 @@ export const LivePlanCard: React.FC<LivePlanCardProps> = ({
     answers.restrictions.some((r) => r !== "none");
 
   const splitFormatted =
-    split === "full_body"
-      ? "Full Body Strength"
+    split === "ab"
+      ? "AB Split (2 Days)"
+      : split === "abc"
+      ? "ABC Split (3 Days)"
+      : split === "abcd"
+      ? "ABCD Split (4 Days)"
+      : split === "abcde"
+      ? "ABCDE Split (5 Days)"
+      : split === "full_body"
+      ? "Full Body (3 Days)"
       : split === "upper_lower"
       ? "Upper / Lower Split"
-      : "Push / Pull / Legs";
+      : "Push / Pull / Legs (PPL)";
 
   const goalName =
-    answers.goal === "build_muscle"
-      ? "Hypertrophy & Muscle Gain"
-      : answers.goal === "lose_weight"
-      ? "Fat Loss & Conditioning"
-      : answers.goal === "gain_weight"
-      ? "Weight & Strength Gain"
-      : answers.goal === "improve_fitness"
-      ? "Stamina & Athleticism"
-      : "Balanced Functional Fitness";
+    answers.goal === "lose_weight"
+      ? "Weight Loss (-300 kcal)"
+      : answers.goal === "maintain" || answers.goal === "improve_fitness"
+      ? "Weight Maintenance (TDEE)"
+      : "Muscle Gain (+300 kcal)";
 
   return (
     <div className="w-full">
@@ -291,11 +295,7 @@ export const LivePlanCard: React.FC<LivePlanCardProps> = ({
               </div>
               <div className="mt-2 flex items-center gap-1.5 text-xs text-sr-muted">
                 <Dumbbell size={13} className="text-sr-accent" />
-                <span className="capitalize">
-                  {answers.equipment && answers.equipment.length > 0
-                    ? answers.equipment.join(", ").replace(/_/g, " ")
-                    : t("Bodyweight Only")}
-                </span>
+                <span>{t("Commercial Gym · Team Garradas")}</span>
               </div>
             </div>
             <div className="w-28 flex justify-center">

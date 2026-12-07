@@ -8,19 +8,19 @@ import { adjustSession } from "../adjustments";
 import { AssessmentAnswers } from "../types";
 
 describe("Fit Planner Recommendation Engine", () => {
-  it("determines correct split based on training days and experience", () => {
-    expect(determineSplit(2, "beginner")).toBe("full_body");
+  it("determines correct Team Garradas split based on training days and experience", () => {
+    expect(determineSplit(2, "beginner")).toBe("ab");
     expect(determineSplit(3, "beginner")).toBe("full_body");
-    expect(determineSplit(4, "intermediate")).toBe("upper_lower");
-    expect(determineSplit(5, "advanced")).toBe("push_pull_legs");
-    expect(determineSplit(5, "complete_beginner")).toBe("upper_lower");
+    expect(determineSplit(3, "intermediate")).toBe("abc");
+    expect(determineSplit(4, "intermediate")).toBe("abcd");
+    expect(determineSplit(5, "advanced")).toBe("abcde");
+    expect(determineSplit(5, "complete_beginner")).toBe("ab");
   });
 
   it("calculates appropriate exercise count based on session duration", () => {
-    expect(calculateExerciseCount(20)).toBe(3);
-    expect(calculateExerciseCount(30)).toBe(4);
-    expect(calculateExerciseCount(45)).toBe(5);
-    expect(calculateExerciseCount(60)).toBe(6);
+    expect(calculateExerciseCount(20)).toBe(5);
+    expect(calculateExerciseCount(45)).toBe(6);
+    expect(calculateExerciseCount(60)).toBe(8);
   });
 
   it("is pure and deterministic: identical inputs yield identical plan structure", () => {
@@ -90,24 +90,21 @@ describe("Fit Planner Recommendation Engine", () => {
     const plan = generateWorkoutPlan(input);
     const trainingSession = plan.weeklySessions.find((s) => !s.isRestDay)!;
 
-    // 1. Short time (20 min)
+    // 1. Short time (30 min express gym)
     const shortSession = adjustSession(trainingSession, "short_time");
-    expect(shortSession.estimatedDuration).toBe(20);
-    expect(shortSession.exercises.length).toBeLessThanOrEqual(3);
+    expect(shortSession.estimatedDuration).toBe(30);
+    expect(shortSession.exercises.length).toBeLessThanOrEqual(4);
 
-    // 2. Low energy
+    // 2. Low energy (Controlled Recovery)
     const lowEnergySession = adjustSession(trainingSession, "low_energy");
-    expect(lowEnergySession.title).toContain("Deload");
+    expect(lowEnergySession.title).toContain("Recovery");
     expect(lowEnergySession.exercises[0].restSeconds).toBeGreaterThan(
       trainingSession.exercises[0].restSeconds
     );
 
-    // 3. Bodyweight only
-    const bwSession = adjustSession(trainingSession, "bodyweight_only");
-    expect(bwSession.title).toContain("Bodyweight");
-    const nonBw = bwSession.exercises.filter(
-      (e) => e.equipmentNeeded !== "bodyweight"
-    );
-    expect(nonBw.length).toBe(0);
+    // 3. Machine only
+    const machineSession = adjustSession(trainingSession, "machine_only");
+    expect(machineSession.title).toContain("Machine");
+    expect(machineSession.exercises.length).toBeGreaterThan(0);
   });
 });

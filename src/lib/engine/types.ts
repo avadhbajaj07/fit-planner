@@ -2,10 +2,12 @@ export type Gender = "male" | "female" | "prefer_not_to_say";
 
 export type Goal =
   | "lose_weight"
+  | "maintain"
   | "build_muscle"
+  /** @deprecated Legacy alias normalized to build_muscle */
   | "gain_weight"
-  | "improve_fitness"
-  | "maintain";
+  /** @deprecated Legacy alias normalized to maintain */
+  | "improve_fitness";
 
 export type FitnessLevel =
   | "complete_beginner"
@@ -13,14 +15,14 @@ export type FitnessLevel =
   | "intermediate"
   | "advanced";
 
-export type WorkoutLocation = "home" | "gym" | "both";
+export type WorkoutLocation = "gym" | "home" | "both";
 
 export type EquipmentOption =
+  | "fully_equipped_gym"
   | "bodyweight"
   | "dumbbells"
   | "resistance_bands"
-  | "basic_home_gym"
-  | "fully_equipped_gym";
+  | "basic_home_gym";
 
 export type MuscleGroup =
   | "chest"
@@ -40,6 +42,10 @@ export type RestrictionType =
 
 export type WorkoutSplit =
   | "full_body"
+  | "ab"
+  | "abc"
+  | "abcd"
+  | "abcde"
   | "upper_lower"
   | "push_pull_legs"
   | "body_part";
@@ -62,7 +68,8 @@ export type DailyActivity =
   | "mostly_sitting"
   | "lightly_active"
   | "moderately_active"
-  | "very_active";
+  | "very_active"
+  | "extremely_active";
 
 export type SleepRange =
   | "less_than_6"
@@ -145,6 +152,9 @@ export interface AssessmentAnswers {
   dislikedFoodsText?: string;
   mealsPerDay?: MealsPerDay;
 
+  // Optional Team Garradas program override (e.g. "ppl_reference" or "full_body")
+  preferredProgramCode?: "full_body" | "ab" | "abc" | "abcd" | "abcde" | "ppl_reference";
+
   // Safety & Consent
   healthConsentGiven?: boolean;
   healthConsentTimestamp?: string;
@@ -193,13 +203,20 @@ export interface Exercise {
 export interface PlannedExercise {
   exerciseId: string;
   exerciseName: string;
+  originalNamePt?: string;
   sets: number;
   reps: string;
+  loadPercent?: string;
+  technique?: string;
+  techniqueDowngradedFrom?: string;
+  mechanic?: "compound" | "isolation";
   restSeconds: number;
   primaryMuscle: MuscleGroup;
   equipmentNeeded: EquipmentOption;
   safetyNote?: string;
+  instructions?: string[];
   alternatives: string[];
+  mappingStatus?: "exact" | "close_variant" | "unresolved";
   image?: string;
   startImage?: string;
   peakImage?: string;
@@ -216,19 +233,36 @@ export interface PlannedSession {
   estimatedDuration: number;
   isRestDay: boolean;
   warmupMinutes: number;
+  warmupGuidance?: string[];
+  postWorkoutGuidance?: string;
   exercises: PlannedExercise[];
+}
+
+export interface TeamGarradasProtocolMeta {
+  preWorkoutCardio: string;
+  jointMobility: string;
+  warmupSets: string[];
+  progressionRule: string;
+  compoundRestLabel: string;
+  isolationRestLabel: string;
+  postWorkoutGuidance: string;
 }
 
 export interface GeneratedPlan {
   id: string;
   createdAt: string;
+  programId?: string;
+  programCode?: string;
   goal: Goal;
   fitnessLevel: FitnessLevel;
   split: WorkoutSplit;
   daysPerWeek: number;
   durationMinutes: number;
   isRestrictedMode: boolean;
+  requiresCoachReview?: boolean;
+  reviewReasons?: string[];
   safetyNotice?: string;
+  methodology?: TeamGarradasProtocolMeta;
   rationale: string[];
   weeklySessions: PlannedSession[];
 }

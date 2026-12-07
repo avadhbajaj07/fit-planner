@@ -17,7 +17,7 @@ import {
   ShieldAlert
 } from "lucide-react";
 import { PlannedExercise } from "@/lib/engine/types";
-import { getExerciseById } from "@/lib/engine/exercises";
+import { getExerciseById } from "@/lib/data/exerciseLibrary";
 
 interface FocusModeModalProps {
   exercises: PlannedExercise[];
@@ -184,18 +184,33 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
           <div className="space-y-5 animate-fade-in">
             {/* Exercise Name & Target */}
             <div>
-              {ex.image && (
-                <div className="w-28 h-28 mx-auto mb-3 rounded-2xl bg-[#D8F1FD] border border-sr-line overflow-hidden flex items-center justify-center shadow-lg">
-                  <img
-                    src={ex.image}
-                    alt={translateExercise(ex.exerciseName)}
-                    className="w-full h-full object-cover"
-                  />
+              {((ex.startImage || fullDetails?.startImage || ex.image) || (ex.peakImage || fullDetails?.peakImage)) && (
+                <div className="flex justify-center gap-2.5 mb-3">
+                  {(ex.startImage || fullDetails?.startImage || ex.image) && (
+                    <div className="w-24 h-24 rounded-2xl bg-[#D8F1FD] border border-sr-line overflow-hidden flex items-center justify-center shadow-lg">
+                      <img
+                        src={ex.startImage || fullDetails?.startImage || ex.image}
+                        alt={`${translateExercise(ex.exerciseName)} Start`}
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                  )}
+                  {(ex.peakImage || fullDetails?.peakImage) && (
+                    <div className="w-24 h-24 rounded-2xl bg-[#D8F1FD] border border-sr-line overflow-hidden flex items-center justify-center shadow-lg">
+                      <img
+                        src={ex.peakImage || fullDetails?.peakImage}
+                        alt={`${translateExercise(ex.exerciseName)} Peak`}
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                  )}
                 </div>
               )}
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sr-panel border border-sr-line text-xs font-mono text-sr-accent mb-3">
+              <div className="inline-flex flex-wrap items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-sr-panel border border-sr-line text-xs font-mono text-sr-accent mb-3">
                 <Dumbbell size={13} />
                 <span className="capitalize">{ex.primaryMuscle} {" " + t("Target")}</span>
+                {ex.loadPercent && <span>· {ex.loadPercent}</span>}
+                {ex.technique && <span>· {ex.technique}</span>}
               </div>
               <h2 className="text-2xl md:text-3xl font-extrabold text-sr-ink leading-tight">
                 {translateExercise(ex.exerciseName)}

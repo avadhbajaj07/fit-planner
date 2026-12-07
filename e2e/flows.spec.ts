@@ -18,7 +18,7 @@ test.describe("Shape Radar Core E2E Flows", () => {
       ["Workouts", "#workout-plan"],
       ["Progressive Overload", "#progressive-overload"],
       ["Nutrition", "#nutrition"],
-      ["Experiences of Pros", "#pros"],
+      ["Training Methodology", "#methodology"],
       ["FAQ", "#faq"],
     ]) {
       await expect(footerLinks.getByRole("link", { name, exact: true })).toHaveAttribute("href", destination);
@@ -28,7 +28,7 @@ test.describe("Shape Radar Core E2E Flows", () => {
     await footerLinks.getByRole("link", { name: "FAQ", exact: true }).click();
     await expect(page).toHaveURL(/#faq$/);
     await page.getByRole("button", { name: "How does Shape Radar work?" }).click();
-    await expect(page.getByText(/Shape Radar delivers evidence-based progressive overload algorithms/)).toBeVisible();
+    await expect(page.getByText(/Team Garradas commercial gym programs/)).toBeVisible();
 
     await loginLink.click();
     await expect(page).toHaveURL(/\/auth\/login\?next=/);
@@ -98,7 +98,7 @@ test.describe("Shape Radar Core E2E Flows", () => {
     // 5. Test Profile & Logout
     await page.goto("/app/profile");
     await expect(page.locator("text=Member Profile").first()).toBeVisible();
-    await expect(page.locator("text=My 22 Assessment Answers").first()).toBeVisible();
+    await expect(page.locator("text=My Assessment Profile").first()).toBeVisible();
     const logoutBtn = page.locator('button[aria-label="Log Out"]').first();
     await expect(logoutBtn).toBeVisible();
     await logoutBtn.click();
@@ -198,5 +198,15 @@ test.describe("Shape Radar Core E2E Flows", () => {
     // Should show error state and automatically route back to login with cancellation notice
     await page.waitForURL(/auth\/login\?error=/, { timeout: 8000 });
     await expect(page.locator("text=cancelled").or(page.locator("text=Sign-in was cancelled")).first()).toBeVisible();
+  });
+
+  test("8. Public Tools Calculators (Mifflin-St Jeor) Work Without Login", async ({ page }) => {
+    await page.goto("/tools");
+    await expect(page.getByRole("heading", { name: /BMR, TDEE, Calorie & Macro Calculators/i })).toBeVisible();
+    await expect(page.getByText(/Instant Metabolic Output/i)).toBeVisible();
+    await page.getByRole("button", { name: "Weight Loss", exact: true }).click();
+    await expect(page.getByText(/TDEE − 300 kcal/i).first()).toBeVisible();
+    await page.getByRole("button", { name: "Muscle Gain", exact: true }).click();
+    await expect(page.getByText(/TDEE \+ 300 kcal/i).first()).toBeVisible();
   });
 });

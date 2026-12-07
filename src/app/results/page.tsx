@@ -28,6 +28,8 @@ import {
 } from "lucide-react";
 import { loadAssessmentProgress } from "@/lib/assessment/storage";
 import { generateWorkoutPlan } from "@/lib/engine/recommendation";
+import { TEAM_GARRADAS_METHODOLOGY } from "@/lib/engine/rubenPrograms";
+import { calculateMifflinStJeorNutrition, normalizeMethodologyGoal } from "@/lib/nutrition/mifflinStJeor";
 import { GeneratedPlan, AssessmentAnswers } from "@/lib/engine/types";
 import { BodyDiagram } from "@/components/assessment/BodyDiagram";
 
@@ -68,32 +70,41 @@ export default function ResultsPage() {
   }
 
   const splitFormatted =
-    plan.split === "full_body"
-      ? "Full Body Strength"
+    plan.split === "ab"
+      ? "AB Split · Team Garradas (2 Days)"
+      : plan.split === "abc"
+      ? "ABC Split · Team Garradas (3 Days)"
+      : plan.split === "abcd"
+      ? "ABCD Split · Team Garradas (4 Days)"
+      : plan.split === "abcde"
+      ? "ABCDE Split · Team Garradas (5 Days)"
+      : plan.split === "full_body"
+      ? "Full Body · Team Garradas (3 Days)"
       : plan.split === "upper_lower"
       ? "Upper / Lower Split"
-      : "Push / Pull / Legs Split";
+      : "Push / Pull / Legs · Team Garradas";
 
+  const canonicalGoal = normalizeMethodologyGoal(answers.goal);
   const goalName =
-    answers.goal === "build_muscle"
-      ? "Muscle Hypertrophy & Strength"
-      : answers.goal === "lose_weight"
-      ? "Fat Loss & Metabolic Conditioning"
-      : answers.goal === "gain_weight"
-      ? "Muscle Mass & Caloric Surplus"
-      : answers.goal === "improve_fitness"
-      ? "Cardiorespiratory Stamina"
-      : "Sustainable Functional Health";
+    canonicalGoal === "lose_weight"
+      ? "Weight Loss (-300 kcal)"
+      : canonicalGoal === "maintain"
+      ? "Weight Maintenance (TDEE)"
+      : "Muscle Gain (+300 kcal)";
 
-  // Calorie & Macro calculations
-  const weight = answers.weightKg || 78;
-  const isLoss = answers.goal === "lose_weight";
-  const isGain = answers.goal === "gain_weight" || answers.goal === "build_muscle";
-  const baseCalories = Math.round(weight * 24 * 1.35);
-  const targetCalories = isLoss ? baseCalories - 450 : isGain ? baseCalories + 300 : baseCalories;
-  const targetProteinGrams = Math.round(weight * 2.0);
-  const targetFatsGrams = Math.round((targetCalories * 0.25) / 9);
-  const targetCarbsGrams = Math.round((targetCalories - targetProteinGrams * 4 - targetFatsGrams * 9) / 4);
+  // Mifflin-St Jeor Nutrition Engine
+  const nutrition = calculateMifflinStJeorNutrition({
+    gender: answers.gender,
+    age: answers.age || 28,
+    heightCm: answers.heightCm || 178,
+    weightKg: answers.weightKg || 78,
+    activityLevel: answers.dailyActivity,
+    goal: canonicalGoal
+  });
+  const targetCalories = nutrition.targetCalories;
+  const targetProteinGrams = nutrition.proteinG;
+  const targetCarbsGrams = nutrition.carbsG;
+  const targetFatsGrams = nutrition.fatG;
 
   return (
     <div className="min-h-[100dvh] bg-sr-canvas text-sr-ink flex flex-col justify-between selection:bg-sr-accent selection:text-[#000000]">
@@ -129,7 +140,7 @@ export default function ResultsPage() {
             <div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sr-accent/15 text-sr-accent border border-sr-accent/30 text-xs font-semibold mb-2">
                 <Sparkles size={13} />
-                <span>{t("22-Point Assessment Complete")}</span>
+                <span>{t("Team Garradas Gym Assessment Complete")}</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-sr-ink tracking-tight">
                 {t(splitFormatted)}
@@ -196,12 +207,48 @@ export default function ResultsPage() {
               </span>
             </div>
             <div className="p-3 rounded-2xl bg-sr-raised border border-sr-line">
-              <span className="text-[10px] text-sr-muted uppercase font-mono block">{t("Body Shape")}</span>
-              <span className="text-base font-bold font-mono text-sr-ink capitalize">
-                {answers.bodyShape ? answers.bodyShape.replace(/_/g, " ") : t("Average")}
+              <span className="text-[10px] text-sr-muted uppercase font-mono block">{t("Activity Factor")}</span>
+              <span className="text-base font-bold font-mono text-sr-ink">
+                ×{nutrition.activityFactor}
               </span>
             </div>
           </div>
+
+          <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+            <div className="p-3 rounded-2xl bg-sr-raised border border-sr-line">
+              <span className="text-[10px] text-sr-muted uppercase font-mono block">{t("Mifflin-St Jeor BMR")}</span>
+              <span className="font-mono font-bold text-sr-ink">{nutrition.bmr} {t("kcal/day")}</span>
+            </div>
+            <div className="p-3 rounded-2xl bg-sr-raised border border-sr-line">
+              <span className="text-[10px] text-sr-muted uppercase font-mono block">{t("Maintenance TDEE")}</span>
+              <span className="font-mono font-bold text-sr-ink">{nutrition.tdee} {t("kcal/day")}</span>
+            </div>
+            <div className="p-3 rounded-2xl bg-sr-raised border border-sr-line col-span-2 sm:col-span-1">
+              <span className="text-[10px] text-sr-muted uppercase font-mono block">{t("Environment")}</span>
+              <span className="font-bold text-sr-accent">{t("Commercial Gym Only")}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Team Garradas Methodology Card */}
+        <div className="rounded-3xl p-5 bg-sr-panel border border-sr-line space-y-2.5">
+          <h3 className="text-sm font-bold text-sr-ink flex items-center gap-2">
+            <Dumbbell size={16} className="text-sr-accent" />
+            <span>{t("Team Garradas Training Protocol")}</span>
+          </h3>
+          <ul className="text-xs text-sr-muted space-y-1.5 list-disc pl-4">
+            <li>{t(TEAM_GARRADAS_METHODOLOGY.preWorkoutCardio)}</li>
+            <li>{t(TEAM_GARRADAS_METHODOLOGY.jointMobility)}</li>
+            <li>{t("Warm-up ramp: 40–50% × 12–15, 60–70% × 8–10, 80% × 4–6 reps")}</li>
+            <li>{t(TEAM_GARRADAS_METHODOLOGY.compoundRestLabel)} · {t(TEAM_GARRADAS_METHODOLOGY.isolationRestLabel)}</li>
+            <li>{t(TEAM_GARRADAS_METHODOLOGY.postWorkoutGuidance)}</li>
+          </ul>
+          {plan.requiresCoachReview && (
+            <div className="p-3 rounded-2xl bg-amber-950/30 border border-amber-500/40 text-xs text-amber-200">
+              <strong className="text-amber-300 block mb-0.5">{t("Coach Review Flagged")}</strong>
+              <span>{(plan.reviewReasons || []).join(" · ")}</span>
+            </div>
+          )}
         </div>
 
         {/* Nutrition Guidance Card */}
@@ -308,7 +355,7 @@ export default function ResultsPage() {
             </h3>
           </div>
           <p className="text-xs text-sr-muted mb-3 leading-relaxed">
-            {t("Every parameter is calculated deterministically from your 22 assessment answers:")}
+            {t("Every parameter is calculated deterministically from your 12 gym assessment answers and Mifflin-St Jeor equations:")}
           </p>
 
           <div className="space-y-2">

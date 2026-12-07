@@ -31,6 +31,7 @@ import {
 } from "@/lib/nutrition/types";
 import { MEAL_DATABASE } from "@/lib/nutrition/database";
 import { filterEligibleMeals, generateDailyMealPlan, mealTargetDistance, type DailyMealTargets } from "@/lib/nutrition/filterEngine";
+import { calculateMifflinStJeorNutrition, type MifflinStJeorResult } from "@/lib/nutrition/mifflinStJeor";
 import { loadSavedAssessmentProgress } from "@/lib/assessment/storage";
 import { AssessmentAnswers } from "@/lib/engine/types";
 import { useAuth } from "@/lib/auth/authContext";
@@ -50,15 +51,37 @@ function withMeals(plan: PlannedDailyNutrition, meals: MealRecipe[]): PlannedDai
   };
 }
 
-function assessmentTargets(assessment: AssessmentAnswers | null): DailyMealTargets | null {
+function assessmentMifflinResult(
+  assessment: AssessmentAnswers | null,
+  manualOffsetKcal = 0
+): MifflinStJeorResult | null {
   const kg = assessment?.weightKg;
-  if (!kg || !Number.isFinite(kg) || kg <= 0 || !assessment?.goal || (assessment.age !== undefined && assessment.age < 18)) return null;
-  const base = Math.round(kg * 24 * 1.35);
-  const adjustment = assessment.goal === "lose_weight" ? -450 :
-    assessment.goal === "gain_weight" || assessment.goal === "build_muscle" ? 300 : 0;
-  const calories = base + adjustment;
-  const proteinG = Math.round(kg * 2);
-  return calories > 0 && proteinG > 0 ? { calories, proteinG } : null;
+  if (!kg || !Number.isFinite(kg) || kg <= 0 || !assessment?.goal || (assessment.age !== undefined && assessment.age < 18)) {
+    return null;
+  }
+  return calculateMifflinStJeorNutrition({
+    gender: assessment.gender,
+    age: assessment.age || 28,
+    heightCm: assessment.heightCm || 175,
+    weightKg: kg,
+    activityLevel: assessment.dailyActivity,
+    goal: assessment.goal,
+    manualCalorieOffsetKcal: manualOffsetKcal
+  });
+}
+
+function assessmentTargets(
+  assessment: AssessmentAnswers | null,
+  manualOffsetKcal = 0
+): DailyMealTargets | null {
+  const res = assessmentMifflinResult(assessment, manualOffsetKcal);
+  if (!res) return null;
+  return {
+    calories: res.targetCalories,
+    proteinG: res.proteinG,
+    carbsG: res.carbsG,
+    fatG: res.fatG
+  };
 }
 
 function loadDailyPlan(profile: NutritionProfile, storageKey: string, targets: DailyMealTargets | null): PlannedDailyNutrition {
@@ -95,6 +118,8 @@ export default function NutritionPage() {
   });
 
   const [assessment, setAssessment] = useState<AssessmentAnswers | null>(null);
+  const [manualOffsetKcal, setManualOffsetKcal] = useState(0);
+  const [snapshotStatus, setSnapshotStatus] = useState<string>("");
   const [saveError, setSaveError] = useState("");
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [isConfiguring, setIsConfiguring] = useState(false);
@@ -123,7 +148,29 @@ export default function NutritionPage() {
       try {
         const savedAssessment = loadSavedAssessmentProgress();
         const assessmentAnswers = savedAssessment ?? {};
-        if (active) setAssessment(savedAssessment);
+        let storedOffset = 0;
+        try {
+          const rawOffset = localStorage.getItem(`${storageKey}_calorie_offset`);
+          if (rawOffset && Number.isFinite(Number(rawOffset))) {
+            storedOffset = Number(rawOffset);
+          }
+        } catch {}
+        if (supabase && user && !user.isDemoAccount) {
+          const { data: latestPlanRow } = await supabase
+            .from("calorie_plan_history")
+            .select("adjustment_delta_kcal")
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          if (latestPlanRow && typeof latestPlanRow.adjustment_delta_kcal === "number") {
+            // Note: stored total offset can also be maintained in localStorage or computed cleanly
+          }
+        }
+        if (active) {
+          setAssessment(savedAssessment);
+          setManualOffsetKcal(storedOffset);
+        }
 
         // 1. Check Supabase member_nutrition_preferences first
         if (supabase && user && !user.isDemoAccount) {
@@ -292,7 +339,51 @@ export default function NutritionPage() {
   };
 
   const eligibleMeals = filterEligibleMeals(MEAL_DATABASE, profile);
-  const targets = assessmentTargets(assessment);
+  const mifflinNutrition = assessmentMifflinResult(assessment, manualOffsetKcal);
+  const targets = assessmentTargets(assessment, manualOffsetKcal);
+
+  const handleSaveCalorieSnapshot = async () => {
+    if (!mifflinNutrition || !dailyPlan) return;
+    const entry = {
+      id: `${dailyPlan.date}-${Date.now()}`,
+      recordedAt: new Date().toISOString(),
+      bmr: mifflinNutrition.bmr,
+      tdee: mifflinNutrition.tdee,
+      activityFactor: mifflinNutrition.activityFactor,
+      targetCalories: mifflinNutrition.targetCalories,
+      proteinG: mifflinNutrition.proteinG,
+      fatG: mifflinNutrition.fatG,
+      carbsG: mifflinNutrition.carbsG,
+      goal: mifflinNutrition.goal,
+      adjustmentDeltaKcal: manualOffsetKcal,
+      mealIds: dailyPlan.meals.map((m) => m.id)
+    };
+    try {
+      const historyKey = `${storageKey}_calorie_plan_history`;
+      const prev = JSON.parse(localStorage.getItem(historyKey) || "[]");
+      localStorage.setItem(historyKey, JSON.stringify([entry, ...(Array.isArray(prev) ? prev : [])].slice(0, 30)));
+      if (supabase && user && !user.isDemoAccount) {
+        await supabase.from("calorie_plan_history").insert({
+          user_id: user.id,
+          bmr: mifflinNutrition.bmr,
+          tdee: mifflinNutrition.tdee,
+          activity_factor: mifflinNutrition.activityFactor,
+          target_calories: mifflinNutrition.targetCalories,
+          protein_g: mifflinNutrition.proteinG,
+          fat_g: mifflinNutrition.fatG,
+          carbs_g: mifflinNutrition.carbsG,
+          goal: mifflinNutrition.goal,
+          adjustment_delta_kcal: manualOffsetKcal,
+          adjustment_reason: "Nutrition plan snapshot",
+          meal_plan_json: dailyPlan.meals.map((m) => ({ id: m.id, name: m.name, calories: m.calories }))
+        });
+      }
+      setSnapshotStatus(t("Calorie & meal plan snapshot saved to history."));
+      setTimeout(() => setSnapshotStatus(""), 3000);
+    } catch {
+      setSnapshotStatus(t("Saved locally to your browser history."));
+    }
+  };
 
   function alternativesFor(meal: MealRecipe) {
     const otherCalories = (dailyPlan?.totalCalories ?? 0) - meal.calories;
@@ -379,6 +470,58 @@ export default function NutritionPage() {
           <p className="mt-2 text-xs text-sr-muted">{t("Planned at one serving per meal:") + " "} {dailyPlan.totalCalories} {" " + t("kcal and") + " "} {dailyPlan.totalProteinG} {" " + t("g protein. Suggested totals may differ from your targets.")}</p>
         )}
       </details>
+
+      {/* MIFFLIN-ST JEOR TARGETS CARD */}
+      {mifflinNutrition && (
+        <div className="ios-glass-card rounded-3xl p-5 border border-sr-accent/30 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-sr-accent">
+                {t("Mifflin-St Jeor Daily Targets")}
+              </span>
+              <h3 className="text-sm font-bold text-sr-ink">
+                BMR {mifflinNutrition.bmr} · ×{mifflinNutrition.activityFactor} · TDEE {mifflinNutrition.tdee} kcal
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={handleSaveCalorieSnapshot}
+              className="px-3 py-1.5 rounded-xl bg-sr-panel border border-sr-accent/40 text-[11px] font-bold text-sr-accent hover:bg-sr-brand hover:text-white transition-colors"
+            >
+              {t("Save Plan Snapshot")}
+            </button>
+          </div>
+          {snapshotStatus && (
+            <p className="text-xs text-sr-accent font-medium">{snapshotStatus}</p>
+          )}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+            <div className="p-2.5 rounded-xl bg-sr-panel border border-sr-line">
+              <div className="text-[10px] text-sr-muted uppercase font-mono">{t("Target")}</div>
+              <div className="text-base font-bold font-mono text-sr-accent">{mifflinNutrition.targetCalories} kcal</div>
+              <div className="text-[10px] text-sr-muted">
+                {mifflinNutrition.goalCalorieDelta === 0
+                  ? t("Maintenance")
+                  : `${mifflinNutrition.goalCalorieDelta > 0 ? "+" : ""}${mifflinNutrition.goalCalorieDelta} kcal`}
+              </div>
+            </div>
+            <div className="p-2.5 rounded-xl bg-sr-panel border border-sr-line">
+              <div className="text-[10px] text-sr-muted uppercase font-mono">{t("Protein (2g/kg)")}</div>
+              <div className="text-base font-bold font-mono text-sr-ink">{mifflinNutrition.proteinG}g</div>
+            </div>
+            <div className="p-2.5 rounded-xl bg-sr-panel border border-sr-line">
+              <div className="text-[10px] text-sr-muted uppercase font-mono">{t("Fat (0.8g/kg)")}</div>
+              <div className="text-base font-bold font-mono text-sr-ink">{mifflinNutrition.fatG}g</div>
+            </div>
+            <div className="p-2.5 rounded-xl bg-sr-panel border border-sr-line">
+              <div className="text-[10px] text-sr-muted uppercase font-mono">{t("Carbs")}</div>
+              <div className="text-base font-bold font-mono text-sr-ink">{mifflinNutrition.carbsG}g</div>
+            </div>
+          </div>
+          <p className="text-[11px] text-sr-muted">
+            {t("Post-workout recovery: stretch target muscles after training and consume protein + carbohydrate from today's meal plan.")}
+          </p>
+        </div>
+      )}
 
       {/* MACRO BREAKDOWN SUMMARY TILE */}
       {dailyPlan && (

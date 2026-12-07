@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     siteName: "Shape Radar",
     title: "Shape Radar — Personalized Workout & Nutrition OS",
     description:
-      "Science-backed progressive overload training, injury-aware substitutions, and personalized meal plans built for home or gym.",
+      "Team Garradas structured gym training, injury-aware substitutions, and personalized Mifflin-St Jeor meal plans.",
     url: APP_BASE_URL,
     images: [{ url: "/images/brand/icon-180.png", width: 180, height: 180, alt: "Shape Radar" }]
   },

@@ -44,7 +44,7 @@ const footerSectionLinks = [
   { href: "#workout-plan", label: "Workouts" },
   { href: "#progressive-overload", label: "Progressive Overload" },
   { href: "#nutrition", label: "Nutrition" },
-  { href: "#pros", label: "Experiences of Pros" },
+  { href: "#methodology", label: "Training Methodology" },
   { href: "#faq", label: "FAQ" },
 ];
 
@@ -95,85 +95,77 @@ export default function LandingPage() {
       tag: "SMART TRACKING",
       shortTitle: "Smart Tracking",
       title: "Log Every Lift & Set With Zero Friction",
-      description: "Live Focus Mode timers, automated rest alerts, and instant plate math so you never have to guess your weights.",
-      stat: "+18% Average strength increase in 12 weeks",
+      description: "Live Focus Mode timers, rest interval alerts, and inline weight tracking for every gym set.",
+      stat: "90–120s compounds · 45–60s isolations",
       image: "/images/home/showcase-workout.png",
-      imageAlt: "Concept preview showing equipment choices and an incline dumbbell press"
+      imageAlt: "Workout logging preview showing sets, reps, and Focus Mode rest timers"
     },
     {
       id: 2,
-      tag: "DYNAMIC SPLITS",
+      tag: "TEAM GARRADAS SPLITS",
       shortTitle: "Split Architecture",
-      title: "Hyper-Personalized Muscle Split Architecture",
-      description: "Target priority muscle groups like chest, shoulders, or lats with science-calibrated volume and fatigue management.",
-      stat: "300+ Exercises calibrated for gym or home",
+      title: "Structured Commercial Gym Split Architecture",
+      description: "Programmed from AB, Full Body, ABC, ABCD, and ABCDE templates matched to your experience and schedule.",
+      stat: "700+ RepDB exercises integrated cleanly",
       image: "/images/home/showcase-training.png",
-      imageAlt: "Concept preview showing a weekly training dashboard and a strength session"
+      imageAlt: "Concept preview showing a weekly training dashboard and a gym strength session"
     },
     {
       id: 3,
-      tag: "RECOVERY SCIENCE",
-      shortTitle: "Muscle Recovery",
-      title: "Train Hard Without CNS Fatigue or Burnout",
-      description: "Dynamic muscle fatigue tracking monitors recovery status across Chest, Lats, Quads, and Core before re-training.",
-      stat: "48h–72h Calibrated muscle rebuilding windows",
+      tag: "RECOVERY & SAFETY",
+      shortTitle: "Joint Safety",
+      title: "Warm-Up Protocol & Contraindication Protection",
+      description: "Every workout includes 5–10 min cardio, band mobility, progressive ramp sets, and safe alternatives for sensitive joints.",
+      stat: "40–50% · 60–70% · 80% progressive warm-up",
       image: "/images/home/showcase-recovery.png",
-      imageAlt: "Concept preview showing an athlete with example muscle recovery indicators"
+      imageAlt: "Concept preview showing anatomical movement guides and warm-up protocol"
     },
     {
       id: 4,
-      tag: "NUTRITION MATRIX",
+      tag: "MIFFLIN-ST JEOR NUTRITION",
       shortTitle: "Macro Nutrition",
-      title: "Hit Your Exact Calorie & Protein Targets Daily",
-      description: "Synchronized nutrition plans with automatic macro protein distribution and allergen-safe whole-food recipes.",
-      stat: "2.0g/kg Precision protein recommendations",
+      title: "Mifflin-St Jeor Calorie & Macro Targets Daily",
+      description: "Automatic BMR and TDEE calibration with 2.0 g/kg protein, 0.8 g/kg fat, and allergen-filtered meal options.",
+      stat: "±300 kcal structured goal adjustments",
       image: "/images/home/showcase-nutrition.png",
-      imageAlt: "Concept preview showing a nutrition log and meal capture screen"
+      imageAlt: "Concept preview showing a nutrition log and macro meal plan screen"
     },
     {
       id: 5,
       tag: "PERSONAL RECORDS",
       shortTitle: "PR Milestones",
-      title: "Celebrate Strength PRs With Mathematical Proof",
-      description: "Automatic 1RM calculations, volume load progression, and visual badges celebrate every lift milestone you conquer.",
-      stat: "100% Deterministic sports-science algorithms",
+      title: "Track Weight Progress & Adherence Over Time",
+      description: "Chronological lift history, weigh-ins, body measurements, progress photos, and structured diet adherence.",
+      stat: "Real recorded user data only",
       image: "/images/home/showcase-records.png",
-      imageAlt: "Concept preview showing example strength records, charts, and workout totals"
+      imageAlt: "Concept preview showing strength records, charts, and workout totals"
     }
   ];
 
   const objectives = [
     {
-      id: "hypertrophy",
-      badge: "Hypertrophy",
-      title: "Muscle Gain & Volume",
-      desc: "Optimized for maximum muscle cross-sectional growth with 8–12 rep hypertrophy brackets.",
-      metric: "8–12 Reps · High Volume",
-      image: "/images/home/imgi_195_workoutgen-onboarding-objective-card-for-muscle-gain_dabfd862.png"
-    },
-    {
-      id: "strength",
-      badge: "Raw Strength",
-      title: "Peak Strength & Power",
-      desc: "Heavy compound lift progression designed to boost e1RM on squat, bench press, and deadlift.",
-      metric: "3–6 Reps · Heavy Load",
-      image: "/images/home/imgi_204_workoutgen-onboarding-objective-card-for-strength_c27c3c7d.png"
-    },
-    {
-      id: "fat_loss",
-      badge: "Recomposition",
-      title: "Fat Loss & Conditioning",
-      desc: "High density training paired with moderate calorie deficits to burn fat while safeguarding lean muscle.",
-      metric: "10–15 Reps · High Density",
+      id: "lose_weight",
+      badge: "TDEE − 300 kcal",
+      title: "Weight Loss",
+      desc: "Controlled 300 kcal deficit paired with structured gym strength work to preserve lean muscle tissue.",
+      metric: "2.0 g/kg P · 0.8 g/kg F",
       image: "/images/home/imgi_201_workoutgen-onboarding-objective-card-for-weight-loss_2a3ed471.png"
     },
     {
-      id: "longevity",
-      badge: "Stamina",
-      title: "Athletic Longevity",
-      desc: "Full-body functional balance, joint mobility, cardiovascular capacity, and steady weekly progression.",
-      metric: "12–15 Reps · Endurance",
+      id: "maintain",
+      badge: "Exact TDEE",
+      title: "Weight Maintenance",
+      desc: "Balanced maintenance intake alongside progressive commercial gym training for long-term performance and recovery.",
+      metric: "TDEE Balance · Steady Strength",
       image: "/images/home/imgi_198_workoutgen-onboarding-objective-card-for-general-fitness_589e88c2.png"
+    },
+    {
+      id: "build_muscle",
+      badge: "TDEE + 300 kcal",
+      title: "Muscle Gain",
+      desc: "Structured 300 kcal lean surplus aligned with Team Garradas AB, Full Body, ABC, ABCD, or ABCDE gym splits.",
+      metric: "Progressive Load · Hypertrophy",
+      image: "/images/home/imgi_195_workoutgen-onboarding-objective-card-for-muscle-gain_dabfd862.png"
     }
   ];
 
@@ -197,27 +189,27 @@ export default function LandingPage() {
   const faqs = [
     {
       q: "How does Shape Radar work?",
-      a: "Shape Radar delivers evidence-based progressive overload algorithms wrapped in a clean, high-performance interface. It features a complete 22-question assessment, pure deterministic workout generation, hard allergen nutrition filtering, and native Focus Mode rest timers."
+      a: "Shape Radar pairs Ruben Garradas's Team Garradas commercial gym programs (AB, Full Body, ABC, ABCD, ABCDE) with deterministic Mifflin-St Jeor nutrition calculations, hard allergen filtering, and Focus Mode rest timers."
     },
     {
-      q: "How is my workout plan generated?",
-      a: "Shape Radar uses a deterministic, rule-based recommendation engine. It analyzes your training goal, available equipment, schedule, and joint restrictions, then selects exercises and volume calibrated specifically to your constraints."
+      q: "How is my workout plan selected?",
+      a: "Based on your experience level, gender, weekly gym frequency (2–5 days), and any physical limitations, Shape Radar assigns the matching Team Garradas training split with Start-to-Peak RepDB exercise visuals."
     },
     {
       q: "What happens if I have an injury or joint issue?",
-      a: "During the assessment, any reported knee, lower back, or shoulder restriction immediately triggers Restricted Mode. The engine filters out high-impact or axial-loading exercises and substitutes joint-friendly alternatives."
+      a: "Any reported lower back, knee, or shoulder limitation triggers safe machine or supported exercise substitutions and flags complex cases for coach review."
     },
     {
-      q: "Do I need a commercial gym membership?",
-      a: "No. Shape Radar supports home setups (bodyweight only, resistance bands, dumbbells) as well as commercial gym equipment. Your exercises are filtered strictly to the gear you have."
+      q: "Is Shape Radar designed for home workouts or commercial gyms?",
+      a: "Shape Radar is built exclusively around structured commercial gym training (free weights, cables, machines, and guided warm-ups) for reliable progression."
     },
     {
       q: "Is nutrition guidance medically certified?",
-      a: "No. Shape Radar provides general lifestyle and athletic nutrition guidance. We do not provide clinical medical nutrition therapy. We advise consulting a licensed physician before starting any diet or exercise program."
+      a: "No. Shape Radar provides general athletic nutrition targets using the Mifflin-St Jeor equation and is not clinical dietetic therapy. Consult a licensed professional if you have medical conditions."
     },
     {
-      q: "How does billing and subscription work?",
-      a: "Shape Radar offers 1-month, 3-month, and 6-month memberships. Billing uses industry-standard PCI-compliant providers with a 30-day money-back guarantee."
+      q: "How do free fitness calculators and billing work?",
+      a: "Our BMR, TDEE, Calorie, Weight Loss, Muscle Gain, and Macro calculators on /tools are completely free with no account required. Full training & progress plans use our 1-, 3-, and 6-month memberships."
     }
   ];
 
@@ -230,7 +222,13 @@ export default function LandingPage() {
             <span className="text-lg md:text-xl">{t("Shape Radar")}</span>
           </Link>
 
-          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <Link
+              href="/tools"
+              className="hidden sm:inline-flex items-center px-3 py-1.5 rounded-full border border-sr-line bg-sr-panel text-xs font-semibold text-sr-ink hover:border-sr-accent transition-colors"
+            >
+              {t("Tools & Calculators")}
+            </Link>
             <LanguageDropdown />
             {!isLoading && (user ? (
               <button
@@ -269,7 +267,7 @@ export default function LandingPage() {
             {t("Train with a plan") + " "} <span className="text-sr-radar">{t("built for you.")}</span>
           </h1>
           <p className="max-w-xl text-pretty text-sm leading-relaxed text-sr-muted sm:mx-auto sm:text-lg">
-            {t("Build your workouts around your goals and equipment, track your lifts, and find meals that fit your nutrition targets.")}
+            {t("Follow Ruben Garradas gym programs matched to your experience, log every set, and hit daily Mifflin-St Jeor calorie and macro targets.")}
           </p>
           <div className="flex flex-col items-stretch gap-3 pt-1 sm:flex-row sm:justify-center">
             <Link
@@ -320,7 +318,7 @@ export default function LandingPage() {
             </div>
             <h3 className="text-lg font-bold text-sr-ink">{t("Plan every workout")}</h3>
             <p className="text-xs text-sr-muted leading-relaxed">
-              {t("Automated double-progression with split recommendations calibrated specifically to your schedule and available equipment.")}
+              {t("Deterministic Team Garradas gym splits (AB, Full Body, ABC, ABCD, ABCDE) calibrated to your weekly schedule and experience level.")}
             </p>
           </div>
 
@@ -740,14 +738,14 @@ export default function LandingPage() {
               {t("Choose Your Trajectory")}
             </span>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-sr-ink tracking-tight">
-              {t("FOUR EVIDENCE-BASED TARGETS")}
+              {t("THREE EVIDENCE-BASED GOAL TRACKS")}
             </h2>
             <p className="text-xs sm:text-sm text-sr-muted">
-              {t("Every body responds differently. Select your goal during onboarding to generate the ideal rep bracket and nutrition target.")}
+              {t("Select Weight Loss, Maintenance, or Muscle Gain during intake to set your Mifflin-St Jeor calorie delta and gym progression.")}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {objectives.map((obj) => (
               <div
                 key={obj.id}
@@ -799,130 +797,67 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 8. ATHLETE EXPERIENCES */}
-      <section id="pros" className="scroll-mt-20 py-16 md:py-24 px-4 md:px-8 border-t border-white/5" style={{ backgroundColor: "var(--color-sr-canvas)" }}>
+      {/* 8. TEAM GARRADAS METHODOLOGY */}
+      <section id="methodology" className="scroll-mt-20 py-16 md:py-24 px-4 md:px-8 border-t border-white/5" style={{ backgroundColor: "var(--color-sr-canvas)" }}>
         <div className="max-w-6xl mx-auto space-y-10 text-center">
           <div className="space-y-3">
             <span
               className="chip-purple text-xs"
               style={{ backgroundColor: "#48121a", color: "#ff858a" }}
             >
-              {t("Community Proof")}
+              {t("Approved Coaching System")}
             </span>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-sr-ink tracking-tight">
-              {t("EXPERIENCES OF PROS")}
+              {t("TEAM GARRADAS TRAINING & NUTRITION")}
             </h2>
-            <p className="text-xs sm:text-sm text-sr-muted">
-              {t("Real lifters and athletes training with structured progressive overload.")}
+            <p className="text-xs sm:text-sm text-sr-muted max-w-2xl mx-auto">
+              {t("Structured gym sessions paired with validated Mifflin-St Jeor metabolic calculations — zero guesswork, zero random workouts.")}
             </p>
-          </div>
-
-          {/* Featured Athlete Transformation Banner */}
-          <div
-            className="rounded-[28px] border overflow-hidden grid grid-cols-1 md:grid-cols-12 shadow-2xl items-center text-left"
-            style={{ backgroundColor: "var(--color-sr-panel)", borderColor: "var(--color-sr-line)" }}
-          >
-            <div className="md:col-span-5 relative h-64 md:h-full min-h-[260px]">
-              <Image
-                src="/images/home/imgi_2_hilary-hero-desktop-v6.jpg"
-                alt={t("Featured Athlete Hilary Transformation")}
-                fill
-                sizes="(max-width: 767px) 92vw, 42vw"
-                className="object-cover object-[center_24%]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-transparent to-sr-panel/90 md:to-sr-panel" />
-            </div>
-            <div className="md:col-span-7 p-6 sm:p-8 space-y-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase text-white" style={{ backgroundColor: "#008361" }}>
-                  {t("Verified 12-Week Transformation")}
-                </span>
-                <span className="text-xs text-sr-muted font-mono">{t("5 Sessions / Week · Hybrid Gym")}</span>
-              </div>
-              <h3 className="text-xl sm:text-2xl font-extrabold text-sr-ink">
-                {t("\"Added 35kg to my working squat and dropped 6% body fat with zero plateaus.\"")}
-              </h3>
-              <p className="text-xs text-sr-muted leading-relaxed">
-                {t("Hilary followed Shape Radar's 12-week powerbuilding block. By respecting the auto-calculated deload weeks and sticking to her personalized protein target, she achieved her lifetime PRs injury-free.")}
-              </p>
-              <div className="grid grid-cols-3 gap-3 pt-2 border-t border-white/10 font-mono text-center">
-                <div className="p-2 rounded-xl bg-black/30 border border-white/5">
-                  <div className="text-[10px] text-sr-muted">{t("SQUAT PR")}</div>
-                  <div className="text-sm font-bold text-sr-ink">{t("+35 kg")}</div>
-                </div>
-                <div className="p-2 rounded-xl bg-black/30 border border-white/5">
-                  <div className="text-[10px] text-sr-muted">{t("BODY FAT")}</div>
-                  <div className="text-sm font-bold text-[#00A862]">-6.2%</div>
-                </div>
-                <div className="p-2 rounded-xl bg-black/30 border border-white/5">
-                  <div className="text-[10px] text-sr-muted">{t("ADHERENCE")}</div>
-                  <div className="text-sm font-bold text-sr-accent">94.8%</div>
-                </div>
-              </div>
-            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
             <div
-              className="p-6 rounded-[24px] border space-y-4"
+              className="p-6 rounded-[24px] border space-y-3"
               style={{ backgroundColor: "var(--color-sr-panel)", borderColor: "var(--color-sr-line)" }}
             >
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-sr-brand flex items-center justify-center font-bold text-white text-sm">
-                  {t("AR")}
-                </div>
-                <div>
-                  <div className="font-bold text-sm text-sr-ink">{t("Alex Rivera")}</div>
-                  <div className="text-xs text-sr-muted">{t("Intermediate Lifter · 4 days/wk")}</div>
-                </div>
-              </div>
+              <div className="text-xs font-mono uppercase text-sr-accent font-bold">{t("01 · Pre-Workout Preparation")}</div>
+              <h3 className="text-base font-bold text-sr-ink">{t("Cardio, Mobility & Progressive Warm-Up")}</h3>
               <p className="text-xs text-sr-muted leading-relaxed">
-                {t("\"The automated double progression took all guessing out of my bench and squat. I added 15kg to my working sets over 12 weeks without plateauing.\"")}
+                {t("Every training day starts with 5–10 min light cardio, band or bodyweight joint mobility, and ramp sets (40–50% × 12–15, 60–70% × 8–10, 80% × 4–6) before heavy working sets.")}
               </p>
             </div>
 
             <div
-              className="p-6 rounded-[24px] border space-y-4"
+              className="p-6 rounded-[24px] border space-y-3"
               style={{ backgroundColor: "var(--color-sr-panel)", borderColor: "var(--color-sr-line)" }}
             >
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-sr-brand flex items-center justify-center font-bold text-white text-sm">
-                  {t("SK")}
-                </div>
-                <div>
-                  <div className="font-bold text-sm text-sr-ink">{t("Sarah Kline")}</div>
-                  <div className="text-xs text-sr-muted">{t("Cross-training · Home Dumbbells")}</div>
-                </div>
-              </div>
+              <div className="text-xs font-mono uppercase text-sr-accent font-bold">{t("02 · Structured Gym Splits")}</div>
+              <h3 className="text-base font-bold text-sr-ink">{t("AB · Full Body · ABC · ABCD · ABCDE")}</h3>
               <p className="text-xs text-sr-muted leading-relaxed">
-                {t("\"I train exclusively at home with adjustable dumbbells. The exercise substitutes for my lower back issues were an absolute game changer.\"")}
+                {t("Exercise sequence, sets, reps, intensity techniques, and rest times (90–120s compound, 45–60s isolation) follow Ruben Garradas's approved sheets with Start-to-Peak anatomical cues.")}
               </p>
             </div>
 
             <div
-              className="p-6 rounded-[24px] border space-y-4"
+              className="p-6 rounded-[24px] border space-y-3"
               style={{ backgroundColor: "var(--color-sr-panel)", borderColor: "var(--color-sr-line)" }}
             >
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-sr-brand flex items-center justify-center font-bold text-white text-sm">
-                  {t("MD")}
-                </div>
-                <div>
-                  <div className="font-bold text-sm text-sr-ink">{t("Marcus Davies")}</div>
-                  <div className="text-xs text-sr-muted">{t("Hypertrophy Focus · 5 days/wk")}</div>
-                </div>
-              </div>
+              <div className="text-xs font-mono uppercase text-sr-accent font-bold">{t("03 · Mifflin-St Jeor & Adjustments")}</div>
+              <h3 className="text-base font-bold text-sr-ink">{t("2.0 g/kg Protein · 0.8 g/kg Fat · ±300 kcal")}</h3>
               <p className="text-xs text-sr-muted leading-relaxed">
-                {t("\"Clean interface, no bloated social feeds, just pure workout logging, rest timers, and macro targets that actually work.\"")}
+                {t("Calories use BMR × activity factor (1.2–1.9) with structured ±300 kcal goal adjustments and 14-day progress/adherence reviews rather than abrupt automatic drops.")}
               </p>
             </div>
           </div>
 
-          {/* Testimonial & Case Study Disclaimer */}
-          <div className="text-center pt-3">
-            <p className="text-[11px] text-sr-muted/60 italic max-w-xl mx-auto">
-              {t("* Individual results vary based on starting fitness, nutrition compliance, and progressive overload adherence. Sample athlete profiles illustrate typical 12-week powerbuilding and recomposition trajectories.")}
-            </p>
+          <div className="pt-2">
+            <Link
+              href="/tools"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-sr-accent/40 bg-sr-panel text-xs font-bold text-sr-accent hover:bg-sr-brand hover:text-white transition-colors"
+            >
+              <span>{t("Try Free BMR, TDEE & Macro Calculators")}</span>
+              <ArrowRight size={14} />
+            </Link>
           </div>
         </div>
       </section>
@@ -980,7 +915,7 @@ export default function LandingPage() {
             {t("YOUR TRANSFORMATION STARTS TODAY")}
           </h2>
           <p className="text-sm text-sr-muted leading-relaxed">
-            {t("Answer the 22-question assessment to generate your personalized 12-week blueprint in under two minutes.")}
+            {t("Complete the 12-question Team Garradas intake to receive your structured gym program and Mifflin-St Jeor nutrition plan.")}
           </p>
           <div>
             <Link
@@ -1015,6 +950,7 @@ export default function LandingPage() {
           <div className="flex flex-col gap-2 pt-3 text-xs md:flex-row md:items-center md:justify-between">
             <p>{t("© 2026 Shape Radar. All rights reserved.")}</p>
             <nav aria-label={t("Site information")} className="flex flex-wrap gap-x-5 md:justify-end [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a:hover]:text-sr-ink">
+              <Link href="/tools">{t("Tools & Calculators")}</Link>
               <Link href="/terms">{t("Terms of Service")}</Link>
               <Link href="/privacy">{t("Privacy Policy")}</Link>
               <Link href="/disclaimer">{t("Medical Disclaimer")}</Link>

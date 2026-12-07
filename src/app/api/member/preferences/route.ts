@@ -58,29 +58,45 @@ export async function POST(req: NextRequest) {
       review_status: impact.requiresProfessionalReview ? "pending_review" : "approved"
     });
 
+    // Normalize answers to Team Garradas gym-only methodology
+    const normalizedGoal =
+      nextAnswers.goal === "lose_weight"
+        ? "lose_weight"
+        : nextAnswers.goal === "maintain" || nextAnswers.goal === "improve_fitness"
+        ? "maintain"
+        : "build_muscle";
+
+    const cleanNextAnswers = {
+      ...nextAnswers,
+      goal: normalizedGoal,
+      location: "gym" as const,
+      equipment: ["fully_equipped_gym"] as any,
+      muscleFocus: [],
+      daysPerWeek: Math.min(5, Math.max(2, Number(nextAnswers.daysPerWeek) || 3))
+    };
+
     // 4. Upsert current assessment
     await admin.from("member_assessments").upsert(
       {
         user_id: user.id,
-        version: `2.${nextVerNum}`,
+        version: `3.${nextVerNum}`,
         is_completed: true,
-        gender: nextAnswers.gender || "male",
-        age: nextAnswers.age || 28,
-        age_bracket: nextAnswers.ageBracket || "18_29",
-        goal: nextAnswers.goal || "improve_fitness",
-        fitness_level: nextAnswers.fitnessLevel || "beginner",
-        height_cm: nextAnswers.heightCm,
-        weight_kg: nextAnswers.weightKg,
-        target_weight_kg: nextAnswers.targetWeightKg,
-        body_shape: nextAnswers.bodyShape,
-        location: nextAnswers.location || "home",
-        equipment: nextAnswers.equipment || ["bodyweight"],
-        days_per_week: nextAnswers.daysPerWeek || 3,
-        duration_minutes: nextAnswers.durationMinutes || 40,
-        restrictions: nextAnswers.restrictions || ["none"],
-        diet_type: nextAnswers.dietType || "flexible",
-        muscle_focus: nextAnswers.muscleFocus || [],
-        raw_answers_json: nextAnswers,
+        gender: cleanNextAnswers.gender || "male",
+        age: cleanNextAnswers.age || 28,
+        age_bracket: cleanNextAnswers.ageBracket || "18_29",
+        goal: cleanNextAnswers.goal,
+        fitness_level: cleanNextAnswers.fitnessLevel || "beginner",
+        height_cm: cleanNextAnswers.heightCm,
+        weight_kg: cleanNextAnswers.weightKg,
+        target_weight_kg: cleanNextAnswers.targetWeightKg,
+        location: "gym",
+        equipment: ["fully_equipped_gym"],
+        days_per_week: cleanNextAnswers.daysPerWeek,
+        duration_minutes: cleanNextAnswers.durationMinutes || 60,
+        restrictions: cleanNextAnswers.restrictions || ["none"],
+        diet_type: cleanNextAnswers.dietType || "flexible",
+        muscle_focus: [],
+        raw_answers_json: cleanNextAnswers,
         updated_at: new Date().toISOString()
       },
       { onConflict: "user_id" }
