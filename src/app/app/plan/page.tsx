@@ -683,7 +683,7 @@ export default function PlanPage() {
                         </div>
                         <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
                           <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-sr-raised text-sr-accent border border-sr-line/40 capitalize">
-                            {item.primaryMuscle}
+                            {t(item.primaryMuscle.charAt(0).toUpperCase() + item.primaryMuscle.slice(1))}
                           </span>
                           {item.loadPercent && (
                             <span className="px-2 py-0.5 rounded-md text-[10px] font-mono text-sr-accent bg-sr-accent/10 border border-sr-accent/30">

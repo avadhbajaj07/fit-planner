@@ -319,7 +319,7 @@ function WorkoutSessionContent() {
                       </h3>
                       <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px]">
                         <span className="px-2 py-0.5 rounded-md bg-sr-panel border border-sr-line text-sr-accent font-medium capitalize">
-                          {item.primaryMuscle}
+                          {t(item.primaryMuscle.charAt(0).toUpperCase() + item.primaryMuscle.slice(1))}
                         </span>
                         <span className="px-2 py-0.5 rounded-md bg-sr-panel border border-sr-line text-sr-ink font-mono font-bold">
                           {item.sets} × {item.reps}

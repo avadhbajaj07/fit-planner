@@ -625,7 +625,11 @@ export default function MembershipPage() {
         />
 
         <div className="sticky bottom-0 z-20 -mx-4 grid gap-2 border-t border-sr-line bg-sr-canvas/95 px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur sm:mx-0 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-x-4 sm:rounded-2xl sm:border sm:p-4">
-          <div aria-live="polite" className="flex flex-wrap items-baseline gap-x-2">
+          <div
+            key={`${selectedPlan.id}-${effectivePrice}-${billingMode}-${selectedCurrency}-${currentLanguage.code}`}
+            aria-live="polite"
+            className="flex flex-wrap items-baseline gap-x-2"
+          >
             <strong>{t(formatPrice(effectivePrice, selectedCurrency, currentLanguage.code))}</strong>
             {appliedCoupon && (
               <span className="text-xs line-through text-sr-muted">

@@ -208,7 +208,7 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
               )}
               <div className="inline-flex flex-wrap items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-sr-panel border border-sr-line text-xs font-mono text-sr-accent mb-3">
                 <Dumbbell size={13} />
-                <span className="capitalize">{ex.primaryMuscle} {" " + t("Target")}</span>
+                <span className="capitalize">{t(ex.primaryMuscle.charAt(0).toUpperCase() + ex.primaryMuscle.slice(1))} {" " + t("Target")}</span>
                 {ex.loadPercent && <span>· {ex.loadPercent}</span>}
                 {ex.technique && <span>· {ex.technique}</span>}
               </div>

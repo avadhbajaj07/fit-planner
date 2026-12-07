@@ -589,7 +589,7 @@ export default function AssessmentPage() {
                   })}
                 </div>
 
-                <div className="p-4 rounded-2xl bg-sr-panel border border-sr-line flex items-center justify-between">
+                <div className="p-4 rounded-2xl bg-sr-panel border border-sr-line flex items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="text-xs text-sr-muted font-medium block">{t("Exact Age")}</span>
@@ -599,25 +599,57 @@ export default function AssessmentPage() {
                           : `${currentBracket.minAge}–${currentBracket.maxAge} ${t("years")}`}
                       </span>
                     </div>
-                    <span className="text-2xl font-mono font-bold text-sr-ink mt-1 block">
-                      {currentAge} <span className="text-sm font-normal text-sr-muted">{t("years")}</span>
-                    </span>
+                    <div className="flex items-baseline gap-1.5 mt-1">
+                      <input
+                        type="number"
+                        min={18}
+                        max={85}
+                        aria-label={t("Exact Age")}
+                        value={currentAge}
+                        onChange={(e) => {
+                          const raw = Number(e.target.value);
+                          if (!Number.isFinite(raw)) return;
+                          const clamped = Math.max(18, Math.min(85, Math.round(raw)));
+                          const matched =
+                            AGE_BRACKETS.find((b) => clamped >= b.minAge && clamped <= b.maxAge) ||
+                            AGE_BRACKETS[AGE_BRACKETS.length - 1];
+                          setIsUnderage(false);
+                          updateAnswers({ age: clamped, ageBracket: matched.bracket });
+                        }}
+                        className="w-16 bg-transparent text-2xl font-mono font-bold text-sr-ink focus:outline-none border-b border-sr-line focus:border-sr-accent"
+                      />
+                      <span className="text-sm font-normal text-sr-muted">{t("years")}</span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
-                      disabled={currentAge <= currentBracket.minAge}
-                      onClick={() => updateAnswers({ age: Math.max(currentBracket.minAge, currentAge - 1) })}
-                      className="w-11 h-11 rounded-xl bg-sr-raised border border-sr-line disabled:opacity-30 flex items-center justify-center text-sr-ink"
+                      disabled={currentAge <= 18}
+                      onClick={() => {
+                        const nextAge = Math.max(18, currentAge - 1);
+                        const matched =
+                          AGE_BRACKETS.find((b) => nextAge >= b.minAge && nextAge <= b.maxAge) ||
+                          AGE_BRACKETS[0];
+                        setIsUnderage(false);
+                        updateAnswers({ age: nextAge, ageBracket: matched.bracket });
+                      }}
+                      className="w-11 h-11 rounded-xl bg-sr-raised border border-sr-line disabled:opacity-30 flex items-center justify-center text-sr-ink active:scale-95"
                       aria-label={t("Decrease age")}
                     >
                       <Minus size={18} />
                     </button>
                     <button
                       type="button"
-                      disabled={currentAge >= currentBracket.maxAge}
-                      onClick={() => updateAnswers({ age: Math.min(currentBracket.maxAge, currentAge + 1) })}
-                      className="w-11 h-11 rounded-xl bg-sr-raised border border-sr-line disabled:opacity-30 flex items-center justify-center text-sr-ink"
+                      disabled={currentAge >= 85}
+                      onClick={() => {
+                        const nextAge = Math.min(85, currentAge + 1);
+                        const matched =
+                          AGE_BRACKETS.find((b) => nextAge >= b.minAge && nextAge <= b.maxAge) ||
+                          AGE_BRACKETS[AGE_BRACKETS.length - 1];
+                        setIsUnderage(false);
+                        updateAnswers({ age: nextAge, ageBracket: matched.bracket });
+                      }}
+                      className="w-11 h-11 rounded-xl bg-sr-raised border border-sr-line disabled:opacity-30 flex items-center justify-center text-sr-ink active:scale-95"
                       aria-label={t("Increase age")}
                     >
                       <Plus size={18} />
