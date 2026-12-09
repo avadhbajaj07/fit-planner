@@ -89,6 +89,7 @@ const schedules: Record<NutritionProfile["mealsPerDay"], MealRecipe["category"][
   3: ["breakfast", "lunch", "dinner"],
   4: ["breakfast", "lunch", "snack", "dinner"],
   5: ["breakfast", "snack", "lunch", "snack", "dinner"],
+  6: ["breakfast", "snack", "lunch", "snack", "dinner", "snack"],
 };
 
 export function localMealDate(now = new Date()) {

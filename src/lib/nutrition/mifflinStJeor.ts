@@ -67,7 +67,9 @@ export interface MifflinStJeorInput {
   weightKg: number;
   activityLevel?: DailyActivity | ActivityFactorValue;
   goal?: Goal | "lose_weight" | "maintain" | "build_muscle";
-  /** Optional ±300 kcal progressive coaching offset stacked onto target */
+  /** Optional target weight used when BMI >= 30 to avoid oversized protein calculation */
+  targetWeightKg?: number;
+  /** Optional ±150–300 kcal progressive coaching offset stacked onto target */
   manualCalorieOffsetKcal?: number;
 }
 
@@ -75,6 +77,9 @@ export interface MifflinStJeorResult {
   bmr: number;
   activityFactor: ActivityFactorValue;
   tdee: number;
+  bmi: number;
+  macroReferenceWeightKg: number;
+  isObesityMacroAdjusted: boolean;
   goal: "lose_weight" | "maintain" | "build_muscle";
   goalCalorieDelta: -300 | 0 | 300;
   targetCalories: number;
@@ -121,8 +126,22 @@ export function calculateMifflinStJeorNutrition(input: MifflinStJeorInput): Miff
 
   const targetCalories = Math.max(900, tdee + goalCalorieDelta + extraOffset);
 
-  const proteinG = Math.round(weightKg * 2.0);
-  const fatG = Math.round(weightKg * 0.8);
+  const heightM = heightCm / 100;
+  const bmi = Number((weightKg / (heightM * heightM)).toFixed(1));
+  const isObesityMacroAdjusted = bmi >= 30;
+  const idealUpperWeightKg = 24.9 * heightM * heightM;
+  const adjustedObesityRefKg =
+    input.targetWeightKg && input.targetWeightKg >= 40 && input.targetWeightKg < weightKg
+      ? Math.max(idealUpperWeightKg, input.targetWeightKg)
+      : idealUpperWeightKg + 0.25 * (weightKg - idealUpperWeightKg);
+
+  const macroReferenceWeightKg = isObesityMacroAdjusted
+    ? Number(adjustedObesityRefKg.toFixed(1))
+    : weightKg;
+
+  const proteinG = Math.round(macroReferenceWeightKg * 2.0);
+  const fatFloorG = Math.max(40, Math.round(macroReferenceWeightKg * 0.6));
+  const fatG = Math.max(fatFloorG, Math.round(macroReferenceWeightKg * 0.8));
   const proteinKcal = proteinG * 4;
   const fatKcal = fatG * 9;
   const remainingCarbKcal = targetCalories - proteinKcal - fatKcal;
@@ -137,6 +156,9 @@ export function calculateMifflinStJeorNutrition(input: MifflinStJeorInput): Miff
   if (remainingCarbKcal < 0) {
     safetyFlags.push("carbs_compressed_below_zero");
   }
+  if (isObesityMacroAdjusted) {
+    safetyFlags.push("obesity_adjusted_macro_reference");
+  }
   if (input.gender === "prefer_not_to_say") {
     safetyFlags.push("midpoint_bmr_gender_offset_used");
   }
@@ -145,6 +167,9 @@ export function calculateMifflinStJeorNutrition(input: MifflinStJeorInput): Miff
     bmr,
     activityFactor,
     tdee,
+    bmi,
+    macroReferenceWeightKg,
+    isObesityMacroAdjusted,
     goal,
     goalCalorieDelta,
     targetCalories,
@@ -175,6 +200,8 @@ export interface DietAdjustmentEvaluationInput {
   currentCarbsG: number;
   lastAdjustmentDate?: string | null;
   gender?: Gender;
+  /** True when user reports marked strength drop, poor recovery, or excessive fatigue */
+  fatigueOrStrengthDrop?: boolean;
 }
 
 export interface DietAdjustmentRecommendation {
@@ -306,7 +333,7 @@ export function evaluateDietAdjustment(
       };
     }
 
-    if (weeklyRateKg < -0.9) {
+    if (weeklyRateKg < -0.9 || input.fatigueOrStrengthDrop) {
       return {
         status: "adjust_recommended",
         recommendedDeltaKcal: 300,
@@ -315,10 +342,12 @@ export function evaluateDietAdjustment(
         proposedCarbsG: input.currentCarbsG + 75,
         autoApplyAllowed: false,
         reasons: [
-          `Rate of loss (${weeklyRateKg.toFixed(2)} kg/wk) is faster than optimal for lean mass retention.`
+          input.fatigueOrStrengthDrop
+            ? "Marked strength drop or poor recovery reported during calorie deficit."
+            : `Rate of loss (${weeklyRateKg.toFixed(2)} kg/wk) is faster than optimal for lean mass retention.`
         ],
         summary:
-          "Recommended adjustment: +300 kcal (+75 g carbs/day) to slow fat loss pace and protect muscle tissue."
+          "Recommended adjustment: +150 to +300 kcal (+75 g carbs/day) to protect strength, recovery, and lean muscle tissue."
       };
     }
 

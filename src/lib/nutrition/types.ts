@@ -65,6 +65,8 @@ export interface LibraryRecipe extends MealRecipe {
   };
 }
 
+export type TrainingTimeWindow = "morning" | "afternoon" | "evening";
+
 export interface NutritionProfile {
   dietType: DietType;
   allergens: AllergenType[];
@@ -74,7 +76,9 @@ export interface NutritionProfile {
   preferredIngredients?: string[];
   excludedIngredients?: string[];
   cuisinePreferences?: string[];
-  mealsPerDay: 2 | 3 | 4 | 5;
+  mealsPerDay: 2 | 3 | 4 | 5 | 6;
+  trainingTime?: TrainingTimeWindow;
+  trainingDaySplit?: boolean;
   reviewerStatus: "general_guidance" | "pending_review" | "approved";
   reviewerName?: string;
 }

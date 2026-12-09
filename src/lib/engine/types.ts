@@ -106,7 +106,8 @@ export type FoodIntolerance =
   | "other"
   | "not_sure";
 
-export type MealsPerDay = "2" | "3" | "4" | "5_plus" | "not_sure";
+export type MealsPerDay = "2" | "3" | "4" | "5" | "6" | "5_plus" | "not_sure";
+export type TrainingTimeWindow = "morning" | "afternoon" | "evening";
 
 export interface AssessmentAnswers {
   // Section 1: Personal Details & Goals
@@ -151,6 +152,7 @@ export interface AssessmentAnswers {
   hasDislikedFoods?: boolean;
   dislikedFoodsText?: string;
   mealsPerDay?: MealsPerDay;
+  trainingTime?: TrainingTimeWindow;
 
   // Optional Team Garradas program override (e.g. "ppl_reference" or "full_body")
   preferredProgramCode?: "full_body" | "ab" | "abc" | "abcd" | "abcde" | "ppl_reference";

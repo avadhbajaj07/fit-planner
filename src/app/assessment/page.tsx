@@ -1438,7 +1438,8 @@ export default function AssessmentPage() {
                 {[
                   { id: "3" as MealsPerDay, label: "3 Meals / Day" },
                   { id: "4" as MealsPerDay, label: "4 Meals / Day" },
-                  { id: "5_plus" as MealsPerDay, label: "5+ Meals / Day" },
+                  { id: "5" as MealsPerDay, label: "5 Meals / Day" },
+                  { id: "6" as MealsPerDay, label: "6 Meals / Day" },
                   { id: "2" as MealsPerDay, label: "2 Meals / Day" }
                 ].map((item) => (
                   <button

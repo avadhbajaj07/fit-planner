@@ -222,6 +222,7 @@ export default function ProgressPage() {
         age: answers.age || 28,
         heightCm: answers.heightCm || 175,
         weightKg: measurements.at(-1)?.weight || answers.weightKg,
+        targetWeightKg: answers.targetWeightKg,
         activityLevel: answers.dailyActivity,
         goal: answers.goal,
         manualCalorieOffsetKcal: manualOffsetKcal

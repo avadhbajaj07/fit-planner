@@ -27,16 +27,20 @@ import {
   NutritionProfile,
   MealRecipe,
   LibraryRecipe,
-  PlannedDailyNutrition
+  PlannedDailyNutrition,
+  TrainingTimeWindow
 } from "@/lib/nutrition/types";
 import { MEAL_DATABASE } from "@/lib/nutrition/database";
 import { filterEligibleMeals, generateDailyMealPlan, mealTargetDistance, type DailyMealTargets } from "@/lib/nutrition/filterEngine";
 import { calculateMifflinStJeorNutrition, type MifflinStJeorResult } from "@/lib/nutrition/mifflinStJeor";
+import type { SupplementProfileInput } from "@/lib/nutrition/supplements";
 import { loadSavedAssessmentProgress } from "@/lib/assessment/storage";
 import { AssessmentAnswers } from "@/lib/engine/types";
 import { useAuth } from "@/lib/auth/authContext";
 import { supabase } from "@/lib/supabase/client";
 import { FoodLibraryBrowser } from "@/components/nutrition/FoodLibraryBrowser";
+import { StructuredMealPlanCard } from "@/components/nutrition/StructuredMealPlanCard";
+import { SupplementsAdvisorCard } from "@/components/nutrition/SupplementsAdvisorCard";
 
 const NUTRITION_STORAGE_KEY = "fit_planner_nutrition_profile";
 
@@ -64,6 +68,7 @@ function assessmentMifflinResult(
     age: assessment.age || 28,
     heightCm: assessment.heightCm || 175,
     weightKg: kg,
+    targetWeightKg: assessment.targetWeightKg,
     activityLevel: assessment.dailyActivity,
     goal: assessment.goal,
     manualCalorieOffsetKcal: manualOffsetKcal
@@ -114,11 +119,14 @@ export default function NutritionPage() {
     excludedIngredients: [],
     cuisinePreferences: [],
     mealsPerDay: 3,
+    trainingTime: "evening",
     reviewerStatus: "general_guidance"
   });
 
   const [assessment, setAssessment] = useState<AssessmentAnswers | null>(null);
   const [manualOffsetKcal, setManualOffsetKcal] = useState(0);
+  const [foodSwaps, setFoodSwaps] = useState<Record<string, string>>({});
+  const [supplementProfile, setSupplementProfile] = useState<SupplementProfileInput | null>(null);
   const [snapshotStatus, setSnapshotStatus] = useState<string>("");
   const [saveError, setSaveError] = useState("");
   const [isSavingProfile, setIsSavingProfile] = useState(false);
@@ -172,6 +180,15 @@ export default function NutritionPage() {
           setManualOffsetKcal(storedOffset);
         }
 
+          try {
+            const rawSwaps = localStorage.getItem(`${storageKey}_food_swaps`);
+            if (rawSwaps) setFoodSwaps(JSON.parse(rawSwaps));
+          } catch {}
+          try {
+            const rawSupp = localStorage.getItem(`${storageKey}_supplement_profile`);
+            if (rawSupp) setSupplementProfile(JSON.parse(rawSupp));
+          } catch {}
+
         // 1. Check Supabase member_nutrition_preferences first
         if (supabase && user && !user.isDemoAccount) {
           const { data: row } = await supabase
@@ -190,9 +207,16 @@ export default function NutritionPage() {
               preferredIngredients: row.preferred_ingredients || [],
               excludedIngredients: row.excluded_ingredients || [],
               cuisinePreferences: row.cuisine_preferences || [],
-              mealsPerDay: (row.meals_per_day as 2 | 3 | 4 | 5) || 3,
+              mealsPerDay: (row.meals_per_day as 2 | 3 | 4 | 5 | 6) || 3,
+              trainingTime: (row.training_time as TrainingTimeWindow) || assessmentAnswers.trainingTime || "evening",
               reviewerStatus: "general_guidance"
             };
+            if (row.food_swaps_json && typeof row.food_swaps_json === "object") {
+              setFoodSwaps(row.food_swaps_json as Record<string, string>);
+            }
+            if (row.supplement_profile_json && typeof row.supplement_profile_json === "object") {
+              setSupplementProfile(row.supplement_profile_json as SupplementProfileInput);
+            }
             setProfile(synced);
             setDailyPlan(loadDailyPlan(synced, storageKey, assessmentTargets(assessmentAnswers)));
             return;
@@ -202,7 +226,7 @@ export default function NutritionPage() {
         const stored = localStorage.getItem(storageKey);
         if (stored && active) {
           const parsed: NutritionProfile = JSON.parse(stored);
-          setProfile(parsed);
+          setProfile({ ...parsed, trainingTime: parsed.trainingTime || assessmentAnswers.trainingTime || "evening" });
           setDailyPlan(loadDailyPlan(parsed, storageKey, assessmentTargets(assessmentAnswers)));
         } else if (active) {
           const mappedDiet: DietType = (assessmentAnswers.dietType as DietType) || "flexible";
@@ -214,8 +238,8 @@ export default function NutritionPage() {
             ? assessmentAnswers.dislikedFoodsText.split(",").map((s) => s.trim()).filter(Boolean)
             : [];
           const rawMeals = assessmentAnswers.mealsPerDay === "5_plus" ? 5 : Number(assessmentAnswers.mealsPerDay);
-          const mappedMealsCount: 2 | 3 | 4 | 5 =
-            rawMeals === 2 || rawMeals === 3 || rawMeals === 4 || rawMeals === 5 ? rawMeals : 3;
+          const mappedMealsCount: 2 | 3 | 4 | 5 | 6 =
+            rawMeals === 2 || rawMeals === 3 || rawMeals === 4 || rawMeals === 5 || rawMeals === 6 ? rawMeals : 3;
 
           const syncedProfile: NutritionProfile = {
             dietType: mappedDiet,
@@ -226,6 +250,7 @@ export default function NutritionPage() {
             excludedIngredients: [],
             cuisinePreferences: [],
             mealsPerDay: mappedMealsCount,
+            trainingTime: assessmentAnswers.trainingTime || "evening",
             reviewerStatus: "general_guidance"
           };
           setProfile(syncedProfile);
@@ -258,6 +283,9 @@ export default function NutritionPage() {
             excluded_ingredients: updated.excludedIngredients || [],
             cuisine_preferences: updated.cuisinePreferences || [],
             meals_per_day: updated.mealsPerDay,
+            training_time: updated.trainingTime || "evening",
+            food_swaps_json: foodSwaps,
+            supplement_profile_json: supplementProfile,
             updated_at: new Date().toISOString()
           },
           { onConflict: "user_id" }
@@ -523,6 +551,44 @@ export default function NutritionPage() {
         </div>
       )}
 
+      {/* MACRO-SCALED STRUCTURED MEALS & EQUIVALENT FOOD SWAPS */}
+      <StructuredMealPlanCard
+        profile={profile}
+        nutritionTargets={mifflinNutrition}
+        swaps={foodSwaps}
+        onChangeSwaps={(nextSwaps) => {
+          setFoodSwaps(nextSwaps);
+          try {
+            localStorage.setItem(`${storageKey}_food_swaps`, JSON.stringify(nextSwaps));
+          } catch {}
+          if (supabase && user && !user.isDemoAccount) {
+            void supabase
+              .from("member_nutrition_preferences")
+              .upsert(
+                {
+                  user_id: user.id,
+                  diet_type: profile.dietType,
+                  allergens: profile.allergens,
+                  disliked_foods: profile.dislikedFoods,
+                  meals_per_day: profile.mealsPerDay,
+                  training_time: profile.trainingTime || "evening",
+                  food_swaps_json: nextSwaps,
+                  updated_at: new Date().toISOString()
+                },
+                { onConflict: "user_id" }
+              );
+          }
+        }}
+        onUpdateSchedule={(patch) => {
+          const nextProfile: NutritionProfile = {
+            ...profile,
+            ...(patch.mealsPerDay ? { mealsPerDay: patch.mealsPerDay } : {}),
+            ...(patch.trainingTime ? { trainingTime: patch.trainingTime } : {})
+          };
+          void saveProfile(nextProfile);
+        }}
+      />
+
       {/* MACRO BREAKDOWN SUMMARY TILE */}
       {dailyPlan && (
         <div className="ios-glass-card rounded-3xl p-5 md:p-6 border border-sr-line">
@@ -744,6 +810,40 @@ export default function NutritionPage() {
           );
         })}
       </div>
+
+      {/* CONDITIONAL 3-TIER SUPPLEMENTS ADVISOR (Shown after diet plan) */}
+      <SupplementsAdvisorCard
+        goal={mifflinNutrition?.goal ?? "maintain"}
+        dietType={profile.dietType}
+        lactoseIntolerant={profile.allergens.includes("dairy")}
+        proteinTargetG={mifflinNutrition?.proteinG ?? 140}
+        strengthTrainingDaysPerWeek={assessment?.daysPerWeek ?? 4}
+        trainingTime={profile.trainingTime ?? "evening"}
+        savedProfile={supplementProfile}
+        onSaveProfile={(nextSupp) => {
+          setSupplementProfile(nextSupp);
+          try {
+            localStorage.setItem(`${storageKey}_supplement_profile`, JSON.stringify(nextSupp));
+          } catch {}
+          if (supabase && user && !user.isDemoAccount) {
+            void supabase
+              .from("member_nutrition_preferences")
+              .upsert(
+                {
+                  user_id: user.id,
+                  diet_type: profile.dietType,
+                  allergens: profile.allergens,
+                  disliked_foods: profile.dislikedFoods,
+                  meals_per_day: profile.mealsPerDay,
+                  training_time: profile.trainingTime || "evening",
+                  supplement_profile_json: nextSupp,
+                  updated_at: new Date().toISOString()
+                },
+                { onConflict: "user_id" }
+              );
+          }
+        }}
+      />
         </>
       )}
 
@@ -1043,13 +1143,13 @@ export default function NutritionPage() {
                 <label className="text-xs font-mono uppercase text-sr-muted block mb-2">
                   {t("Meals Per Day")}
                 </label>
-                <div className="grid grid-cols-4 gap-2">
-                  {[2, 3, 4, 5].map((cnt) => (
+                <div className="grid grid-cols-5 gap-2">
+                  {[2, 3, 4, 5, 6].map((cnt) => (
                     <button
                       key={cnt}
                       type="button"
                       onClick={() =>
-                        setProfile({ ...profile, mealsPerDay: cnt as 2 | 3 | 4 | 5 })
+                        setProfile({ ...profile, mealsPerDay: cnt as 2 | 3 | 4 | 5 | 6 })
                       }
                       className={`py-3 rounded-xl border text-xs font-bold num-mono ${
                         profile.mealsPerDay === cnt
