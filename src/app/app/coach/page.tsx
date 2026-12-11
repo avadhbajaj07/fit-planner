@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { IosNavBar } from "@/components/layout/IosNavBar";
 import { useAuth } from "@/lib/auth/authContext";
-import { supabase } from "@/lib/supabase/client";
 
 export default function CoachAdminPage() {
   const { t } = useLanguage();
@@ -29,14 +28,7 @@ export default function CoachAdminPage() {
     if (!user) return;
     setLoading(true);
     try {
-      const headers: Record<string, string> = {};
-      if (supabase) {
-        const { data: sessionData } = await supabase.auth.getSession();
-        if (sessionData?.session?.access_token) {
-          headers["Authorization"] = `Bearer ${sessionData.session.access_token}`;
-        }
-      }
-      const res = await fetch("/api/admin/coach", { headers });
+      const res = await fetch("/api/admin/coach", { cache: "no-store" });
       const json = await res.json();
       if (!res.ok) {
         setError(json.error || "Forbidden: coach or administrator role required.");
@@ -57,16 +49,9 @@ export default function CoachAdminPage() {
 
   const callCoachAction = async (payload: any) => {
     setFeedback(null);
-    const headers: Record<string, string> = { "Content-Type": "application/json" };
-    if (supabase) {
-      const { data: sessionData } = await supabase.auth.getSession();
-      if (sessionData?.session?.access_token) {
-        headers["Authorization"] = `Bearer ${sessionData.session.access_token}`;
-      }
-    }
     const res = await fetch("/api/admin/coach", {
       method: "POST",
-      headers,
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     });
     const json = await res.json();

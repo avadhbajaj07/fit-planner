@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Bell, CheckCheck, Sliders } from "lucide-react";
 import { IosNavBar } from "@/components/layout/IosNavBar";
 import { useAuth } from "@/lib/auth/authContext";
-import { supabase } from "@/lib/supabase/client";
+import { dbClient as supabase } from "@/lib/db/browserClient";
 
 export default function NotificationsPage() {
   const { t } = useLanguage();

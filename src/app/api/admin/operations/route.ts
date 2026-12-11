@@ -66,7 +66,7 @@ export async function GET(req: NextRequest) {
 
   const nowMs = Date.now();
   const sevenDaysAgoMs = nowMs - 7 * 86_400_000;
-  const customers = (profiles || []).map((p) => {
+  const customers = (profiles || []).map((p: any) => {
     const activity = workoutCounts.get(p.id) || { count: 0, lastAt: null };
     return {
       ...p,

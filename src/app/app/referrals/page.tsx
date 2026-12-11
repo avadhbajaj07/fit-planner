@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import { IosNavBar } from "@/components/layout/IosNavBar";
 import { useAuth } from "@/lib/auth/authContext";
-import { supabase } from "@/lib/supabase/client";
 
 export default function ReferralsPage() {
   const { t } = useLanguage();
@@ -32,13 +31,8 @@ export default function ReferralsPage() {
 
   const loadReferrals = useCallback(async () => {
     if (!user) return;
-    if (supabase && !user.isDemoAccount) {
-      const { data: sessionData } = await supabase.auth.getSession();
-      const token = sessionData?.session?.access_token;
-      if (!token) return;
-      const res = await fetch("/api/referrals", {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+    if (!user.isDemoAccount) {
+      const res = await fetch("/api/referrals", { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
         setReferralCode(data.referralCode);
@@ -74,17 +68,9 @@ export default function ReferralsPage() {
     setFeedback(null);
 
     try {
-      const headers: Record<string, string> = { "Content-Type": "application/json" };
-      if (supabase) {
-        const { data: sessionData } = await supabase.auth.getSession();
-        if (sessionData?.session?.access_token) {
-          headers["Authorization"] = `Bearer ${sessionData.session.access_token}`;
-        }
-      }
-
       const res = await fetch("/api/referrals", {
         method: "POST",
-        headers,
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ friendEmail: friendEmail.trim() })
       });
       const data = await res.json();

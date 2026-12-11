@@ -34,7 +34,7 @@ import {
 } from "@/lib/billing/plans";
 import { BillingMode, CurrencyCode, EupagoPaymentMethod, MembershipPlan } from "@/lib/billing/types";
 import { useAuth } from "@/lib/auth/authContext";
-import { supabase } from "@/lib/supabase/client";
+import { dbClient } from "@/lib/db/browserClient";
 import { LegalAcceptance } from "@/components/legal/LegalAcceptance";
 
 const featureTiles = [
@@ -91,8 +91,8 @@ export default function MembershipPage() {
   useEffect(() => {
     let active = true;
     async function loadSub() {
-      if (supabase && user && !user.isDemoAccount) {
-        const { data } = await supabase
+      if (user && !user.isDemoAccount) {
+        const { data } = await dbClient
           .from("subscriptions")
           .select("*")
           .eq("user_id", user.id)
@@ -116,21 +116,14 @@ export default function MembershipPage() {
   const validateCouponCode = useCallback(
     async (rawCode: string, planId: string, method: EupagoPaymentMethod) => {
       const code = rawCode.trim().toUpperCase();
-      if (!code || !supabase || !user || user.isDemoAccount) return;
+      if (!code || !user || user.isDemoAccount) return;
 
       setCouponLoading(true);
       setCouponError(null);
       try {
-        const token = (await supabase.auth.getSession())?.data.session?.access_token;
-        if (!token) {
-          setCouponError("Sign in to validate a promo code.");
-          setAppliedCoupon(null);
-          return;
-        }
-
         const res = await fetch("/api/billing/coupon/preview", {
           method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ code, planId, paymentMethod: method })
         });
         const json = await res.json();
@@ -192,12 +185,6 @@ export default function MembershipPage() {
 
     try {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
-      if (supabase) {
-        const { data: sessionData } = await supabase.auth.getSession();
-        if (sessionData?.session?.access_token) {
-          headers["Authorization"] = `Bearer ${sessionData.session.access_token}`;
-        }
-      }
 
       const idempotencyKey =
         typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"

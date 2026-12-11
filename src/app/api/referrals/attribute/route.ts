@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
   }
 
   // 4. Verify invitee's email verification state before granting qualified reward
-  const isVerified = Boolean(user.email_confirmed_at || user.confirmed_at);
+  const isVerified = Boolean(user.email_confirmed_at);
   const nextInviteStatus = isVerified ? "qualified" : "registered";
 
   // 5. Link referred_by on invitee profile

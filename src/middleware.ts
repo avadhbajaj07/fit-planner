@@ -15,12 +15,8 @@ export function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
 
   const hasSessionCookie =
-    req.cookies.has("fit_planner_session") ||
-    Array.from(req.cookies.getAll()).some(
-      (c) => c.name.startsWith("sb-") && c.name.includes("-auth-token")
-    );
+    req.cookies.has("sr_session") || req.cookies.has("fit_planner_session");
 
-  // 1. Guard athlete app routes (/app/*)
   if (pathname.startsWith("/app")) {
     if (!hasSessionCookie) {
       const loginUrl = new URL("/auth/login", req.url);
@@ -29,15 +25,12 @@ export function middleware(req: NextRequest) {
     }
   }
 
-  // 2. Deprecate legacy /admin/* URLs (real admin portal is at /app/admin/payments)
   if (pathname.startsWith("/admin")) {
     return NextResponse.redirect(new URL("/", req.url));
   }
 
   const res = NextResponse.next();
-
-  // 3. Prevent indexing of private member portals, APIs, checkout status pages, and preview/staging deployments
-  const isStaging = process.env.VERCEL_ENV === "preview";
+  const isStaging = process.env.APP_ENV === "preview" || process.env.APP_ENV === "staging";
   const isPrivatePath = NOINDEX_PATHS.some((prefix) => pathname.startsWith(prefix));
   if (isStaging || isPrivatePath) {
     res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");

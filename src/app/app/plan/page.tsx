@@ -40,7 +40,7 @@ import {
   unlockNextProgramWeek,
   updateSessionAction
 } from "@/lib/member/progressionService";
-import { supabase } from "@/lib/supabase/client";
+import { dbClient as supabase } from "@/lib/db/browserClient";
 
 export default function PlanPage() {
   const { t } = useLanguage();

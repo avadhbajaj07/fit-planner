@@ -68,7 +68,8 @@ function setupFullSandbox() {
   vi.stubEnv("EUPAGO_OAUTH_CLIENT_ID", "id");
   vi.stubEnv("EUPAGO_OAUTH_CLIENT_SECRET", "secret");
   vi.stubEnv("EUPAGO_WEBHOOK_KEY", "01234567890123456789012345678901");
-  vi.stubEnv("VERCEL_ENV", "preview");
+  vi.stubEnv("APP_ENV", "preview");
+  vi.stubEnv("NODE_ENV", "test");
 }
 
 function signedRequest(body: object, tamperSignature = false) {
@@ -106,7 +107,7 @@ describe("Eupago Complete Payment Gateway Integration", () => {
     // Sandbox stays blocked in production
     setupFullSandbox();
     expect(adapter.isConfigured()).toBe(true);
-    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("APP_ENV", "production");
     expect(adapter.isConfigured()).toBe(false);
   });
 

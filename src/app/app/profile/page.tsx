@@ -42,7 +42,7 @@ import {
   MemberProgramState
 } from "@/lib/member/progressionService";
 import { BodyMeasurementsAndPhotos } from "@/components/profile/BodyMeasurementsAndPhotos";
-import { supabase } from "@/lib/supabase/client";
+import { dbClient } from "@/lib/db/browserClient";
 
 export default function ProfilePage() {
   const { t } = useLanguage();
@@ -84,10 +84,10 @@ export default function ProfilePage() {
       const prog = await loadOrCreateMemberProgram(user.id, user.isDemoAccount, loadAssessmentProgress());
       if (active) setProgram(prog);
 
-      if (supabase && !user.isDemoAccount) {
+      if (!user.isDemoAccount) {
         const [{ data: assessRow }, { data: subRow }] = await Promise.all([
-          supabase.from("member_assessments").select("raw_answers_json").eq("user_id", user.id).maybeSingle(),
-          supabase.from("subscriptions").select("*").eq("user_id", user.id).maybeSingle()
+          dbClient.from("member_assessments").select("raw_answers_json").eq("user_id", user.id).maybeSingle(),
+          dbClient.from("subscriptions").select("*").eq("user_id", user.id).maybeSingle()
         ]);
         if (assessRow?.raw_answers_json && active) {
           setAnswers(assessRow.raw_answers_json);
@@ -121,12 +121,12 @@ export default function ProfilePage() {
     setUploadingAvatar(true);
 
     try {
-      if (supabase && !user.isDemoAccount) {
+      if (!user.isDemoAccount) {
         const ext = file.name.split(".").pop() || "jpg";
         const path = `${user.id}/avatar_${Date.now()}.${ext}`;
-        const { error } = await supabase.storage.from("avatars").upload(path, file, { upsert: true });
+        const { error } = await dbClient.storage.from("avatars").upload(path, file, { upsert: true });
         if (!error) {
-          const { data } = supabase.storage.from("avatars").getPublicUrl(path);
+          const { data } = dbClient.storage.from("avatars").getPublicUrl(path);
           await updateProfileFields({ avatarUrl: data.publicUrl });
         }
       } else {
@@ -154,19 +154,12 @@ export default function ProfilePage() {
     setAnswers(draftAnswers);
 
     try {
-      if (supabase && user && !user.isDemoAccount) {
-        const { data: sessionData } = await supabase.auth.getSession();
-        const token = sessionData?.session?.access_token;
-        if (token) {
-          await fetch("/api/member/preferences", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`
-            },
-            body: JSON.stringify({ prevAnswers: answers, nextAnswers: draftAnswers })
-          });
-        }
+      if (user && !user.isDemoAccount) {
+        await fetch("/api/member/preferences", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prevAnswers: answers, nextAnswers: draftAnswers })
+        });
       }
       setPrefFeedback(impact.summary);
       setShowPrefEditor(false);
@@ -188,15 +181,10 @@ export default function ProfilePage() {
       exportedAt: new Date().toISOString()
     };
 
-    if (supabase && user && !user.isDemoAccount) {
+    if (user && !user.isDemoAccount) {
       try {
-        const { data } = await supabase.auth.getSession();
-        if (data?.session?.access_token) {
-          const res = await fetch("/api/member/account", {
-            headers: { Authorization: `Bearer ${data.session.access_token}` }
-          });
-          if (res.ok) payload = await res.json();
-        }
+        const res = await fetch("/api/member/account", { cache: "no-store" });
+        if (res.ok) payload = await res.json();
       } catch {}
     }
 
@@ -213,14 +201,8 @@ export default function ProfilePage() {
   const handleDeleteAccount = async () => {
     setDeletingAccount(true);
     try {
-      if (supabase && user && !user.isDemoAccount) {
-        const { data } = await supabase.auth.getSession();
-        if (data?.session?.access_token) {
-          await fetch("/api/member/account", {
-            method: "DELETE",
-            headers: { Authorization: `Bearer ${data.session.access_token}` }
-          });
-        }
+      if (user && !user.isDemoAccount) {
+        await fetch("/api/member/account", { method: "DELETE" });
       }
       clearAssessmentProgress();
       await logout();

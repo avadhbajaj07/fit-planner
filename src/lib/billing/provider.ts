@@ -31,7 +31,7 @@ class NullBillingAdapter implements BillingProvider {
 export function getActiveBillingProvider(
   preferredProvider?: PaymentProviderType
 ): BillingProvider {
-  const isProd = process.env.VERCEL_ENV === "production";
+  const isProd = process.env.APP_ENV === "production" || process.env.NODE_ENV === "production";
   const defaultProvider: PaymentProviderType =
     isProd && process.env.ENABLE_SANDBOX_BILLING !== "true" ? "none" : "sandbox";
 

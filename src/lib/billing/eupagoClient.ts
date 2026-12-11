@@ -127,7 +127,7 @@ export function getEupagoConfig(): EupagoConfig {
   };
 
   const liveEnabled = process.env.EUPAGO_LIVE_ENABLED !== "false";
-  const sandboxBlockedInProd = isSandbox && process.env.VERCEL_ENV === "production";
+  const sandboxBlockedInProd = isSandbox && (process.env.APP_ENV === "production" || process.env.NODE_ENV === "production");
   const isConfigured = Boolean(apiKey) && liveEnabled && !sandboxBlockedInProd && !hasNaWebhookMarker;
 
   return {

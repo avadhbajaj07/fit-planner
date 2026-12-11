@@ -1,6 +1,6 @@
 import { AssessmentAnswers } from "../engine/types";
 import { normalizeMethodologyGoal } from "../nutrition/mifflinStJeor";
-import { supabase } from "../supabase/client";
+import { dbClient } from "../db/browserClient";
 
 const STORAGE_KEY = "fit_planner_assessment_state";
 
@@ -76,24 +76,24 @@ export function saveAssessmentProgress(answers: AssessmentAnswers, completed = t
     localStorage.setItem(STORAGE_KEY + "_completed", String(completed));
     if (!completed) return;
 
-    // Only completed answers are synchronized.
-    if (supabase) {
-      supabase.auth.getUser().then(({ data: { user } }) => {
-        if (user) {
-          return syncAssessmentToSupabase(normalized, user.id);
-        }
-      }).catch(() => {});
-    }
+    // Only completed answers are synchronized cleanly when authenticated.
+    try {
+      const rawUser = localStorage.getItem("fit_planner_active_user");
+      const parsedUser = rawUser ? JSON.parse(rawUser) : null;
+      if (parsedUser?.id) {
+        void syncAssessmentToDb(normalized, String(parsedUser.id));
+      }
+    } catch {}
   } catch (e) {
     console.error("Failed to save assessment progress", e);
   }
 }
 
-export async function syncAssessmentToSupabase(answers: AssessmentAnswers, userId: string): Promise<void> {
-  if (!supabase || !userId) return;
+export async function syncAssessmentToDb(answers: AssessmentAnswers, userId: string): Promise<void> {
+  if (!userId) return;
   const normalized = normalizeStoredAnswers(answers);
   try {
-    const { error } = await supabase.from("member_assessments").upsert(
+    const { error } = await dbClient.from("member_assessments").upsert(
       {
         user_id: userId,
         version: "3.0-team-garradas",

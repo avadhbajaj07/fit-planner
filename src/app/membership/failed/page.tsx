@@ -5,7 +5,6 @@ import Link from "next/link";
 import { AlertTriangle, ArrowLeft, RefreshCw } from "lucide-react";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { supabase } from "@/lib/supabase/client";
 
 export default function PaymentFailedPage() {
   const { t, currentLanguage } = useLanguage();
@@ -20,17 +19,12 @@ export default function PaymentFailedPage() {
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("purchase");
     if (!id) return;
-    supabase?.auth.getSession().then(({ data }) => {
-      const token = data.session?.access_token;
-      if (!token) return;
-      fetch(`/api/billing/eupago/purchase?id=${encodeURIComponent(id)}`, {
-        headers: { Authorization: `Bearer ${token}` },
-        cache: "no-store"
-      })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((p) => p && setPurchase(p))
-        .catch(() => undefined);
-    });
+    fetch(`/api/billing/eupago/purchase?id=${encodeURIComponent(id)}`, {
+      cache: "no-store"
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((p) => p && setPurchase(p))
+      .catch(() => undefined);
   }, []);
 
   return (

@@ -5,9 +5,9 @@ import React, { useEffect, useState, useRef, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ShieldCheck, AlertCircle, ArrowRight } from "lucide-react";
-import { supabase } from "@/lib/supabase/client";
+import { dbClient } from "@/lib/db/browserClient";
 import { syncAuthCookies, USER_STORAGE_KEY, UserProfile } from "@/lib/auth/authContext";
-import { hasCompletedLocalAssessment, loadAssessmentProgress, syncAssessmentToSupabase } from "@/lib/assessment/storage";
+import { hasCompletedLocalAssessment, loadAssessmentProgress, syncAssessmentToDb } from "@/lib/assessment/storage";
 
 function CallbackHandler() {
   const { t } = useLanguage();
@@ -22,7 +22,6 @@ function CallbackHandler() {
     processedRef.current = true;
 
     async function handleAuthCallback() {
-      // 1. Check for OAuth errors in search params (e.g., cancelled login or access_denied)
       const errorParam = searchParams.get("error");
       const errorDescription = searchParams.get("error_description");
       if (errorParam) {
@@ -32,147 +31,67 @@ function CallbackHandler() {
             ? "Sign-in was cancelled."
             : errorDescription || errorParam;
         setErrorMessage(msg);
-        // Automatically redirect back to login after a brief pause
         setTimeout(() => {
           router.replace(`/auth/login?error=${encodeURIComponent(msg)}`);
-        }, 1500);
+        }, 1200);
         return;
       }
 
-      if (!supabase) {
-        setStatus("error");
-        setErrorMessage("Supabase client is not configured.");
-        return;
-      }
-
-      const code = searchParams.get("code");
       const nextParam = searchParams.get("next");
 
       try {
-        // 2. Exchange authorization code for Supabase session
-        if (code) {
-          const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
-          if (exchangeError) {
-            // Check if session was already established (e.g. React StrictMode duplicate invoke)
-            const { data: { session: existingSession } } = await supabase.auth.getSession();
-            if (!existingSession) {
-              setStatus("error");
-              setErrorMessage(exchangeError.message || "Failed to exchange authorization code.");
-              return;
-            }
-          }
-        }
-
-        // 3. Verify active session (handles both PKCE code exchange and implicit hash tokens)
-        const { data: { session } } = await supabase.auth.getSession();
-        if (!session?.user) {
+        const res = await fetch("/api/auth/session", { cache: "no-store" });
+        const json = await res.json().catch(() => ({ user: null }));
+        const user = json.user as UserProfile | null;
+        if (!user) {
           setStatus("error");
           setErrorMessage("No authenticated user session found.");
           return;
         }
 
-        const user = session.user;
-        const userEmail =
-          user.email ||
-          user.user_metadata?.email ||
-          `athlete_${user.id.slice(0, 8)}@shaperadar.app`;
-
-        const fallbackName =
-          user.user_metadata?.full_name ||
-          user.user_metadata?.name ||
-          (user.email ? user.email.split("@")[0] : "Athlete") ||
-          "Athlete";
-
-        // 4. Check existing profile in Supabase to avoid overwriting member roles or status
-        const { data: existingProfile } = await supabase
-          .from("profiles")
-          .select("*")
-          .eq("id", user.id)
-          .maybeSingle();
-
-        if (!existingProfile) {
-          // Create initial profile record if not already created by DB trigger
-          try {
-            await supabase.from("profiles").upsert(
-              {
-                id: user.id,
-                email: userEmail,
-                full_name: fallbackName,
-                avatar_url: user.user_metadata?.avatar_url || user.user_metadata?.picture || null,
-                role: "customer",
-                membership_status: "free",
-                created_at: new Date().toISOString()
-              },
-              { onConflict: "id" }
-            );
-          } catch (profileErr) {
-            console.warn("Profile creation sync notice:", profileErr);
-          }
-        }
-
-        // 5. Construct user profile & sync session cookies for middleware
-        const activeProfile: UserProfile = {
-          id: user.id,
-          email: existingProfile?.email || userEmail,
-          fullName: existingProfile?.full_name || fallbackName,
-          role: existingProfile?.role || "customer",
-          isDemoAccount: false,
-          membershipStatus: existingProfile?.membership_status || "free",
-          createdAt: existingProfile?.created_at || user.created_at
-        };
-
-        syncAuthCookies(activeProfile);
+        syncAuthCookies(user);
         if (typeof window !== "undefined") {
-          localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(activeProfile));
+          localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
         }
 
-        // 6. Check assessment status to route returning vs new users
         let hasCompletedAssessment = false;
         try {
-          const { data: assessmentRecord } = await supabase
+          const { data: assessmentRecord } = await dbClient
             .from("member_assessments")
             .select("id, is_completed")
             .eq("user_id", user.id)
             .maybeSingle();
 
           const hasLocalAssessment = hasCompletedLocalAssessment();
-
           if (assessmentRecord?.is_completed) {
             hasCompletedAssessment = true;
           } else if (hasLocalAssessment) {
-            // User completed quiz as a guest before logging in with Google
-            const localAnswers = loadAssessmentProgress();
-            await syncAssessmentToSupabase(localAnswers, user.id);
+            await syncAssessmentToDb(loadAssessmentProgress(), user.id);
             hasCompletedAssessment = true;
           }
         } catch (e) {
           console.warn("Assessment check failed", e);
         }
 
-        // 7. Route based on member state
         let destination = "/app/today";
-
         if (nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//") && !nextParam.startsWith("/auth")) {
-          // If a valid safe destination was explicitly requested
           if (hasCompletedAssessment) {
             destination = nextParam;
           } else {
-            // Let users returning directly to billing/checkout proceed without trap, otherwise complete onboarding first
             destination =
               nextParam === "/membership" || nextParam === "/app/billing"
                 ? nextParam
                 : "/assessment";
           }
         } else {
-          // Default routing: returning users -> dashboard, new users -> onboarding
           destination = hasCompletedAssessment ? "/app/today" : "/assessment";
         }
 
         setStatus("success");
         router.replace(destination);
-      } catch (err: any) {
+      } catch (err: unknown) {
         setStatus("error");
-        setErrorMessage(err?.message || "An unexpected error occurred during authentication.");
+        setErrorMessage(err instanceof Error ? err.message : "An unexpected error occurred during authentication.");
       }
     }
 

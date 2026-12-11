@@ -17,7 +17,6 @@ import {
   Lock
 } from "lucide-react";
 import { USER_STORAGE_KEY, UserProfile } from "@/lib/auth/authContext";
-import { supabase } from "@/lib/supabase/client";
 
 interface SessionData {
   sessionId: string;
@@ -47,14 +46,7 @@ function SandboxCheckoutContent() {
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const getAuthHeaders = async (): Promise<Record<string, string>> => {
-    const headers: Record<string, string> = { "Content-Type": "application/json" };
-    if (supabase) {
-      const { data } = await supabase.auth.getSession();
-      if (data?.session?.access_token) {
-        headers["Authorization"] = `Bearer ${data.session.access_token}`;
-      }
-    }
-    return headers;
+    return { "Content-Type": "application/json" };
   };
 
   useEffect(() => {

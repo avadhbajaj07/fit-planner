@@ -43,7 +43,7 @@ import {
   type WeightLogEntry
 } from "@/lib/nutrition/mifflinStJeor";
 import type { AssessmentAnswers } from "@/lib/engine/types";
-import { supabase } from "@/lib/supabase/client";
+import { dbClient as supabase } from "@/lib/db/browserClient";
 
 interface DietAdherenceEntry {
   id: string;

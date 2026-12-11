@@ -1,3 +1,5 @@
+import { promises as fs } from "node:fs";
+import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedSupabaseUser, getSupabaseAdminClient } from "@/lib/billing/sandboxSecurity";
 
@@ -67,13 +69,11 @@ export async function DELETE(req: NextRequest) {
   }
 
   try {
-    // 1. Delete user's private progress photos & avatar from storage
+    // 1. Delete user's private progress photos & avatar from local disk storage
+    const storageRoot = process.env.UPLOAD_STORAGE_DIR || path.join(process.cwd(), ".shaperadar_uploads");
     for (const bucket of ["progress-photos", "avatars"]) {
-      const { data: files } = await admin.storage.from(bucket).list(user.id);
-      if (files && files.length > 0) {
-        const paths = files.map((f) => `${user.id}/${f.name}`);
-        await admin.storage.from(bucket).remove(paths);
-      }
+      const userDir = path.join(storageRoot, bucket, user.id);
+      await fs.rm(userDir, { recursive: true, force: true }).catch(() => undefined);
     }
 
     // 2. Record erasure audit event (anonymized)
@@ -84,14 +84,17 @@ export async function DELETE(req: NextRequest) {
       metadata_json: { erasedAt: new Date().toISOString() }
     });
 
-    // 3. Delete profile (cascades to member tables) and auth user
-    await admin.from("profiles").delete().eq("id", user.id);
-    const { error: delErr } = await admin.auth.admin.deleteUser(user.id);
+    // 3. Delete auth tokens and profile (and clear cookies)
+    await admin.from("auth_tokens").delete().eq("user_id", user.id);
+    const { error: delErr } = await admin.from("profiles").delete().eq("id", user.id);
     if (delErr) {
       return NextResponse.json({ error: delErr.message }, { status: 500 });
     }
 
-    return NextResponse.json({ deleted: true });
+    const res = NextResponse.json({ deleted: true });
+    res.cookies.set("sr_session", "", { path: "/", maxAge: 0 });
+    res.cookies.set("fit_planner_session", "", { path: "/", maxAge: 0 });
+    return res;
   } catch (err: any) {
     return NextResponse.json({ error: err.message || "Failed to delete account." }, { status: 500 });
   }

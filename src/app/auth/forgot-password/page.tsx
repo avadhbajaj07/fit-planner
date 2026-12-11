@@ -6,12 +6,9 @@ import { BrandMark } from "@/components/brand/BrandMark";
 import React, { useState } from "react";
 import Link from "next/link";
 import { KeyRound, Mail, ArrowRight, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
-import { useAuth } from "@/lib/auth/authContext";
-import { supabase } from "@/lib/supabase/client";
 
 export default function ForgotPasswordPage() {
   const { t } = useLanguage();
-  const { isSupabaseConfigured } = useAuth();
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -25,31 +22,19 @@ export default function ForgotPasswordPage() {
     setErrorMessage(null);
 
     try {
-      if (supabase && isSupabaseConfigured) {
-        const redirectUrl =
-          typeof window !== "undefined"
-            ? `${window.location.origin}/auth/reset-password`
-            : undefined;
-
-        const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-          redirectTo: redirectUrl
-        });
-
-        if (error) {
-          setErrorMessage(error.message);
-          setIsSubmitting(false);
-          return;
-        }
-      }
-
-      else {
-        setErrorMessage("Password recovery is unavailable in demo mode.");
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim() })
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setErrorMessage(json.error || "Failed to initiate password reset.");
         return;
       }
-
       setSubmitted(true);
-    } catch (err: any) {
-      setErrorMessage(err?.message || "Failed to initiate password reset.");
+    } catch (err: unknown) {
+      setErrorMessage(err instanceof Error ? err.message : "Failed to initiate password reset.");
     } finally {
       setIsSubmitting(false);
     }

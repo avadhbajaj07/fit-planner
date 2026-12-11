@@ -37,7 +37,7 @@ import type { SupplementProfileInput } from "@/lib/nutrition/supplements";
 import { loadSavedAssessmentProgress } from "@/lib/assessment/storage";
 import { AssessmentAnswers } from "@/lib/engine/types";
 import { useAuth } from "@/lib/auth/authContext";
-import { supabase } from "@/lib/supabase/client";
+import { dbClient as supabase } from "@/lib/db/browserClient";
 import { FoodLibraryBrowser } from "@/components/nutrition/FoodLibraryBrowser";
 import { StructuredMealPlanCard } from "@/components/nutrition/StructuredMealPlanCard";
 import { SupplementsAdvisorCard } from "@/components/nutrition/SupplementsAdvisorCard";

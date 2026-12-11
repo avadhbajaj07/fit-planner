@@ -20,7 +20,7 @@ import {
   Tooltip,
   CartesianGrid
 } from "recharts";
-import { supabase } from "@/lib/supabase/client";
+import { dbClient as supabase } from "@/lib/db/browserClient";
 import { UserProfile } from "@/lib/auth/authContext";
 
 export interface BodyMeasurementRow {

@@ -4,7 +4,6 @@ import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BrandMark } from "@/components/brand/BrandMark";
-import { supabase } from "@/lib/supabase/client";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { Check, Copy, RefreshCw } from "lucide-react";
 
@@ -37,18 +36,13 @@ export default function PaymentPendingPage() {
 
   const loadPurchase = useCallback(async (id: string, reconcileWithProvider = false) => {
     setNow(Date.now());
-    const token = (await supabase?.auth.getSession())?.data.session?.access_token;
-    if (!token) {
-      setMessage("Sign in to check this payment.");
-      return;
-    }
 
     if (reconcileWithProvider) {
       setCheckingNow(true);
       try {
         const res = await fetch("/api/billing/eupago/reconcile", {
           method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ purchaseId: id }),
           cache: "no-store"
         });
@@ -71,7 +65,6 @@ export default function PaymentPendingPage() {
     }
 
     const response = await fetch(`/api/billing/eupago/purchase?id=${encodeURIComponent(id)}`, {
-      headers: { Authorization: `Bearer ${token}` },
       cache: "no-store"
     });
     if (response.ok) {

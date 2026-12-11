@@ -123,7 +123,7 @@ export async function POST(req: NextRequest) {
 
   if (action === "simulate_subscription_expiry") {
     // Admin-only staging time utility: expire a sandbox subscription safely
-    if (process.env.VERCEL_ENV === "production" && process.env.ENABLE_SANDBOX_BILLING !== "true") {
+    if ((process.env.APP_ENV === "production" || process.env.NODE_ENV === "production") && process.env.ENABLE_SANDBOX_BILLING !== "true") {
       return NextResponse.json({ error: "Staging simulation is disabled in production." }, { status: 403 });
     }
     const { targetUserId } = body;

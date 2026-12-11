@@ -7,7 +7,7 @@ import Link from "next/link";
 import confetti from "canvas-confetti";
 import { CheckCircle2, ArrowRight, Sparkles, Check } from "lucide-react";
 import { useAuth } from "@/lib/auth/authContext";
-import { supabase } from "@/lib/supabase/client";
+import { dbClient } from "@/lib/db/browserClient";
 
 export default function MembershipSuccessPage() {
   const { t } = useLanguage();
@@ -27,27 +27,26 @@ export default function MembershipSuccessPage() {
   useEffect(() => {
     if (!isEupago) return;
     if (isLoading) return;
-    if (!user || user.isDemoAccount || !supabase) {
+    if (!user || user.isDemoAccount) {
       setEupagoAccess("inactive");
       return;
     }
 
     let active = true;
     async function verifyAccess() {
-      if (!supabase || !user) return;
+      if (!user) return;
       const pid = new URLSearchParams(window.location.search).get("purchase");
-      const token = (await supabase.auth.getSession())?.data.session?.access_token;
 
-      if (pid && token) {
+      if (pid) {
         await fetch("/api/billing/eupago/reconcile", {
           method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ purchaseId: pid }),
           cache: "no-store"
         }).catch(() => undefined);
       }
 
-      const { data } = await supabase
+      const { data } = await dbClient
         .from("subscriptions")
         .select("status, current_period_end, provider")
         .eq("user_id", user.id)

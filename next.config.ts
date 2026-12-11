@@ -1,26 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   images: {
-    // Serve bundled and Supabase-hosted assets directly. The Vercel image
-    // optimizer is unavailable on the current plan and returns HTTP 402.
-    unoptimized: true,
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "ylushaayhmufwdmuqafv.supabase.co",
-        pathname: "/storage/v1/object/public/focus-recipes/**",
-        search: "",
-      },
-      {
-        protocol: "https",
-        hostname: "tnhmsfnpwhgoisenhatp.supabase.co",
-        pathname: "/**",
-      },
-    ],
+    unoptimized: true
   },
   async headers() {
     return [
@@ -29,36 +13,36 @@ const nextConfig: NextConfig = {
         headers: [
           {
             key: "Strict-Transport-Security",
-            value: "max-age=63072000; includeSubDomains",
+            value: "max-age=63072000; includeSubDomains"
           },
           {
             key: "X-Frame-Options",
-            value: "DENY",
+            value: "DENY"
           },
           {
             key: "X-Content-Type-Options",
-            value: "nosniff",
+            value: "nosniff"
           },
           {
             key: "Referrer-Policy",
-            value: "strict-origin-when-cross-origin",
+            value: "strict-origin-when-cross-origin"
           },
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=()",
-          },
-        ],
-      },
+            value: "camera=(), microphone=(), geolocation=()"
+          }
+        ]
+      }
     ];
   },
   turbopack: {
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
+        as: "*.css"
+      }
+    }
+  }
 };
 
 export default nextConfig;

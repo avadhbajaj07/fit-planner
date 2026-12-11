@@ -40,7 +40,7 @@ import {
   MemberProgramState
 } from "@/lib/member/progressionService";
 import { buildProgressTimeSeries } from "@/lib/member/analyticsService";
-import { supabase } from "@/lib/supabase/client";
+import { dbClient as supabase } from "@/lib/db/browserClient";
 
 function getTimeGreeting(): string {
   const hr = new Date().getHours();

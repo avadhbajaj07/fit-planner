@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase/client";
+import { dbClient as supabase } from "@/lib/db/browserClient";
 import { generateWorkoutPlan } from "@/lib/engine/recommendation";
 import { AssessmentAnswers, GeneratedPlan, PlannedSession } from "@/lib/engine/types";
 import { computeLogStats, LoggedExerciseEntry, PersistedWorkoutLog } from "./analyticsService";

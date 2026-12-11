@@ -24,7 +24,6 @@ import {
 import { IosNavBar } from "@/components/layout/IosNavBar";
 import { useAuth } from "@/lib/auth/authContext";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { supabase } from "@/lib/supabase/client";
 
 type AdminPaymentData = {
   metrics: {
@@ -214,14 +213,9 @@ export default function AdminPaymentsPage() {
       if (!user) return;
       setLoading(true);
       try {
-        const headers: Record<string, string> = {};
-        if (supabase) {
-          const token = (await supabase.auth.getSession())?.data.session?.access_token;
-          if (token) headers.Authorization = `Bearer ${token}`;
-        }
         const [payRes, opsRes] = await Promise.all([
-          fetch(`/api/admin/payments${probe ? "?probe=1" : ""}`, { headers, cache: "no-store" }),
-          fetch("/api/admin/operations", { headers, cache: "no-store" })
+          fetch(`/api/admin/payments${probe ? "?probe=1" : ""}`, { cache: "no-store" }),
+          fetch("/api/admin/operations", { cache: "no-store" })
         ]);
         const payJson = await payRes.json();
         if (!payRes.ok) {
@@ -266,16 +260,13 @@ export default function AdminPaymentsPage() {
   }, [loadAdminAll]);
 
   const runPaymentAction = async (label: string, payload: Record<string, unknown>) => {
-    if (!supabase) return;
     setBusyAction(label);
     setFeedback(null);
     try {
-      const token = (await supabase.auth.getSession())?.data.session?.access_token;
       const res = await fetch("/api/admin/payments", {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {})
+          "Content-Type": "application/json"
         },
         body: JSON.stringify(payload)
       });
@@ -292,16 +283,13 @@ export default function AdminPaymentsPage() {
   };
 
   const runOpsAction = async (label: string, payload: Record<string, unknown>) => {
-    if (!supabase) return;
     setBusyAction(label);
     setFeedback(null);
     try {
-      const token = (await supabase.auth.getSession())?.data.session?.access_token;
       const res = await fetch("/api/admin/operations", {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {})
+          "Content-Type": "application/json"
         },
         body: JSON.stringify(payload)
       });

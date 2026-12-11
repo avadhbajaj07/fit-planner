@@ -77,7 +77,7 @@ export async function POST(req: NextRequest) {
       });
 
       if (eventErr) {
-        if (eventErr.code === "23505") {
+        if (eventErr.code === "23505" || eventErr.code === "ER_DUP_ENTRY") {
           return NextResponse.json({ received: true, duplicate: true, eventId });
         }
         console.error("Failed to record billing event:", eventErr.message);
