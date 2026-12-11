@@ -2,7 +2,7 @@ import type { AllergenType, DietType, NutritionProfile, TrainingTimeWindow } fro
 import { resolveIngredientAlias } from "./ingredientAliases";
 
 export type ExchangeCategory = "protein" | "carbs" | "fat" | "fruit";
-export type WeightBasis = "cooked" | "dry" | "as_served";
+export type WeightBasis = "cooked" | "dry" | "raw" | "as_served";
 export type MealSlotRole =
   | "breakfast"
   | "pre_workout"
@@ -42,7 +42,7 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     carbsPer100g: 0,
     fatPer100g: 3.6,
     minGrams: 70,
-    maxGrams: 320,
+    maxGrams: 420,
     stepGrams: 5,
     preferredContext: ["main_meal"],
     allergens: [],
@@ -58,7 +58,7 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     carbsPer100g: 0,
     fatPer100g: 1.5,
     minGrams: 70,
-    maxGrams: 320,
+    maxGrams: 420,
     stepGrams: 5,
     preferredContext: ["main_meal"],
     allergens: [],
@@ -74,7 +74,7 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     carbsPer100g: 0,
     fatPer100g: 1.2,
     minGrams: 80,
-    maxGrams: 360,
+    maxGrams: 500,
     stepGrams: 5,
     preferredContext: ["main_meal"],
     allergens: ["fish"],
@@ -90,7 +90,7 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     carbsPer100g: 0,
     fatPer100g: 1.0,
     minGrams: 60,
-    maxGrams: 260,
+    maxGrams: 350,
     stepGrams: 5,
     preferredContext: ["all"],
     allergens: ["fish"],
@@ -106,7 +106,7 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     carbsPer100g: 0,
     fatPer100g: 7.0,
     minGrams: 70,
-    maxGrams: 280,
+    maxGrams: 380,
     stepGrams: 5,
     preferredContext: ["main_meal"],
     allergens: [],
@@ -122,7 +122,7 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     carbsPer100g: 0,
     fatPer100g: 12.4,
     minGrams: 70,
-    maxGrams: 240,
+    maxGrams: 320,
     stepGrams: 5,
     preferredContext: ["main_meal"],
     allergens: ["fish"],
@@ -138,7 +138,7 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     carbsPer100g: 1.1,
     fatPer100g: 11.0,
     minGrams: 60,
-    maxGrams: 240,
+    maxGrams: 320,
     stepGrams: 10,
     preferredContext: ["breakfast_snack", "all"],
     allergens: ["eggs"],
@@ -154,7 +154,7 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     carbsPer100g: 0.7,
     fatPer100g: 0.2,
     minGrams: 100,
-    maxGrams: 350,
+    maxGrams: 600,
     stepGrams: 10,
     preferredContext: ["breakfast_snack", "all"],
     allergens: ["eggs"],
@@ -170,7 +170,7 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     carbsPer100g: 4.0,
     fatPer100g: 0.2,
     minGrams: 120,
-    maxGrams: 350,
+    maxGrams: 500,
     stepGrams: 10,
     preferredContext: ["breakfast_snack"],
     allergens: ["dairy"],
@@ -186,7 +186,7 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     carbsPer100g: 2.8,
     fatPer100g: 8.7,
     minGrams: 90,
-    maxGrams: 320,
+    maxGrams: 480,
     stepGrams: 5,
     preferredContext: ["all"],
     allergens: ["soy"],
@@ -202,7 +202,7 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     carbsPer100g: 4.0,
     fatPer100g: 1.5,
     minGrams: 70,
-    maxGrams: 280,
+    maxGrams: 380,
     stepGrams: 5,
     preferredContext: ["main_meal", "all"],
     allergens: ["gluten"],
@@ -220,7 +220,23 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     carbsPer100g: 28.2,
     fatPer100g: 0.3,
     minGrams: 60,
-    maxGrams: 400,
+    maxGrams: 600,
+    stepGrams: 5,
+    preferredContext: ["main_meal"],
+    allergens: [],
+    dietaryTags: ["flexible", "vegan", "vegetarian", "pescatarian", "non_vegetarian"]
+  },
+  {
+    id: "ex_rice_dry",
+    name: "White / Basmati Rice (Uncooked)",
+    category: "carbs",
+    weightBasis: "dry",
+    kcalPer100g: 360,
+    proteinPer100g: 7.1,
+    carbsPer100g: 79.0,
+    fatPer100g: 0.7,
+    minGrams: 25,
+    maxGrams: 220,
     stepGrams: 5,
     preferredContext: ["main_meal"],
     allergens: [],
@@ -236,7 +252,23 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     carbsPer100g: 25.0,
     fatPer100g: 1.1,
     minGrams: 60,
-    maxGrams: 400,
+    maxGrams: 600,
+    stepGrams: 5,
+    preferredContext: ["main_meal"],
+    allergens: ["gluten"],
+    dietaryTags: ["flexible", "vegan", "vegetarian", "pescatarian", "non_vegetarian"]
+  },
+  {
+    id: "ex_pasta_dry",
+    name: "Pasta (Uncooked)",
+    category: "carbs",
+    weightBasis: "dry",
+    kcalPer100g: 355,
+    proteinPer100g: 12.5,
+    carbsPer100g: 71.0,
+    fatPer100g: 1.5,
+    minGrams: 25,
+    maxGrams: 220,
     stepGrams: 5,
     preferredContext: ["main_meal"],
     allergens: ["gluten"],
@@ -252,7 +284,7 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     carbsPer100g: 20.1,
     fatPer100g: 0.1,
     minGrams: 80,
-    maxGrams: 550,
+    maxGrams: 800,
     stepGrams: 5,
     preferredContext: ["main_meal"],
     allergens: [],
@@ -268,7 +300,7 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     carbsPer100g: 20.7,
     fatPer100g: 0.1,
     minGrams: 80,
-    maxGrams: 520,
+    maxGrams: 750,
     stepGrams: 5,
     preferredContext: ["main_meal"],
     allergens: [],
@@ -284,7 +316,7 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     carbsPer100g: 67.7,
     fatPer100g: 6.5,
     minGrams: 25,
-    maxGrams: 140,
+    maxGrams: 200,
     stepGrams: 5,
     preferredContext: ["breakfast_snack"],
     allergens: [],
@@ -300,7 +332,7 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     carbsPer100g: 47.0,
     fatPer100g: 3.2,
     minGrams: 35,
-    maxGrams: 180,
+    maxGrams: 260,
     stepGrams: 5,
     preferredContext: ["breakfast_snack", "all"],
     allergens: ["gluten"],
@@ -316,7 +348,7 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     carbsPer100g: 21.3,
     fatPer100g: 1.9,
     minGrams: 60,
-    maxGrams: 420,
+    maxGrams: 600,
     stepGrams: 5,
     preferredContext: ["main_meal"],
     allergens: [],
@@ -333,8 +365,8 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     proteinPer100g: 0,
     carbsPer100g: 0,
     fatPer100g: 100.0,
-    minGrams: 5,
-    maxGrams: 35,
+    minGrams: 3,
+    maxGrams: 55,
     stepGrams: 1,
     preferredContext: ["main_meal", "all"],
     allergens: [],
@@ -344,13 +376,13 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     id: "ex_avocado",
     name: "Avocado",
     category: "fat",
-    weightBasis: "as_served",
+    weightBasis: "raw",
     kcalPer100g: 160,
     proteinPer100g: 2.0,
     carbsPer100g: 8.5,
     fatPer100g: 14.7,
     minGrams: 25,
-    maxGrams: 180,
+    maxGrams: 280,
     stepGrams: 5,
     preferredContext: ["all"],
     allergens: [],
@@ -365,8 +397,8 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     proteinPer100g: 20.0,
     carbsPer100g: 20.0,
     fatPer100g: 54.0,
-    minGrams: 10,
-    maxGrams: 60,
+    minGrams: 8,
+    maxGrams: 90,
     stepGrams: 1,
     preferredContext: ["breakfast_snack", "all"],
     allergens: ["nuts"],
@@ -381,8 +413,8 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     proteinPer100g: 25.0,
     carbsPer100g: 20.0,
     fatPer100g: 50.0,
-    minGrams: 10,
-    maxGrams: 60,
+    minGrams: 8,
+    maxGrams: 90,
     stepGrams: 1,
     preferredContext: ["breakfast_snack", "all"],
     allergens: ["nuts"],
@@ -394,13 +426,13 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     id: "ex_banana",
     name: "Banana",
     category: "fruit",
-    weightBasis: "as_served",
+    weightBasis: "raw",
     kcalPer100g: 89,
     proteinPer100g: 1.1,
     carbsPer100g: 22.8,
     fatPer100g: 0.3,
     minGrams: 60,
-    maxGrams: 220,
+    maxGrams: 240,
     stepGrams: 5,
     preferredContext: ["breakfast_snack", "all"],
     allergens: [],
@@ -410,13 +442,13 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     id: "ex_apple",
     name: "Apple",
     category: "fruit",
-    weightBasis: "as_served",
+    weightBasis: "raw",
     kcalPer100g: 52,
     proteinPer100g: 0.3,
     carbsPer100g: 13.8,
     fatPer100g: 0.2,
     minGrams: 80,
-    maxGrams: 320,
+    maxGrams: 340,
     stepGrams: 5,
     preferredContext: ["breakfast_snack", "all"],
     allergens: [],
@@ -426,13 +458,13 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     id: "ex_berries",
     name: "Mixed Berries",
     category: "fruit",
-    weightBasis: "as_served",
+    weightBasis: "raw",
     kcalPer100g: 48,
     proteinPer100g: 0.9,
     carbsPer100g: 11.5,
     fatPer100g: 0.3,
     minGrams: 80,
-    maxGrams: 340,
+    maxGrams: 360,
     stepGrams: 5,
     preferredContext: ["breakfast_snack", "all"],
     allergens: [],
@@ -442,13 +474,13 @@ export const FOOD_EXCHANGE_DATABASE: ExchangeFood[] = [
     id: "ex_kiwi",
     name: "Kiwi",
     category: "fruit",
-    weightBasis: "as_served",
+    weightBasis: "raw",
     kcalPer100g: 61,
     proteinPer100g: 1.1,
     carbsPer100g: 14.7,
     fatPer100g: 0.5,
     minGrams: 70,
-    maxGrams: 280,
+    maxGrams: 300,
     stepGrams: 5,
     preferredContext: ["breakfast_snack", "all"],
     allergens: [],
@@ -497,7 +529,10 @@ export function calculateMacroEquivalentSwap(
   ) {
     rawTargetGrams = (origMacros.carbsG / target.carbsPer100g) * 100;
   } else if (target.category === "fat" && target.fatPer100g > 0 && origin.fatPer100g > 0) {
-    rawTargetGrams = (origMacros.fatG / target.fatPer100g) * 100;
+    // Blend fat-macro equivalence (70%) and calorie equivalence (30%) so dense oils vs whole-food fats (nuts/avocado) stay calorie-safe
+    const fatMatchGrams = (origMacros.fatG / target.fatPer100g) * 100;
+    const kcalMatchGrams = (origMacros.calories / Math.max(1, target.kcalPer100g)) * 100;
+    rawTargetGrams = fatMatchGrams * 0.7 + kcalMatchGrams * 0.3;
   } else {
     rawTargetGrams = (origMacros.calories / Math.max(1, target.kcalPer100g)) * 100;
   }
@@ -564,9 +599,15 @@ export function buildMealDistributionSchedule(params: {
   trainingTime: TrainingTimeWindow;
   dayType: "training" | "rest";
 }): MealMacroDistributionSlot[] {
-  const count = Math.max(3, Math.min(6, params.mealsPerDay === 2 ? 3 : params.mealsPerDay)) as 3 | 4 | 5 | 6;
+  const count = Math.max(2, Math.min(6, params.mealsPerDay)) as 2 | 3 | 4 | 5 | 6;
 
   if (params.dayType === "rest") {
+    if (count === 2) {
+      return [
+        { slotIndex: 0, slotKey: "rest_1", role: "lunch", title: "First Main Meal", proteinPct: 50, carbsPct: 55, fatPct: 50 },
+        { slotIndex: 1, slotKey: "rest_2", role: "dinner", title: "Second Main Meal", proteinPct: 50, carbsPct: 45, fatPct: 50 }
+      ];
+    }
     if (count === 3) {
       return [
         { slotIndex: 0, slotKey: "rest_1", role: "breakfast", title: "Breakfast", proteinPct: 30, carbsPct: 35, fatPct: 35 },
@@ -602,6 +643,25 @@ export function buildMealDistributionSchedule(params: {
   }
 
   // Training day schedules centered around pre_workout & post_workout carbs
+  if (count === 2) {
+    if (params.trainingTime === "morning") {
+      return [
+        { slotIndex: 0, slotKey: "m1", role: "post_workout", title: "Meal 1 · Post-Workout", proteinPct: 55, carbsPct: 60, fatPct: 45 },
+        { slotIndex: 1, slotKey: "m2", role: "dinner", title: "Meal 2 · Dinner", proteinPct: 45, carbsPct: 40, fatPct: 55 }
+      ];
+    }
+    if (params.trainingTime === "afternoon") {
+      return [
+        { slotIndex: 0, slotKey: "a1", role: "pre_workout", title: "Meal 1 · Pre-Workout", proteinPct: 50, carbsPct: 55, fatPct: 45 },
+        { slotIndex: 1, slotKey: "a2", role: "post_workout", title: "Meal 2 · Post-Workout", proteinPct: 50, carbsPct: 45, fatPct: 55 }
+      ];
+    }
+    return [
+      { slotIndex: 0, slotKey: "e1", role: "pre_workout", title: "Meal 1 · Pre-Workout", proteinPct: 45, carbsPct: 45, fatPct: 55 },
+      { slotIndex: 1, slotKey: "e2", role: "post_workout", title: "Meal 2 · Post-Workout", proteinPct: 55, carbsPct: 55, fatPct: 45 }
+    ];
+  }
+
   if (count === 3) {
     if (params.trainingTime === "morning") {
       return [
@@ -900,7 +960,8 @@ export function generateStructuredDailyDiet(params: {
       0,
       remainingFatAfterProtein - (carbItem?.fatG ?? 0) - (fruitItem?.fatG ?? 0)
     );
-    const fatItem = buildItem("fat", remainingFatAfterAll);
+    // Avoid inflating tiny fat remainders (< 3g) to a full minGrams portion
+    const fatItem = remainingFatAfterAll >= 3 ? buildItem("fat", remainingFatAfterAll) : null;
     if (fatItem) items.push(fatItem);
 
     const actualCalories = items.reduce((s, i) => s + i.calories, 0);
@@ -923,6 +984,76 @@ export function generateStructuredDailyDiet(params: {
       items
     };
   });
+
+  // Deterministic daily calibration pass so rounding/clamping/swaps still meet daily targets cleanly
+  const updateItemGrams = (item: StructuredMealFoodItem, nextGrams: number) => {
+    const clamped = Math.max(
+      item.food.minGrams,
+      Math.min(item.food.maxGrams, roundToStep(nextGrams, item.food.stepGrams))
+    );
+    const macros = computeFoodPortionMacros(item.food, clamped);
+    item.grams = macros.grams;
+    item.calories = macros.calories;
+    item.proteinG = macros.proteinG;
+    item.carbsG = macros.carbsG;
+    item.fatG = macros.fatG;
+  };
+
+  const recomputeMealTotals = (meal: StructuredMealSlot) => {
+    meal.actualCalories = meal.items.reduce((s, i) => s + i.calories, 0);
+    meal.actualProteinG = Math.round(meal.items.reduce((s, i) => s + i.proteinG, 0));
+    meal.actualCarbsG = Math.round(meal.items.reduce((s, i) => s + i.carbsG, 0));
+    meal.actualFatG = Math.round(meal.items.reduce((s, i) => s + i.fatG, 0));
+  };
+
+  const sumTotals = () => ({
+    calories: meals.reduce((s, m) => s + m.items.reduce((ms, i) => ms + i.calories, 0), 0),
+    proteinG: meals.reduce((s, m) => s + m.items.reduce((ms, i) => ms + i.proteinG, 0), 0),
+    carbsG: meals.reduce((s, m) => s + m.items.reduce((ms, i) => ms + i.carbsG, 0), 0),
+    fatG: meals.reduce((s, m) => s + m.items.reduce((ms, i) => ms + i.fatG, 0), 0)
+  });
+
+  const adjustCategory = (
+    category: ExchangeCategory,
+    deltaMacro: number,
+    macroDensity: (f: ExchangeFood) => number
+  ) => {
+    if (Math.abs(deltaMacro) < 2) return;
+    const candidates = meals
+      .flatMap((m) => m.items)
+      .filter((i) => i.category === category && macroDensity(i.food) > 0);
+    if (candidates.length === 0) return;
+
+    // Prefer unswapped items first, fall back to all items in category if all are swapped
+    const preferred = candidates.filter((i) => !i.isSwapped);
+    const pool = preferred.length > 0 ? preferred : candidates;
+    const perItemMacro = deltaMacro / pool.length;
+    for (const item of pool) {
+      const density = macroDensity(item.food);
+      const deltaGrams = (perItemMacro / density) * 100;
+      updateItemGrams(item, item.grams + deltaGrams);
+    }
+  };
+
+  // Pass 1: align protein
+  const afterInit = sumTotals();
+  adjustCategory("protein", params.proteinG - afterInit.proteinG, (f) => f.proteinPer100g);
+
+  // Pass 2: align fat
+  const afterProt = sumTotals();
+  adjustCategory("fat", params.fatG - afterProt.fatG, (f) => f.fatPer100g);
+
+  // Pass 3: align carbs & calories
+  const afterFat = sumTotals();
+  const carbCalorieGap = (params.targetCalories - afterFat.calories) / 4;
+  const carbMacroGap = params.carbsG - afterFat.carbsG;
+  // Use the calorie-balanced carb delta so totalCalories stays tight even when protein/fat had incidental calories
+  const blendedCarbDelta = Math.abs(carbCalorieGap - carbMacroGap) <= 15 ? carbCalorieGap : (carbCalorieGap + carbMacroGap) / 2;
+  adjustCategory("carbs", blendedCarbDelta, (f) => f.carbsPer100g);
+
+  for (const meal of meals) {
+    recomputeMealTotals(meal);
+  }
 
   return {
     dayType,

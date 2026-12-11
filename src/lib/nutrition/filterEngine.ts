@@ -154,6 +154,28 @@ export function generateDailyMealPlan(
 
   choose(0, 0, 0, 0);
 
+  // When calorie/macro targets are provided, scale each meal's serving multiplier cleanly (0.5x–2.5x in 0.25x steps)
+  if (targets && targets.calories > 0 && selectedMeals.length > 0) {
+    const rawTotalKcal = selectedMeals.reduce((acc, m) => acc + m.calories, 0);
+    if (rawTotalKcal > 0) {
+      const idealScale = targets.calories / rawTotalKcal;
+      const clampedScale = Math.max(0.5, Math.min(2.5, Math.round(idealScale * 4) / 4));
+      if (Math.abs(clampedScale - 1) >= 0.25) {
+        selectedMeals = selectedMeals.map((meal) => ({
+          ...meal,
+          calories: Math.round(meal.calories * clampedScale),
+          proteinG: Math.round(meal.proteinG * clampedScale),
+          carbsG: Math.round(meal.carbsG * clampedScale),
+          fatG: Math.round(meal.fatG * clampedScale),
+          ingredients: meal.ingredients.map((ing) => ({
+            ...ing,
+            quantity: `${ing.quantity} (×${clampedScale})`
+          }))
+        }));
+      }
+    }
+  }
+
   // Aggregate totals
   const totalCalories = selectedMeals.reduce((acc, m) => acc + m.calories, 0);
   const totalProteinG = selectedMeals.reduce((acc, m) => acc + m.proteinG, 0);

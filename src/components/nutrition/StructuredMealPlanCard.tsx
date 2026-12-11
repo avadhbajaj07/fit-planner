@@ -12,12 +12,13 @@ interface StructuredMealPlanCardProps {
   nutritionTargets: MifflinStJeorResult | null;
   swaps: Record<string, string>;
   onChangeSwaps: (next: Record<string, string>) => void;
-  onUpdateSchedule: (patch: { mealsPerDay?: 3 | 4 | 5 | 6; trainingTime?: TrainingTimeWindow }) => void;
+  onUpdateSchedule: (patch: { mealsPerDay?: 2 | 3 | 4 | 5 | 6; trainingTime?: TrainingTimeWindow }) => void;
 }
 
 function weightBasisLabel(basis: WeightBasis): string {
   if (basis === "cooked") return "Cooked weight";
   if (basis === "dry") return "Dry weight";
+  if (basis === "raw") return "Raw weight";
   return "As served";
 }
 
@@ -102,10 +103,10 @@ export function StructuredMealPlanCard({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-sr-panel border border-sr-line">
         <div>
           <span className="text-[10px] font-mono uppercase text-sr-muted block mb-1.5">
-            {t("Daily Meal Count (3–6 Meals)")}
+            {t("Daily Meal Count (2–6 Meals)")}
           </span>
-          <div className="grid grid-cols-4 gap-1.5">
-            {([3, 4, 5, 6] as const).map((cnt) => (
+          <div className="grid grid-cols-5 gap-1.5">
+            {([2, 3, 4, 5, 6] as const).map((cnt) => (
               <button
                 key={cnt}
                 type="button"
@@ -170,7 +171,12 @@ export function StructuredMealPlanCard({
 
       {/* Structured Daily Totals */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-sr-canvas border border-sr-line text-xs">
-        <span className="font-semibold text-sr-muted">{t("Portion-Scaled Daily Total:")}</span>
+        <div>
+          <span className="font-semibold text-sr-muted block">{t("Portion-Scaled Daily Total:")}</span>
+          <span className="text-[10px] font-mono text-sr-muted">
+            {t("Target:")} {nutritionTargets.targetCalories} kcal · P {nutritionTargets.proteinG}g · C {nutritionTargets.carbsG}g · F {nutritionTargets.fatG}g
+          </span>
+        </div>
         <div className="font-mono font-bold text-sr-ink flex flex-wrap gap-3">
           <span className="text-sr-accent">{structuredPlan.totalCalories} kcal</span>
           <span>P: {structuredPlan.totalProteinG}g</span>
@@ -246,6 +252,12 @@ export function StructuredMealPlanCard({
                           onChange={(e) => {
                             const val = e.target.value;
                             if (!val) return;
+                            if (val === "__reset__") {
+                              const next = { ...swaps };
+                              delete next[item.itemKey];
+                              onChangeSwaps(next);
+                              return;
+                            }
                             onChangeSwaps({ ...swaps, [item.itemKey]: val });
                           }}
                           className="w-full h-9 px-2.5 rounded-lg bg-sr-panel border border-sr-line text-[11px] text-sr-ink disabled:opacity-50"
@@ -255,6 +267,11 @@ export function StructuredMealPlanCard({
                               ? t("Max 2 swaps per meal")
                               : t("Swap equivalent food…")}
                           </option>
+                          {item.isSwapped && (
+                            <option value="__reset__">
+                              ↩ {t("Restore original")}
+                            </option>
+                          )}
                           {item.alternatives.map((alt) => (
                             <option key={alt.id} value={alt.id}>
                               {t(alt.name)} ({t(weightBasisLabel(alt.weightBasis))})

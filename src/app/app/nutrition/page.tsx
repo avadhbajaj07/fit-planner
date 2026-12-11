@@ -211,11 +211,23 @@ export default function NutritionPage() {
               trainingTime: (row.training_time as TrainingTimeWindow) || assessmentAnswers.trainingTime || "evening",
               reviewerStatus: "general_guidance"
             };
-            if (row.food_swaps_json && typeof row.food_swaps_json === "object") {
-              setFoodSwaps(row.food_swaps_json as Record<string, string>);
+            if (row.food_swaps_json) {
+              const parsedSwaps =
+                typeof row.food_swaps_json === "string"
+                  ? JSON.parse(row.food_swaps_json)
+                  : row.food_swaps_json;
+              if (parsedSwaps && typeof parsedSwaps === "object" && !Array.isArray(parsedSwaps)) {
+                setFoodSwaps(parsedSwaps as Record<string, string>);
+              }
             }
-            if (row.supplement_profile_json && typeof row.supplement_profile_json === "object") {
-              setSupplementProfile(row.supplement_profile_json as SupplementProfileInput);
+            if (row.supplement_profile_json) {
+              const parsedSupp =
+                typeof row.supplement_profile_json === "string"
+                  ? JSON.parse(row.supplement_profile_json)
+                  : row.supplement_profile_json;
+              if (parsedSupp && typeof parsedSupp === "object" && !Array.isArray(parsedSupp)) {
+                setSupplementProfile(parsedSupp as SupplementProfileInput);
+              }
             }
             setProfile(synced);
             setDailyPlan(loadDailyPlan(synced, storageKey, assessmentTargets(assessmentAnswers)));
@@ -266,32 +278,43 @@ export default function NutritionPage() {
     };
   }, [user, storageKey]);
 
-  const saveProfile = async (updated: NutritionProfile) => {
+  const persistNutritionPreferences = async (
+    nextProfile: NutritionProfile,
+    nextSwaps: Record<string, string> = foodSwaps,
+    nextSupp: SupplementProfileInput | null = supplementProfile
+  ) => {
+    if (!supabase || !user || user.isDemoAccount) return;
+    const { error } = await supabase.from("member_nutrition_preferences").upsert(
+      {
+        user_id: user.id,
+        diet_type: nextProfile.dietType,
+        allergens: nextProfile.allergens,
+        disliked_foods: nextProfile.dislikedFoods,
+        liked_foods: nextProfile.likedFoods || [],
+        preferred_ingredients: nextProfile.preferredIngredients || [],
+        excluded_ingredients: nextProfile.excludedIngredients || [],
+        cuisine_preferences: nextProfile.cuisinePreferences || [],
+        meals_per_day: nextProfile.mealsPerDay,
+        training_time: nextProfile.trainingTime || "evening",
+        food_swaps_json: nextSwaps,
+        supplement_profile_json: nextSupp,
+        updated_at: new Date().toISOString()
+      },
+      { onConflict: "user_id" }
+    );
+    if (error) throw error;
+  };
+
+  const saveProfile = async (
+    updated: NutritionProfile,
+    nextSwapsOverride?: Record<string, string>
+  ) => {
     if (isSavingProfile) return false;
     setSaveError("");
     setIsSavingProfile(true);
+    const activeSwaps = nextSwapsOverride ?? foodSwaps;
     try {
-      if (supabase && user && !user.isDemoAccount) {
-        const { error } = await supabase.from("member_nutrition_preferences").upsert(
-          {
-            user_id: user.id,
-            diet_type: updated.dietType,
-            allergens: updated.allergens,
-            disliked_foods: updated.dislikedFoods,
-            liked_foods: updated.likedFoods || [],
-            preferred_ingredients: updated.preferredIngredients || [],
-            excluded_ingredients: updated.excludedIngredients || [],
-            cuisine_preferences: updated.cuisinePreferences || [],
-            meals_per_day: updated.mealsPerDay,
-            training_time: updated.trainingTime || "evening",
-            food_swaps_json: foodSwaps,
-            supplement_profile_json: supplementProfile,
-            updated_at: new Date().toISOString()
-          },
-          { onConflict: "user_id" }
-        );
-        if (error) throw error;
-      }
+      await persistNutritionPreferences(updated, activeSwaps, supplementProfile);
       setProfile(updated);
       try {
         localStorage.setItem(storageKey, JSON.stringify(updated));
@@ -556,27 +579,16 @@ export default function NutritionPage() {
         profile={profile}
         nutritionTargets={mifflinNutrition}
         swaps={foodSwaps}
-        onChangeSwaps={(nextSwaps) => {
+        onChangeSwaps={async (nextSwaps) => {
           setFoodSwaps(nextSwaps);
           try {
             localStorage.setItem(`${storageKey}_food_swaps`, JSON.stringify(nextSwaps));
           } catch {}
-          if (supabase && user && !user.isDemoAccount) {
-            void supabase
-              .from("member_nutrition_preferences")
-              .upsert(
-                {
-                  user_id: user.id,
-                  diet_type: profile.dietType,
-                  allergens: profile.allergens,
-                  disliked_foods: profile.dislikedFoods,
-                  meals_per_day: profile.mealsPerDay,
-                  training_time: profile.trainingTime || "evening",
-                  food_swaps_json: nextSwaps,
-                  updated_at: new Date().toISOString()
-                },
-                { onConflict: "user_id" }
-              );
+          try {
+            await persistNutritionPreferences(profile, nextSwaps, supplementProfile);
+          } catch (error) {
+            console.error("Failed to persist food swaps", error);
+            setSaveError(t("Could not save your food substitution. Please try again."));
           }
         }}
         onUpdateSchedule={(patch) => {
@@ -820,27 +832,15 @@ export default function NutritionPage() {
         strengthTrainingDaysPerWeek={assessment?.daysPerWeek ?? 4}
         trainingTime={profile.trainingTime ?? "evening"}
         savedProfile={supplementProfile}
-        onSaveProfile={(nextSupp) => {
+        onSaveProfile={async (nextSupp) => {
           setSupplementProfile(nextSupp);
           try {
             localStorage.setItem(`${storageKey}_supplement_profile`, JSON.stringify(nextSupp));
           } catch {}
-          if (supabase && user && !user.isDemoAccount) {
-            void supabase
-              .from("member_nutrition_preferences")
-              .upsert(
-                {
-                  user_id: user.id,
-                  diet_type: profile.dietType,
-                  allergens: profile.allergens,
-                  disliked_foods: profile.dislikedFoods,
-                  meals_per_day: profile.mealsPerDay,
-                  training_time: profile.trainingTime || "evening",
-                  supplement_profile_json: nextSupp,
-                  updated_at: new Date().toISOString()
-                },
-                { onConflict: "user_id" }
-              );
+          try {
+            await persistNutritionPreferences(profile, foodSwaps, nextSupp);
+          } catch (error) {
+            console.error("Failed to persist supplement preferences", error);
           }
         }}
       />
