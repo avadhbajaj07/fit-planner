@@ -413,7 +413,7 @@ describe("Eupago Complete Payment Gateway Integration", () => {
 
   it("rejects legacy GET when Webhook 2.0 is active and rejects tampered Webhook 2.0 signatures", async () => {
     setupFullSandbox();
-    expect((await GET()).status).toBe(405);
+    expect((await GET(new NextRequest("http://localhost:3000/api/billing/eupago/notify"))).status).toBe(405);
     expect((await POST(signedRequest({ transaction }, true))).status).toBe(401);
     expect(dbMock.select).not.toHaveBeenCalled();
   });

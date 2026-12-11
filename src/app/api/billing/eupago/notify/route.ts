@@ -59,9 +59,9 @@ function signedPayload(rawBody: string, signature: string | null, iv: string | n
  * after validating chave_api and STILL requires server-side Eupago API verification
  * (/clientes/rest_api/multibanco/info) before touching any subscription.
  */
-export async function GET(req?: NextRequest) {
+export async function GET(req: NextRequest) {
   const cfg = getEupagoConfig();
-  if (cfg.webhookV2Configured || !cfg.allowWebhookV1Trigger || !req || !cfg.apiKey) {
+  if (cfg.webhookV2Configured || !cfg.allowWebhookV1Trigger || !cfg.apiKey) {
     return NextResponse.json(
       { error: "Configure signed Eupago Webhook 2.0 POST notifications." },
       { status: 405 }

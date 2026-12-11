@@ -71,7 +71,7 @@ export interface AgeBracketConfig {
   femaleImg: string;
 }
 
-export const AGE_BRACKETS: AgeBracketConfig[] = [
+const AGE_BRACKETS: AgeBracketConfig[] = [
   {
     bracket: "18_29",
     label: "Age: 18-29",
