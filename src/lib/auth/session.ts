@@ -204,3 +204,30 @@ export function verifyOAuthStateCookie(raw: string | undefined): { provider: str
     return null;
   }
 }
+
+/**
+ * Resolves the safe public origin for OAuth redirects and cookies so
+ * apex (shaperadar.com) and www (www.shaperadar.com) never mismatch cookies.
+ */
+export function getOAuthOrigin(req: NextRequest): string {
+  const rawHost = (req.headers.get("x-forwarded-host") || req.headers.get("host") || "")
+    .split(",")[0]
+    .trim()
+    .toLowerCase();
+  const hostname = rawHost.split(":")[0];
+  const isAllowed =
+    hostname === "shaperadar.com" ||
+    hostname === "www.shaperadar.com" ||
+    hostname.endsWith(".hostingersite.com") ||
+    hostname === "localhost" ||
+    hostname === "127.0.0.1";
+
+  if (isAllowed && rawHost) {
+    const proto =
+      req.headers.get("x-forwarded-proto")?.split(",")[0].trim() ||
+      (hostname === "localhost" || hostname === "127.0.0.1" ? "http" : "https");
+    return `${proto}://${rawHost}`;
+  }
+
+  return (process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin).replace(/\/$/, "");
+}

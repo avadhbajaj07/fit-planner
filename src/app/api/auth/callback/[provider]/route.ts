@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { createMysqlAdminClient } from "@/lib/db/queryBuilder";
-import { setSessionCookies, verifyOAuthStateCookie } from "@/lib/auth/session";
+import { getOAuthOrigin, setSessionCookies, verifyOAuthStateCookie } from "@/lib/auth/session";
 import { generateReferralCode } from "@/lib/auth/profileMapper";
 
 async function exchangeGoogleCode(code: string, redirectUri: string) {
@@ -78,7 +78,7 @@ export async function GET(
   context: { params: Promise<{ provider: string }> }
 ) {
   const { provider } = await context.params;
-  const origin = (process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin).replace(/\/$/, "");
+  const origin = getOAuthOrigin(req);
   const errorParam = req.nextUrl.searchParams.get("error");
   if (errorParam) {
     const msg = errorParam === "access_denied" ? "Sign-in was cancelled." : errorParam;
@@ -124,7 +124,7 @@ export async function GET(
         : ["email"];
       const mergedProviders = [...new Set([...currentProviders, provider])];
 
-      await db
+      const { error: updateError } = await db
         .from("profiles")
         .update({
           email_verified: true,
@@ -134,9 +134,10 @@ export async function GET(
           updated_at: new Date().toISOString()
         })
         .eq("id", userId);
+      if (updateError) throw new Error(updateError.message);
     } else {
       userId = crypto.randomUUID();
-      await db.from("profiles").insert({
+      const { error: insertError } = await db.from("profiles").insert({
         id: userId,
         email: oauthUser.email,
         email_verified: true,
@@ -156,6 +157,7 @@ export async function GET(
           email_referral: true
         }
       });
+      if (insertError) throw new Error(insertError.message);
     }
 
     const res = NextResponse.redirect(`${origin}${stateData.next}`);

@@ -1,13 +1,13 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { createOAuthStateCookie } from "@/lib/auth/session";
+import { createOAuthStateCookie, getOAuthOrigin } from "@/lib/auth/session";
 
 export async function GET(
   req: NextRequest,
   context: { params: Promise<{ provider: string }> }
 ) {
   const { provider } = await context.params;
-  const origin = (process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin).replace(/\/$/, "");
+  const origin = getOAuthOrigin(req);
   const rawNext = req.nextUrl.searchParams.get("next") || "/app/today";
   const safeNext = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/app/today";
 
