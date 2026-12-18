@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createMysqlAdminClient } from "@/lib/db/queryBuilder";
+import { getOAuthOrigin } from "@/lib/auth/session";
 import { sendTransactionalEmail } from "@/lib/email/resendClient";
 
 const ForgotSchema = z.object({
@@ -38,7 +39,7 @@ export async function POST(req: NextRequest) {
       expires_at: expiresAt
     });
 
-    const appUrl = (process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin).replace(/\/$/, "");
+    const appUrl = getOAuthOrigin(req);
     const resetUrl = `${appUrl}/auth/reset-password?token=${encodeURIComponent(rawToken)}`;
 
     await sendTransactionalEmail({

@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createMysqlAdminClient } from "@/lib/db/queryBuilder";
-import { setSessionCookies } from "@/lib/auth/session";
+import { getOAuthOrigin, setSessionCookies } from "@/lib/auth/session";
 import { generateReferralCode, loadUserProfileFromDb } from "@/lib/auth/profileMapper";
 import { sendTransactionalEmail } from "@/lib/email/resendClient";
 
@@ -87,7 +87,7 @@ export async function POST(req: NextRequest) {
       expires_at: expiresAt
     });
 
-    const appUrl = (process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin).replace(/\/$/, "");
+    const appUrl = getOAuthOrigin(req);
     const verifyUrl = `${appUrl}/api/auth/verify?token=${encodeURIComponent(rawToken)}`;
 
     const mailRes = await sendTransactionalEmail({

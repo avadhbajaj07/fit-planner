@@ -273,7 +273,20 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="mt-6 text-center text-xs text-sr-muted">
+        <div className="mt-5 p-4 rounded-2xl border border-sr-line bg-sr-panel/70 text-center space-y-2.5">
+          <p className="text-xs text-sr-muted">
+            {t("Don't have an account yet?")}
+          </p>
+          <Link
+            href="/auth/signup"
+            className="w-full h-[46px] rounded-[14px] border border-sr-line bg-sr-raised hover:bg-sr-panel text-sr-ink font-semibold text-sm flex items-center justify-center gap-2 transition-all"
+          >
+            <span>{t("Create Account / Sign Up")}</span>
+            <ArrowRight size={15} />
+          </Link>
+        </div>
+
+        <div className="mt-4 text-center text-xs text-sr-muted">
           {t("Don't have a plan yet?")}{" "}
           <Link href="/assessment" className="text-sr-accent font-semibold hover:underline">
             {t("Take Assessment")}
