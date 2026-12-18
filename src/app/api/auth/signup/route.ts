@@ -6,6 +6,7 @@ import { createMysqlAdminClient } from "@/lib/db/queryBuilder";
 import { getOAuthOrigin, setSessionCookies } from "@/lib/auth/session";
 import { generateReferralCode, loadUserProfileFromDb } from "@/lib/auth/profileMapper";
 import { sendTransactionalEmail } from "@/lib/email/resendClient";
+import { getAccountWelcomeEmailHtml } from "@/lib/email/templates";
 
 const SignupSchema = z.object({
   email: z.string().email(),
@@ -92,13 +93,13 @@ export async function POST(req: NextRequest) {
 
     const mailRes = await sendTransactionalEmail({
       to: normalizedEmail,
-      subject: "Confirm your Shape Radar account",
-      html: `<div style="font-family:sans-serif;max-width:520px;margin:auto;padding:24px;background:#0d0d10;color:#ffffff;border-radius:16px">
-        <h2>Confirm your email</h2>
-        <p>Welcome to Shape Radar, ${displayName}. Click the button below to verify your email and continue to your membership activation:</p>
-        <p style="margin:24px 0"><a href="${verifyUrl}" style="background:#ff3038;color:#fff;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:bold">Confirm Account</a></p>
-        <p style="font-size:12px;color:#999">If the button doesn't open, paste this URL: ${verifyUrl}</p>
-      </div>`
+      subject: "Welcome to Shape Radar — Confirm your account",
+      html: getAccountWelcomeEmailHtml({
+        athleteName: displayName,
+        email: normalizedEmail,
+        actionUrl: verifyUrl,
+        requiresVerification: true
+      })
     });
 
     if (mailRes.success && !mailRes.mocked) {

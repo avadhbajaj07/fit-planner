@@ -1,6 +1,11 @@
 import { expect, it } from "vitest";
 import { LANGUAGE_CODES } from "@/lib/i18n/messages";
-import { getSubscriptionReceiptEmailHtml, getWelcomePlanEmailHtml } from "../templates";
+import {
+  getAccountWelcomeEmailHtml,
+  getPasswordResetEmailHtml,
+  getSubscriptionReceiptEmailHtml,
+  getWelcomePlanEmailHtml
+} from "../templates";
 
 it.each(LANGUAGE_CODES)("renders email templates in %s and escapes inserted account text", (locale) => {
   const plan = getWelcomePlanEmailHtml({
@@ -27,4 +32,25 @@ it.each(LANGUAGE_CODES)("renders email templates in %s and escapes inserted acco
   expect(receipt).toContain("Shape Radar &lt;Test&gt;");
   expect(receipt).toContain("€29.00");
   if (locale !== "en") expect(receipt).not.toContain(">Payment Confirmation<");
+});
+
+it("renders branded account welcome and password reset emails with escaped values", () => {
+  const welcome = getAccountWelcomeEmailHtml({
+    athleteName: "Ruben <Coach>",
+    email: "ruben@example.com",
+    actionUrl: "https://www.shaperadar.com/api/auth/verify?token=abc&x=1",
+    requiresVerification: true
+  });
+  expect(welcome).toContain("Ruben &lt;Coach&gt;");
+  expect(welcome).toContain("Confirm Email & Activate Account");
+  expect(welcome).toContain("token=abc&amp;x=1");
+
+  const reset = getPasswordResetEmailHtml({
+    athleteName: "Ruben <Coach>",
+    resetUrl: "https://www.shaperadar.com/auth/reset-password?token=xyz",
+    expiresMinutes: 60
+  });
+  expect(reset).toContain("Reset Your Password");
+  expect(reset).toContain("Ruben &lt;Coach&gt;");
+  expect(reset).toContain("60 minutes");
 });

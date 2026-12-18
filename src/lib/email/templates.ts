@@ -195,3 +195,162 @@ export function getBillingLifecycleEmailHtml({
 </html>
   `;
 }
+
+function wrapAuthEmailShell({
+  locale,
+  pageTitle,
+  badgeText,
+  bodyHtml,
+  footerNote
+}: {
+  locale: LanguageCode;
+  pageTitle: string;
+  badgeText: string;
+  bodyHtml: string;
+  footerNote: string;
+}) {
+  return `
+<!DOCTYPE html>
+<html lang="${locale}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(pageTitle)}</title>
+</head>
+<body style="background-color: #0d0d10; color: #f5f5f5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 32px 16px;">
+  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width: 580px; margin: 0 auto; background-color: #17171a; border: 1px solid #2e2e36; border-radius: 22px; overflow: hidden;">
+    <tr>
+      <td style="padding: 28px 32px 24px; text-align: center; background: linear-gradient(135deg, #2b0a10 0%, #17171a 70%); border-bottom: 1px solid #2e2e36;">
+        <div style="display: inline-block; padding: 5px 12px; border-radius: 999px; background-color: rgba(209,30,45,0.16); border: 1px solid rgba(255,133,138,0.35); color: #ff858a; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; margin-bottom: 12px;">
+          ${escapeHtml(badgeText)}
+        </div>
+        <h1 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 2.5px; color: #ffffff;">
+          SHAPE <span style="color: #ff3038;">RADAR</span>
+        </h1>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding: 32px;">
+        ${bodyHtml}
+        <p style="margin: 28px 0 0; padding-top: 20px; border-top: 1px solid #2e2e36; font-size: 12px; line-height: 1.6; color: #8c8c96;">
+          ${escapeHtml(footerNote)}
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding: 16px 32px; background-color: #121215; border-top: 1px solid #24242b; text-align: center; font-size: 11px; color: #70707a;">
+        Shape Radar &middot; Personalized Gym Training &amp; Nutrition &middot; shaperadar.com
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+  `.trim();
+}
+
+export function getAccountWelcomeEmailHtml({
+  athleteName,
+  email,
+  actionUrl,
+  requiresVerification = false,
+  locale = "en"
+}: {
+  athleteName?: string;
+  email: string;
+  actionUrl: string;
+  requiresVerification?: boolean;
+  locale?: LanguageCode;
+}) {
+  const safeName = escapeHtml(athleteName?.trim() || email.split("@")[0] || "Athlete");
+  const safeEmail = escapeHtml(email);
+  const safeUrl = escapeHtml(actionUrl);
+
+  const heading = requiresVerification
+    ? `Welcome to Shape Radar, ${safeName}!`
+    : `Your Shape Radar account is ready, ${safeName}!`;
+  const intro = requiresVerification
+    ? "Your account has been created. Confirm your email address below to activate your profile and unlock your personalized gym split and Mifflin-St Jeor nutrition plan."
+    : "Thanks for joining Shape Radar. Your personalized training and nutrition workspace is active and ready whenever you are.";
+  const ctaLabel = requiresVerification ? "Confirm Email & Activate Account" : "Open My Dashboard";
+
+  const bodyHtml = `
+    <h2 style="margin: 0 0 12px; font-size: 22px; line-height: 1.3; color: #ffffff;">${heading}</h2>
+    <p style="margin: 0 0 22px; font-size: 14px; line-height: 1.65; color: #c5c5ce;">${intro}</p>
+
+    <div style="background-color: #202026; border: 1px solid #30303a; border-radius: 16px; padding: 18px 20px; margin: 0 0 26px;">
+      <p style="margin: 0 0 10px; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #ff858a;">
+        Your 3-Step Launch Checklist
+      </p>
+      <p style="margin: 6px 0; font-size: 13px; color: #f5f5f5;"><strong style="color: #ff3038;">1.</strong> Complete your gym assessment &amp; weekly frequency</p>
+      <p style="margin: 6px 0; font-size: 13px; color: #f5f5f5;"><strong style="color: #ff3038;">2.</strong> Review your structured workout split &amp; daily meal plan</p>
+      <p style="margin: 6px 0; font-size: 13px; color: #f5f5f5;"><strong style="color: #ff3038;">3.</strong> Track lifts, meals &amp; body progress in one place</p>
+      <p style="margin: 12px 0 0; font-size: 12px; color: #9c9ca6;">Registered email: <strong style="color: #ffffff;">${safeEmail}</strong></p>
+    </div>
+
+    <div style="text-align: center; margin: 28px 0;">
+      <a href="${safeUrl}" style="display: inline-block; background-color: #d11e2d; color: #ffffff; font-weight: 700; font-size: 14px; text-decoration: none; padding: 14px 30px; border-radius: 12px; box-shadow: 0 6px 20px rgba(209,30,45,0.35);">
+        ${ctaLabel} &rarr;
+      </a>
+    </div>
+
+    <div style="background-color: #121216; border: 1px dashed #2e2e36; border-radius: 12px; padding: 12px 14px;">
+      <p style="margin: 0 0 4px; font-size: 11px; color: #8c8c96;">If the button does not open, copy and paste this link:</p>
+      <p style="margin: 0; font-size: 11px; color: #ff858a; word-break: break-all;">${safeUrl}</p>
+    </div>
+  `;
+
+  return wrapAuthEmailShell({
+    locale,
+    pageTitle: requiresVerification ? "Confirm Your Shape Radar Account" : "Welcome to Shape Radar",
+    badgeText: requiresVerification ? "Account Created · Verify Email" : "Welcome Athlete",
+    bodyHtml,
+    footerNote: "If you did not create a Shape Radar account, you can safely ignore this email."
+  });
+}
+
+export function getPasswordResetEmailHtml({
+  athleteName,
+  resetUrl,
+  expiresMinutes = 60,
+  locale = "en"
+}: {
+  athleteName?: string;
+  resetUrl: string;
+  expiresMinutes?: number;
+  locale?: LanguageCode;
+}) {
+  const safeName = escapeHtml(athleteName?.trim() || "Athlete");
+  const safeUrl = escapeHtml(resetUrl);
+
+  const bodyHtml = `
+    <h2 style="margin: 0 0 12px; font-size: 22px; line-height: 1.3; color: #ffffff;">Reset Your Password</h2>
+    <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.65; color: #c5c5ce;">
+      Hi ${safeName}, we received a request to set a new password for your Shape Radar account. Click the button below to create a new password.
+    </p>
+
+    <div style="background-color: #202026; border: 1px solid #30303a; border-radius: 16px; padding: 16px 20px; margin: 0 0 26px;">
+      <p style="margin: 0; font-size: 13px; color: #f5f5f5;">
+        <strong style="color: #ff858a;">Link validity:</strong> This one-time secure link expires in <strong>${expiresMinutes} minutes</strong> and can only be used once.
+      </p>
+    </div>
+
+    <div style="text-align: center; margin: 28px 0;">
+      <a href="${safeUrl}" style="display: inline-block; background-color: #d11e2d; color: #ffffff; font-weight: 700; font-size: 14px; text-decoration: none; padding: 14px 32px; border-radius: 12px; box-shadow: 0 6px 20px rgba(209,30,45,0.35);">
+        Reset Password &rarr;
+      </a>
+    </div>
+
+    <div style="background-color: #121216; border: 1px dashed #2e2e36; border-radius: 12px; padding: 12px 14px;">
+      <p style="margin: 0 0 4px; font-size: 11px; color: #8c8c96;">Or copy and paste this secure link into your browser:</p>
+      <p style="margin: 0; font-size: 11px; color: #ff858a; word-break: break-all;">${safeUrl}</p>
+    </div>
+  `;
+
+  return wrapAuthEmailShell({
+    locale,
+    pageTitle: "Reset Your Shape Radar Password",
+    badgeText: "Security Request",
+    bodyHtml,
+    footerNote: "Did not request a password reset? You can safely ignore this message — your current password will stay unchanged."
+  });
+}

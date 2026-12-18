@@ -4,6 +4,7 @@ import { z } from "zod";
 import { createMysqlAdminClient } from "@/lib/db/queryBuilder";
 import { getOAuthOrigin } from "@/lib/auth/session";
 import { sendTransactionalEmail } from "@/lib/email/resendClient";
+import { getPasswordResetEmailHtml } from "@/lib/email/templates";
 
 const ForgotSchema = z.object({
   email: z.string().email()
@@ -45,12 +46,11 @@ export async function POST(req: NextRequest) {
     await sendTransactionalEmail({
       to: normalizedEmail,
       subject: "Reset your Shape Radar password",
-      html: `<div style="font-family:sans-serif;max-width:520px;margin:auto;padding:24px;background:#0d0d10;color:#ffffff;border-radius:16px">
-        <h2>Reset your password</h2>
-        <p>Click the button below to choose a new password for your Shape Radar account (valid for 60 minutes):</p>
-        <p style="margin:24px 0"><a href="${resetUrl}" style="background:#ff3038;color:#fff;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:bold">Reset Password</a></p>
-        <p style="font-size:12px;color:#999">If you didn't request this, you can safely ignore this email.</p>
-      </div>`
+      html: getPasswordResetEmailHtml({
+        athleteName: userRow.full_name ? String(userRow.full_name) : undefined,
+        resetUrl,
+        expiresMinutes: 60
+      })
     });
   }
 

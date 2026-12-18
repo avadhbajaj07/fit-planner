@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createMysqlAdminClient } from "@/lib/db/queryBuilder";
 import { getOAuthOrigin, setSessionCookies, verifyOAuthStateCookie } from "@/lib/auth/session";
 import { generateReferralCode } from "@/lib/auth/profileMapper";
+import { sendTransactionalEmail } from "@/lib/email/resendClient";
+import { getAccountWelcomeEmailHtml } from "@/lib/email/templates";
 
 async function exchangeGoogleCode(code: string, redirectUri: string) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
@@ -158,6 +160,17 @@ export async function GET(
         }
       });
       if (insertError) throw new Error(insertError.message);
+
+      void sendTransactionalEmail({
+        to: oauthUser.email,
+        subject: "Welcome to Shape Radar — Your account is ready",
+        html: getAccountWelcomeEmailHtml({
+          athleteName: oauthUser.name,
+          email: oauthUser.email,
+          actionUrl: `${origin}${stateData.next}`,
+          requiresVerification: false
+        })
+      });
     }
 
     const res = NextResponse.redirect(`${origin}${stateData.next}`);
